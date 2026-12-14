@@ -1,5 +1,13 @@
 # AgentOS 变更记录
 
+## 2026-12-14-04 P1 只读发现与选题
+
+- 新增 `src/makefun/` 模块：`types.ts`（zod 结构与常量）、`http.ts`（只读 GET、超时、429 Retry-After 与错误分类）、`store.ts`（JSON 持久化）、`rules.ts`（T05 规则快照与完整性校验）、`discover.ts`（T06 分页发现与去重）、`eligibility.ts`（T07 资格判定）、`selection.ts`（T08 选题排队）、`cli.ts`（命令入口）。
+- 新增 `tests/makefun.*.test.ts` 17 项离线测试；`scripts/agentos.sh` 与 `package.json` 增加 `makefun` 入口。
+- 真实平台证据写入 `data/makefun/`：规则快照、发现结果、资格判定、选题队列与候选 requirements。
+- 影响任务：T05–T08 已完成，工作簿“任务清单”H/I 列与“路线图”汇总已更新（8/40）。
+- 兼容性：纯新增，不改动 `src/p0.ts`、`src/p1/`、`src/runner.ts` 等既有实现。
+
 ## 2026-12-14-03 项目基线提交与七角色原型登记
 
 - 初始化项目根目录 Git 仓库，建立本地基线，不创建远程、不推送。

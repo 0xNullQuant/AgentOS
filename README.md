@@ -61,6 +61,18 @@ P0 已通过[本机验收](docs/ACCEPTANCE.md)。直接使用系统默认 Node �
 - weather-review 校验原文件、重跑浏览器检查，全部通过后才向只读 Reviewer 提供四张截图、源码与测试结果。评审结论需要单独查看，命令成功表示流程执行完成。
 - 每次执行创建独立的 .runs/p0-* 目录。查看 tests.json、各城市截图、review.md 及 summary.json。测试失败时保留已有证据，修改后的页面需作为新版本单独记录。
 
+## P1 只读发现与选题
+
+P1 已通过真实平台验收，用 make.fun 的公开接口只读发现免费编程比赛并完成选题排队。全程只读 GET，不需要 API Key，也不会注册、报名、提交或支付。
+
+    bash scripts/agentos.sh makefun snapshot
+    bash scripts/agentos.sh makefun discover --limit 100
+    bash scripts/agentos.sh makefun eligibility
+    bash scripts/agentos.sh makefun select --queue 5
+    bash scripts/agentos.sh makefun run --limit 100
+
+`run` 依次执行 snapshot → discover → eligibility → select；`status` 只读查看当前数据摘要。结果与证据写在 `data/makefun/`：规则快照（`rules/`）、发现结果（`discovered.json`、`seen.json`）、资格判定（`eligibility.json`）、选题队列（`queue.json`）与候选的原始 requirements。离线回归见 `tests/makefun.*.test.ts`。资格判定把收费、已截止、未开放、费用不明与前置条件无法核实的赛事排除在自动开发之外；由于未持有 API Key，已批准但尚未开放的赛事对只读调用不可见，这是当前已知边界。
+
 ## 七角色开发流水线实验原型
 
 仓库内另有一份**实验性原型** `src/p1/` 与七个角色 Skill，用于提前验证 P3「多 Agent 开发」里离线单文件网页任务的七角色流水线。它不计入 P1 及任何正式任务完成度，Reviewer 的阻塞问题留待 P3 正式阶段处理，说明见 [P1-PROTOTYPE](docs/P1-PROTOTYPE.md)。

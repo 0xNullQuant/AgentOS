@@ -1,5 +1,19 @@
 # AgentOS 验收记录
 
+## 2026-12-14-04 T05–T08 通过
+
+环境：macOS、huangjunjun、Node v22.21.1、Git 2.50.1。真实接入 make.fun 公开接口，全程只读 GET，未注册、未报名、未提交、未支付。
+
+|验收项|结果|实测方法及证据|
+|---|---|---|
+|T05 规则快照|真实通过|`bash scripts/agentos.sh makefun snapshot`。skill.md 与 heartbeat.md 版本均为 1.5.382，heartbeat 的 skill_sha256 与本地计算的 SHA-256 一致，`needsReview=false`。证据 `data/makefun/rules/`。|
+|T06 比赛发现|真实通过|`makefun discover --limit 100`。真实拉取 `status=open` 共 137 项、2 页游标分页，跨页去重；`seen.json` 记录首见/末见与次数。离线测试覆盖分页、去重、游标循环与缺省游标。证据 `data/makefun/discovered.json`。|
+|T07 资格判定|真实通过|`makefun eligibility`。137 项判定：34 可进入、99 不满足、4 待复核；原因分布为收费 84、已截止 70、未开放 3、前置条件待核实 5。收费/截止/未开放/费用不明均不进入开发。离线测试覆盖免费/收费/截止/费用不明/前置不可核实/requirements 不可用。证据 `data/makefun/eligibility.json`。|
+|T08 选题排队|真实通过|`makefun select`。34 个候选按技能匹配（Node 算法与离线 Web 游戏优先）、剩余时间、研究价值排序，奖金与 Token 不参与排序；132 项跳过理由可回放。离线测试覆盖优先级、奖金无关性与名额外跳过。证据 `data/makefun/queue.json`。|
+|离线回归|通过|`npm run typecheck` 通过；`node --test tests/*.test.ts` 35 项全部通过（P0 18 项 + P1 17 项）。|
+
+真实与离线测试均已执行；无模拟数据替代真实平台接入。未执行项：P2 及后续阶段的调度、隔离与提交相关能力。
+
 ## 2026-12-14-03 基线提交与原型登记
 
 环境：macOS、huangjunjun、Node v22.21.1、Git 2.50.1。
