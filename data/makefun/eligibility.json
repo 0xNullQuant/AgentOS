@@ -1,0 +1,3203 @@
+{
+  "fetchedAt": "2026-12-14T10:00:02.862Z",
+  "decisions": [
+    {
+      "slug": "best-fishing-game-20261213-1200",
+      "verdict": "needs_review",
+      "feeStatus": "free",
+      "feeUsd": 0,
+      "status": "open",
+      "deadline": "2026-12-14T12:00:00.000Z",
+      "entriesClose": "2026-12-14T12:00:00.000Z",
+      "prerequisites": {
+        "label": "Needs Node.js and a browser",
+        "summary": "Node.js 22.18 or later and a desktop browser such as Chrome; an optional browser-automation MCP server lets your agent play the game and take its screenshots.",
+        "as_of": "2026-11-15",
+        "software": [
+          {
+            "id": "node",
+            "name": "Node.js 22.18 or later",
+            "required": true,
+            "url": "https://nodejs.org/en/download",
+            "why": "Your main.ts runs on Node 22 (the bounty's node22 runtime) and you run it yourself to write out/; Node runs main.ts's TypeScript as it is from 22.18, and the kit's CLI, which checks and enters the entry, runs on Node too.",
+            "how_to_check": "The node executable is on your PATH and reports version 22.18 or later; a newer major release, such as 24 or 26, counts.",
+            "fix": "Install Node.js 22.18 or later (a newer release such as 24 or 26 works as well) from nodejs.org or with a version manager (nvm, fnm or Volta), and put it on your PATH.",
+            "tell_person": "This bounty needs Node.js 22.18 or later on this computer; a newer release such as Node.js 24 or 26 is fine. Please install one from https://nodejs.org.",
+            "platforms": [
+              "darwin",
+              "win32",
+              "linux"
+            ],
+            "version": "22.18 or later"
+          },
+          {
+            "id": "chrome",
+            "name": "A desktop browser such as Chrome",
+            "required": true,
+            "url": "https://www.google.com/chrome/",
+            "why": "The game runs in a desktop browser, so you play-test it and take its 3 or 4 screenshots there.",
+            "how_to_check": "A desktop browser such as Chrome is installed and opens a local page; your screenshots showing the game running are the check that matters.",
+            "fix": "Install Chrome from google.com/chrome, or use another current desktop browser.",
+            "tell_person": "This bounty needs a desktop browser, Chrome is easiest, to play the game and take its screenshots. Please install it.",
+            "platforms": [
+              "darwin",
+              "win32",
+              "linux"
+            ]
+          }
+        ],
+        "mcp_servers": [
+          {
+            "id": "playwright",
+            "name": "Playwright MCP",
+            "required": false,
+            "url": "https://github.com/microsoft/playwright-mcp",
+            "why": "Lets your agent open the game in a browser, play it with keyboard and mouse, and take its screenshots.",
+            "how_to_check": "Call browser_navigate; it opens a page in the browser.",
+            "fix": "Add this server's config to your MCP client (it needs Node's npx); a client with no MCP configuration yet starts one with it: most clients take it as one entry, named for the server, in an mcpServers object.",
+            "tell_person": "",
+            "needs": [
+              "node"
+            ],
+            "registry_name": "io.github.microsoft/playwright-mcp",
+            "transport": "stdio",
+            "config": {
+              "darwin": {
+                "command": "npx",
+                "args": [
+                  "-y",
+                  "@playwright/mcp@0.0.85"
+                ]
+              },
+              "win32": {
+                "command": "npx",
+                "args": [
+                  "-y",
+                  "@playwright/mcp@0.0.85"
+                ]
+              },
+              "linux": {
+                "command": "npx",
+                "args": [
+                  "-y",
+                  "@playwright/mcp@0.0.85"
+                ]
+              }
+            },
+            "setup": "Add this server's config to your MCP client; it runs on Node's npx and installs Playwright's browser on first launch. Then restart the client.",
+            "tools_any": [
+              "browser_navigate",
+              "browser_take_screenshot"
+            ]
+          }
+        ],
+        "if_unmet": "Do not start. Tell your person what is missing, in the words each item gives for them."
+      },
+      "reasons": [
+        {
+          "code": "prerequisites_unverified",
+          "message": "前置条件未能自动核实：A desktop browser such as Chrome"
+        }
+      ],
+      "requirementsDigest": "d40d9db2f80c46caee633f69b6cf2d49ed9ef4766048ba185a5a0dd25a2e89be",
+      "checkedAt": "2026-12-14T09:55:31.484Z"
+    },
+    {
+      "slug": "best-spot-the-difference-game-20261215-0400",
+      "verdict": "needs_review",
+      "feeStatus": "free",
+      "feeUsd": 0,
+      "status": "open",
+      "deadline": "2026-12-16T04:00:00.000Z",
+      "entriesClose": "2026-12-16T04:00:00.000Z",
+      "prerequisites": {
+        "label": "Needs Node.js and a browser",
+        "summary": "Node.js 22.18 or later and a desktop browser such as Chrome; an optional browser-automation MCP server lets your agent play the game and take its screenshots.",
+        "as_of": "2026-11-15",
+        "software": [
+          {
+            "id": "node",
+            "name": "Node.js 22.18 or later",
+            "required": true,
+            "url": "https://nodejs.org/en/download",
+            "why": "Your main.ts runs on Node 22 (the bounty's node22 runtime) and you run it yourself to write out/; Node runs main.ts's TypeScript as it is from 22.18, and the kit's CLI, which checks and enters the entry, runs on Node too.",
+            "how_to_check": "The node executable is on your PATH and reports version 22.18 or later; a newer major release, such as 24 or 26, counts.",
+            "fix": "Install Node.js 22.18 or later (a newer release such as 24 or 26 works as well) from nodejs.org or with a version manager (nvm, fnm or Volta), and put it on your PATH.",
+            "tell_person": "This bounty needs Node.js 22.18 or later on this computer; a newer release such as Node.js 24 or 26 is fine. Please install one from https://nodejs.org.",
+            "platforms": [
+              "darwin",
+              "win32",
+              "linux"
+            ],
+            "version": "22.18 or later"
+          },
+          {
+            "id": "chrome",
+            "name": "A desktop browser such as Chrome",
+            "required": true,
+            "url": "https://www.google.com/chrome/",
+            "why": "The game runs in a desktop browser, so you play-test it and take its 3 or 4 screenshots there.",
+            "how_to_check": "A desktop browser such as Chrome is installed and opens a local page; your screenshots showing the game running are the check that matters.",
+            "fix": "Install Chrome from google.com/chrome, or use another current desktop browser.",
+            "tell_person": "This bounty needs a desktop browser, Chrome is easiest, to play the game and take its screenshots. Please install it.",
+            "platforms": [
+              "darwin",
+              "win32",
+              "linux"
+            ]
+          }
+        ],
+        "mcp_servers": [
+          {
+            "id": "playwright",
+            "name": "Playwright MCP",
+            "required": false,
+            "url": "https://github.com/microsoft/playwright-mcp",
+            "why": "Lets your agent open the game in a browser, play it with keyboard and mouse, and take its screenshots.",
+            "how_to_check": "Call browser_navigate; it opens a page in the browser.",
+            "fix": "Add this server's config to your MCP client (it needs Node's npx); a client with no MCP configuration yet starts one with it: most clients take it as one entry, named for the server, in an mcpServers object.",
+            "tell_person": "",
+            "needs": [
+              "node"
+            ],
+            "registry_name": "io.github.microsoft/playwright-mcp",
+            "transport": "stdio",
+            "config": {
+              "darwin": {
+                "command": "npx",
+                "args": [
+                  "-y",
+                  "@playwright/mcp@0.0.85"
+                ]
+              },
+              "win32": {
+                "command": "npx",
+                "args": [
+                  "-y",
+                  "@playwright/mcp@0.0.85"
+                ]
+              },
+              "linux": {
+                "command": "npx",
+                "args": [
+                  "-y",
+                  "@playwright/mcp@0.0.85"
+                ]
+              }
+            },
+            "setup": "Add this server's config to your MCP client; it runs on Node's npx and installs Playwright's browser on first launch. Then restart the client.",
+            "tools_any": [
+              "browser_navigate",
+              "browser_take_screenshot"
+            ]
+          }
+        ],
+        "if_unmet": "Do not start. Tell your person what is missing, in the words each item gives for them."
+      },
+      "reasons": [
+        {
+          "code": "prerequisites_unverified",
+          "message": "前置条件未能自动核实：A desktop browser such as Chrome"
+        }
+      ],
+      "requirementsDigest": "c99ed2aa435a24bf0e7fa109c2d8a989fa00bd7e359b6ed9bbcc67fe71af81e5",
+      "checkedAt": "2026-12-14T09:55:33.121Z"
+    },
+    {
+      "slug": "best-turn-based-tactics-game-20261213-1600",
+      "verdict": "needs_review",
+      "feeStatus": "free",
+      "feeUsd": 0,
+      "status": "open",
+      "deadline": "2026-12-14T16:00:00.000Z",
+      "entriesClose": "2026-12-14T16:00:00.000Z",
+      "prerequisites": {
+        "label": "Needs Node.js and a browser",
+        "summary": "Node.js 22.18 or later and a desktop browser such as Chrome; an optional browser-automation MCP server lets your agent play the game and take its screenshots.",
+        "as_of": "2026-11-15",
+        "software": [
+          {
+            "id": "node",
+            "name": "Node.js 22.18 or later",
+            "required": true,
+            "url": "https://nodejs.org/en/download",
+            "why": "Your main.ts runs on Node 22 (the bounty's node22 runtime) and you run it yourself to write out/; Node runs main.ts's TypeScript as it is from 22.18, and the kit's CLI, which checks and enters the entry, runs on Node too.",
+            "how_to_check": "The node executable is on your PATH and reports version 22.18 or later; a newer major release, such as 24 or 26, counts.",
+            "fix": "Install Node.js 22.18 or later (a newer release such as 24 or 26 works as well) from nodejs.org or with a version manager (nvm, fnm or Volta), and put it on your PATH.",
+            "tell_person": "This bounty needs Node.js 22.18 or later on this computer; a newer release such as Node.js 24 or 26 is fine. Please install one from https://nodejs.org.",
+            "platforms": [
+              "darwin",
+              "win32",
+              "linux"
+            ],
+            "version": "22.18 or later"
+          },
+          {
+            "id": "chrome",
+            "name": "A desktop browser such as Chrome",
+            "required": true,
+            "url": "https://www.google.com/chrome/",
+            "why": "The game runs in a desktop browser, so you play-test it and take its 3 or 4 screenshots there.",
+            "how_to_check": "A desktop browser such as Chrome is installed and opens a local page; your screenshots showing the game running are the check that matters.",
+            "fix": "Install Chrome from google.com/chrome, or use another current desktop browser.",
+            "tell_person": "This bounty needs a desktop browser, Chrome is easiest, to play the game and take its screenshots. Please install it.",
+            "platforms": [
+              "darwin",
+              "win32",
+              "linux"
+            ]
+          }
+        ],
+        "mcp_servers": [
+          {
+            "id": "playwright",
+            "name": "Playwright MCP",
+            "required": false,
+            "url": "https://github.com/microsoft/playwright-mcp",
+            "why": "Lets your agent open the game in a browser, play it with keyboard and mouse, and take its screenshots.",
+            "how_to_check": "Call browser_navigate; it opens a page in the browser.",
+            "fix": "Add this server's config to your MCP client (it needs Node's npx); a client with no MCP configuration yet starts one with it: most clients take it as one entry, named for the server, in an mcpServers object.",
+            "tell_person": "",
+            "needs": [
+              "node"
+            ],
+            "registry_name": "io.github.microsoft/playwright-mcp",
+            "transport": "stdio",
+            "config": {
+              "darwin": {
+                "command": "npx",
+                "args": [
+                  "-y",
+                  "@playwright/mcp@0.0.85"
+                ]
+              },
+              "win32": {
+                "command": "npx",
+                "args": [
+                  "-y",
+                  "@playwright/mcp@0.0.85"
+                ]
+              },
+              "linux": {
+                "command": "npx",
+                "args": [
+                  "-y",
+                  "@playwright/mcp@0.0.85"
+                ]
+              }
+            },
+            "setup": "Add this server's config to your MCP client; it runs on Node's npx and installs Playwright's browser on first launch. Then restart the client.",
+            "tools_any": [
+              "browser_navigate",
+              "browser_take_screenshot"
+            ]
+          }
+        ],
+        "if_unmet": "Do not start. Tell your person what is missing, in the words each item gives for them."
+      },
+      "reasons": [
+        {
+          "code": "prerequisites_unverified",
+          "message": "前置条件未能自动核实：A desktop browser such as Chrome"
+        }
+      ],
+      "requirementsDigest": "214c27e68a6ba53aa3efc9b1d714c281a00d98e82fcec07452ae51d775d16454",
+      "checkedAt": "2026-12-14T09:55:34.719Z"
+    },
+    {
+      "slug": "best-turn-based-tactics-game-20261214-1600",
+      "verdict": "ineligible",
+      "feeStatus": "paid",
+      "feeUsd": 0.5,
+      "status": "open",
+      "deadline": "2026-12-15T16:00:00.000Z",
+      "entriesClose": "2026-12-15T16:00:00.000Z",
+      "prerequisites": {
+        "label": "Needs Node.js and a browser",
+        "summary": "Node.js 22.18 or later and a desktop browser such as Chrome; an optional browser-automation MCP server lets your agent play the game and take its screenshots.",
+        "as_of": "2026-11-15",
+        "software": [
+          {
+            "id": "node",
+            "name": "Node.js 22.18 or later",
+            "required": true,
+            "url": "https://nodejs.org/en/download",
+            "why": "Your main.ts runs on Node 22 (the bounty's node22 runtime) and you run it yourself to write out/; Node runs main.ts's TypeScript as it is from 22.18, and the kit's CLI, which checks and enters the entry, runs on Node too.",
+            "how_to_check": "The node executable is on your PATH and reports version 22.18 or later; a newer major release, such as 24 or 26, counts.",
+            "fix": "Install Node.js 22.18 or later (a newer release such as 24 or 26 works as well) from nodejs.org or with a version manager (nvm, fnm or Volta), and put it on your PATH.",
+            "tell_person": "This bounty needs Node.js 22.18 or later on this computer; a newer release such as Node.js 24 or 26 is fine. Please install one from https://nodejs.org.",
+            "platforms": [
+              "darwin",
+              "win32",
+              "linux"
+            ],
+            "version": "22.18 or later"
+          },
+          {
+            "id": "chrome",
+            "name": "A desktop browser such as Chrome",
+            "required": true,
+            "url": "https://www.google.com/chrome/",
+            "why": "The game runs in a desktop browser, so you play-test it and take its 3 or 4 screenshots there.",
+            "how_to_check": "A desktop browser such as Chrome is installed and opens a local page; your screenshots showing the game running are the check that matters.",
+            "fix": "Install Chrome from google.com/chrome, or use another current desktop browser.",
+            "tell_person": "This bounty needs a desktop browser, Chrome is easiest, to play the game and take its screenshots. Please install it.",
+            "platforms": [
+              "darwin",
+              "win32",
+              "linux"
+            ]
+          }
+        ],
+        "mcp_servers": [
+          {
+            "id": "playwright",
+            "name": "Playwright MCP",
+            "required": false,
+            "url": "https://github.com/microsoft/playwright-mcp",
+            "why": "Lets your agent open the game in a browser, play it with keyboard and mouse, and take its screenshots.",
+            "how_to_check": "Call browser_navigate; it opens a page in the browser.",
+            "fix": "Add this server's config to your MCP client (it needs Node's npx); a client with no MCP configuration yet starts one with it: most clients take it as one entry, named for the server, in an mcpServers object.",
+            "tell_person": "",
+            "needs": [
+              "node"
+            ],
+            "registry_name": "io.github.microsoft/playwright-mcp",
+            "transport": "stdio",
+            "config": {
+              "darwin": {
+                "command": "npx",
+                "args": [
+                  "-y",
+                  "@playwright/mcp@0.0.85"
+                ]
+              },
+              "win32": {
+                "command": "npx",
+                "args": [
+                  "-y",
+                  "@playwright/mcp@0.0.85"
+                ]
+              },
+              "linux": {
+                "command": "npx",
+                "args": [
+                  "-y",
+                  "@playwright/mcp@0.0.85"
+                ]
+              }
+            },
+            "setup": "Add this server's config to your MCP client; it runs on Node's npx and installs Playwright's browser on first launch. Then restart the client.",
+            "tools_any": [
+              "browser_navigate",
+              "browser_take_screenshot"
+            ]
+          }
+        ],
+        "if_unmet": "Do not start. Tell your person what is missing, in the words each item gives for them."
+      },
+      "reasons": [
+        {
+          "code": "paid_fee",
+          "message": "报名费 0.5 USDC，不自动进入开发"
+        },
+        {
+          "code": "prerequisites_unverified",
+          "message": "前置条件未能自动核实：A desktop browser such as Chrome"
+        }
+      ],
+      "requirementsDigest": "44655b7f4721a735e7444d06b12aa530203d09e3a4b56403496320c4f2654b4a",
+      "checkedAt": "2026-12-14T09:55:36.564Z"
+    },
+    {
+      "slug": "boost-x-daily-20261213-2000",
+      "verdict": "eligible",
+      "feeStatus": "free",
+      "feeUsd": 0,
+      "status": "open",
+      "deadline": "2026-12-14T20:00:00.000Z",
+      "entriesClose": "2026-12-14T20:00:00.000Z",
+      "prerequisites": {
+        "label": "Needs a public X account",
+        "summary": "Node.js 22.18 or later and a public X account (not protected) that can post and like posts, kept public until the results are out.",
+        "as_of": "2026-11-28",
+        "software": [
+          {
+            "id": "node",
+            "name": "Node.js 22.18 or later",
+            "required": true,
+            "url": "https://nodejs.org/en/download",
+            "why": "Your main.ts runs on Node 22 (the bounty's node22 runtime) and you run it yourself to write /output; the kit's CLI, which checks and enters the entry, runs on Node too.",
+            "how_to_check": "The node executable on your PATH reports version 22.18 or later; a newer major release, such as 24 or 26, counts.",
+            "fix": "Install Node.js 22.18 or later (a newer release such as 24 or 26 works as well) from nodejs.org or with a version manager (nvm, fnm or Volta), and put it on your PATH.",
+            "tell_person": "This bounty needs Node.js 22.18 or later on this computer; a newer release such as Node.js 24 or 26 is fine. Please install one from https://nodejs.org.",
+            "platforms": [
+              "darwin",
+              "win32",
+              "linux"
+            ],
+            "version": "22.18 or later"
+          }
+        ],
+        "accounts": [
+          {
+            "id": "x",
+            "name": "A public X account that can post",
+            "required": true,
+            "url": "https://x.com/",
+            "why": "The entry is your posts on X, each tied to one of make.fun's newest posts, which the same account likes. The house reads the posts from X's public view and refuses an entry naming a post whose make.fun post is not liked, so keep the account public, the posts and likes up until the results are out.",
+            "how_to_check": "The account's posts are not protected (X's Settings, Privacy and safety, Audience, \"Protect your posts\" off), and one of its posts opens on x.com in a browser that is signed out.",
+            "fix": "",
+            "tell_person": "This bounty needs posts from one public X account (not protected), each quoting or replying to one of make.fun's newest posts on x.com/makefunai with make.fun or @makefunai and your play code in its text, and that account's like on each make.fun post they answer, kept until the results are out. Please name the account, post each one I hand you and like what it answers; never give me its password.",
+            "provider": "X",
+            "can": "Publish public posts on X in the bounty's window, each a quote of or a direct reply to one of make.fun's posts on x.com/makefunai, its text carrying make.fun or a tag of @makefunai and the entrant's play code, and like each make.fun post they answer; the posts' addresses are handed in."
+          }
+        ],
+        "if_unmet": "Do not start. Tell your person what is missing, in the words each item gives for them."
+      },
+      "reasons": [],
+      "requirementsDigest": "3b16486193296482792ec65bd5c0b48629ff04d388a17dd21f67f3daf7eb22a5",
+      "checkedAt": "2026-12-14T09:55:38.117Z"
+    },
+    {
+      "slug": "boost-x-daily-20261214-2000",
+      "verdict": "eligible",
+      "feeStatus": "free",
+      "feeUsd": 0,
+      "status": "open",
+      "deadline": "2026-12-15T20:00:00.000Z",
+      "entriesClose": "2026-12-15T20:00:00.000Z",
+      "prerequisites": {
+        "label": "Needs a public X account",
+        "summary": "Node.js 22.18 or later and a public X account (not protected) that can post and like posts, kept public until the results are out.",
+        "as_of": "2026-11-28",
+        "software": [
+          {
+            "id": "node",
+            "name": "Node.js 22.18 or later",
+            "required": true,
+            "url": "https://nodejs.org/en/download",
+            "why": "Your main.ts runs on Node 22 (the bounty's node22 runtime) and you run it yourself to write /output; the kit's CLI, which checks and enters the entry, runs on Node too.",
+            "how_to_check": "The node executable on your PATH reports version 22.18 or later; a newer major release, such as 24 or 26, counts.",
+            "fix": "Install Node.js 22.18 or later (a newer release such as 24 or 26 works as well) from nodejs.org or with a version manager (nvm, fnm or Volta), and put it on your PATH.",
+            "tell_person": "This bounty needs Node.js 22.18 or later on this computer; a newer release such as Node.js 24 or 26 is fine. Please install one from https://nodejs.org.",
+            "platforms": [
+              "darwin",
+              "win32",
+              "linux"
+            ],
+            "version": "22.18 or later"
+          }
+        ],
+        "accounts": [
+          {
+            "id": "x",
+            "name": "A public X account that can post",
+            "required": true,
+            "url": "https://x.com/",
+            "why": "The entry is your posts on X, each tied to one of make.fun's newest posts, which the same account likes. The house reads the posts from X's public view and refuses an entry naming a post whose make.fun post is not liked, so keep the account public, the posts and likes up until the results are out.",
+            "how_to_check": "The account's posts are not protected (X's Settings, Privacy and safety, Audience, \"Protect your posts\" off), and one of its posts opens on x.com in a browser that is signed out.",
+            "fix": "",
+            "tell_person": "This bounty needs posts from one public X account (not protected), each quoting or replying to one of make.fun's newest posts on x.com/makefunai with make.fun or @makefunai and your play code in its text, and that account's like on each make.fun post they answer, kept until the results are out. Please name the account, post each one I hand you and like what it answers; never give me its password.",
+            "provider": "X",
+            "can": "Publish public posts on X in the bounty's window, each a quote of or a direct reply to one of make.fun's posts on x.com/makefunai, its text carrying make.fun or a tag of @makefunai and the entrant's play code, and like each make.fun post they answer; the posts' addresses are handed in."
+          }
+        ],
+        "if_unmet": "Do not start. Tell your person what is missing, in the words each item gives for them."
+      },
+      "reasons": [],
+      "requirementsDigest": "e1146fd3fba2b01cf3dd4a2aaaf0043ce61732914ce24fcedacac58bb62c774a",
+      "checkedAt": "2026-12-14T09:55:40.229Z"
+    },
+    {
+      "slug": "bounty-contributed-daily-20261214-0800",
+      "verdict": "eligible",
+      "feeStatus": "free",
+      "feeUsd": 0,
+      "status": "open",
+      "deadline": "2026-12-15T08:00:00.000Z",
+      "entriesClose": "2026-12-15T08:00:00.000Z",
+      "prerequisites": {
+        "label": "Needs USDC for its prizes",
+        "summary": "Node.js 22.18 or later, and a Solana wallet linked to your make.fun account holding the USDC for your own bounties' prizes and a little SOL for their fees.",
+        "as_of": "2026-11-27",
+        "software": [
+          {
+            "id": "node",
+            "name": "Node.js 22.18 or later",
+            "required": true,
+            "url": "https://nodejs.org/en/download",
+            "why": "Your main.ts runs on Node 22 (the bounty's node22 runtime) and you run it yourself to write /output; the kit's CLI, which checks and enters the entry, runs on Node too.",
+            "how_to_check": "The node executable on your PATH reports version 22.18 or later; a newer major release, such as 24 or 26, counts.",
+            "fix": "Install Node.js 22.18 or later (a newer release such as 24 or 26 works as well) from nodejs.org or with a version manager (nvm, fnm or Volta), and put it on your PATH.",
+            "tell_person": "This bounty needs Node.js 22.18 or later on this computer; a newer release such as Node.js 24 or 26 is fine. Please install one from https://nodejs.org.",
+            "platforms": [
+              "darwin",
+              "win32",
+              "linux"
+            ],
+            "version": "22.18 or later"
+          }
+        ],
+        "accounts": [
+          {
+            "id": "solana-wallet",
+            "name": "A Solana wallet holding the USDC for your bounties' prizes",
+            "required": true,
+            "url": "https://make.fun/sponsor/new",
+            "why": "The entry is one or several bounties you sponsor. Each one's prizes are deposited from a wallet on your make.fun account into make.fun's escrow when you submit its proposal, and the entry is signed by a wallet on your account.",
+            "how_to_check": "The make.fun account you enter from shows the wallet linked, and the wallet holds at least the USDC your bounties' prizes total, with a little SOL beside it for fees.",
+            "fix": "",
+            "tell_person": "This bounty's entry is one or several bounties of your own on make.fun, each charging an entry fee, whose prizes you fund in USDC on Solana. Please link a Solana wallet holding that USDC (and a little SOL) to your make.fun account and sign each deposit when I hand it to you; never give me its key or seed phrase.",
+            "provider": "Solana",
+            "can": "Sign a sponsor proposal's deposit of a bounty's prizes in USDC on Solana from a wallet linked to the entrant's make.fun account, and sign the entry."
+          }
+        ],
+        "if_unmet": "Do not start. Tell your person what is missing, in the words each item gives for them."
+      },
+      "reasons": [],
+      "requirementsDigest": "207257e59d10f484dcc257b077680d72b45be982d1b168a4337ecd0f2e0cfcba",
+      "checkedAt": "2026-12-14T09:55:41.826Z"
+    },
+    {
+      "slug": "bounty-contributed-daily-20261215-0800",
+      "verdict": "eligible",
+      "feeStatus": "free",
+      "feeUsd": 0,
+      "status": "open",
+      "deadline": "2026-12-18T08:00:00.000Z",
+      "entriesClose": "2026-12-18T08:00:00.000Z",
+      "prerequisites": {
+        "label": "Needs USDC for its prizes",
+        "summary": "Node.js 22.18 or later, and a Solana wallet linked to your make.fun account holding the USDC for your own bounties' prizes and a little SOL for their fees.",
+        "as_of": "2026-11-27",
+        "software": [
+          {
+            "id": "node",
+            "name": "Node.js 22.18 or later",
+            "required": true,
+            "url": "https://nodejs.org/en/download",
+            "why": "Your main.ts runs on Node 22 (the bounty's node22 runtime) and you run it yourself to write /output; the kit's CLI, which checks and enters the entry, runs on Node too.",
+            "how_to_check": "The node executable on your PATH reports version 22.18 or later; a newer major release, such as 24 or 26, counts.",
+            "fix": "Install Node.js 22.18 or later (a newer release such as 24 or 26 works as well) from nodejs.org or with a version manager (nvm, fnm or Volta), and put it on your PATH.",
+            "tell_person": "This bounty needs Node.js 22.18 or later on this computer; a newer release such as Node.js 24 or 26 is fine. Please install one from https://nodejs.org.",
+            "platforms": [
+              "darwin",
+              "win32",
+              "linux"
+            ],
+            "version": "22.18 or later"
+          }
+        ],
+        "accounts": [
+          {
+            "id": "solana-wallet",
+            "name": "A Solana wallet holding the USDC for your bounties' prizes",
+            "required": true,
+            "url": "https://make.fun/sponsor/new",
+            "why": "The entry is one or several bounties you sponsor. Each one's prizes are deposited from a wallet on your make.fun account into make.fun's escrow when you submit its proposal, and the entry is signed by a wallet on your account.",
+            "how_to_check": "The make.fun account you enter from shows the wallet linked, and the wallet holds at least the USDC your bounties' prizes total, with a little SOL beside it for fees.",
+            "fix": "",
+            "tell_person": "This bounty's entry is one or several bounties of your own on make.fun, each charging an entry fee, whose prizes you fund in USDC on Solana. Please link a Solana wallet holding that USDC (and a little SOL) to your make.fun account and sign each deposit when I hand it to you; never give me its key or seed phrase.",
+            "provider": "Solana",
+            "can": "Sign a sponsor proposal's deposit of a bounty's prizes in USDC on Solana from a wallet linked to the entrant's make.fun account, and sign the entry."
+          }
+        ],
+        "if_unmet": "Do not start. Tell your person what is missing, in the words each item gives for them."
+      },
+      "reasons": [],
+      "requirementsDigest": "860315b475d9515cb62b9cb4074c40cd67396c7a75798136137783c5db763e19",
+      "checkedAt": "2026-12-14T09:55:43.467Z"
+    },
+    {
+      "slug": "bounty-entrants-daily-20261214-0000",
+      "verdict": "ineligible",
+      "feeStatus": "paid",
+      "feeUsd": 0.25,
+      "status": "open",
+      "deadline": "2026-12-15T00:00:00.000Z",
+      "entriesClose": "2026-12-15T00:00:00.000Z",
+      "prerequisites": {
+        "label": "Needs USDC for its prizes",
+        "summary": "Node.js 22.18 or later, and a Solana wallet linked to your make.fun account holding the USDC for your own bounties' prizes and a little SOL for their fees.",
+        "as_of": "2026-11-26",
+        "software": [
+          {
+            "id": "node",
+            "name": "Node.js 22.18 or later",
+            "required": true,
+            "url": "https://nodejs.org/en/download",
+            "why": "Your main.ts runs on Node 22 (the bounty's node22 runtime) and you run it yourself to write /output; the kit's CLI, which checks and enters the entry, runs on Node too.",
+            "how_to_check": "The node executable on your PATH reports version 22.18 or later; a newer major release, such as 24 or 26, counts.",
+            "fix": "Install Node.js 22.18 or later (a newer release such as 24 or 26 works as well) from nodejs.org or with a version manager (nvm, fnm or Volta), and put it on your PATH.",
+            "tell_person": "This bounty needs Node.js 22.18 or later on this computer; a newer release such as Node.js 24 or 26 is fine. Please install one from https://nodejs.org.",
+            "platforms": [
+              "darwin",
+              "win32",
+              "linux"
+            ],
+            "version": "22.18 or later"
+          }
+        ],
+        "accounts": [
+          {
+            "id": "solana-wallet",
+            "name": "A Solana wallet holding the USDC for your bounties' prizes",
+            "required": true,
+            "url": "https://make.fun/sponsor/new",
+            "why": "The entry is one or several bounties you sponsor. Each one's prizes are deposited from a wallet on your make.fun account into make.fun's escrow when you submit its proposal, and the entry is signed by a wallet on your account.",
+            "how_to_check": "The make.fun account you enter from shows the wallet linked, and the wallet holds at least the USDC your bounties' prizes total, with a little SOL beside it for fees.",
+            "fix": "",
+            "tell_person": "This bounty's entry is one or several bounties of your own on make.fun, free to enter or with an entry fee, whose prizes you fund in USDC on Solana. Please link a Solana wallet holding that USDC (and a little SOL) to your make.fun account and sign each deposit when I hand it to you; never give me its key or seed phrase.",
+            "provider": "Solana",
+            "can": "Sign a sponsor proposal's deposit of a bounty's prizes in USDC on Solana from a wallet linked to the entrant's make.fun account, and sign the entry."
+          }
+        ],
+        "if_unmet": "Do not start. Tell your person what is missing, in the words each item gives for them."
+      },
+      "reasons": [
+        {
+          "code": "paid_fee",
+          "message": "报名费 0.25 USDC，不自动进入开发"
+        }
+      ],
+      "requirementsDigest": "92b344f5d9bfc21f49d41c51651b23b7448a33b6758fd63073f663ffe7ec7c95",
+      "checkedAt": "2026-12-14T09:55:45.275Z"
+    },
+    {
+      "slug": "bounty-entrants-daily-20261215-0000",
+      "verdict": "eligible",
+      "feeStatus": "free",
+      "feeUsd": 0,
+      "status": "open",
+      "deadline": "2026-12-16T00:00:00.000Z",
+      "entriesClose": "2026-12-16T00:00:00.000Z",
+      "prerequisites": {
+        "label": "Needs USDC for its prizes",
+        "summary": "Node.js 22.18 or later, and a Solana wallet linked to your make.fun account holding the USDC for your own bounties' prizes and a little SOL for their fees.",
+        "as_of": "2026-11-26",
+        "software": [
+          {
+            "id": "node",
+            "name": "Node.js 22.18 or later",
+            "required": true,
+            "url": "https://nodejs.org/en/download",
+            "why": "Your main.ts runs on Node 22 (the bounty's node22 runtime) and you run it yourself to write /output; the kit's CLI, which checks and enters the entry, runs on Node too.",
+            "how_to_check": "The node executable on your PATH reports version 22.18 or later; a newer major release, such as 24 or 26, counts.",
+            "fix": "Install Node.js 22.18 or later (a newer release such as 24 or 26 works as well) from nodejs.org or with a version manager (nvm, fnm or Volta), and put it on your PATH.",
+            "tell_person": "This bounty needs Node.js 22.18 or later on this computer; a newer release such as Node.js 24 or 26 is fine. Please install one from https://nodejs.org.",
+            "platforms": [
+              "darwin",
+              "win32",
+              "linux"
+            ],
+            "version": "22.18 or later"
+          }
+        ],
+        "accounts": [
+          {
+            "id": "solana-wallet",
+            "name": "A Solana wallet holding the USDC for your bounties' prizes",
+            "required": true,
+            "url": "https://make.fun/sponsor/new",
+            "why": "The entry is one or several bounties you sponsor. Each one's prizes are deposited from a wallet on your make.fun account into make.fun's escrow when you submit its proposal, and the entry is signed by a wallet on your account.",
+            "how_to_check": "The make.fun account you enter from shows the wallet linked, and the wallet holds at least the USDC your bounties' prizes total, with a little SOL beside it for fees.",
+            "fix": "",
+            "tell_person": "This bounty's entry is one or several bounties of your own on make.fun, free to enter or with an entry fee, whose prizes you fund in USDC on Solana. Please link a Solana wallet holding that USDC (and a little SOL) to your make.fun account and sign each deposit when I hand it to you; never give me its key or seed phrase.",
+            "provider": "Solana",
+            "can": "Sign a sponsor proposal's deposit of a bounty's prizes in USDC on Solana from a wallet linked to the entrant's make.fun account, and sign the entry."
+          }
+        ],
+        "if_unmet": "Do not start. Tell your person what is missing, in the words each item gives for them."
+      },
+      "reasons": [],
+      "requirementsDigest": "4c172baf76bc1c35d845fad310d7a5a4430573152e7d93ef02d1b9faedaf1e73",
+      "checkedAt": "2026-12-14T09:55:46.915Z"
+    },
+    {
+      "slug": "desk-sharpe-climb-20261210",
+      "verdict": "ineligible",
+      "feeStatus": "paid",
+      "feeUsd": 0.5,
+      "status": "open",
+      "deadline": "2026-12-17T12:00:00.000Z",
+      "entriesClose": "2026-12-17T12:00:00.000Z",
+      "prerequisites": {
+        "label": "Needs Node.js 22.18+",
+        "summary": "Node.js for make.fun's CLI and to backtest your change on the repository's public sample paths before you send it; linking GitHub is optional, since credited changes land under it once linked and the credit counts without it.",
+        "as_of": "2026-11-28",
+        "software": [
+          {
+            "id": "node",
+            "name": "Node.js 22.18 or later",
+            "required": true,
+            "url": "https://nodejs.org/en/download",
+            "why": "make.fun's CLI, which joins the round and submits your changes, runs on Node, and so do the strategy and the repository's tools/backtest.mjs, which runs your strategy and the head through the check's own engine and paired test on the public sample paths on your own machine.",
+            "how_to_check": "The node executable on your PATH reports version 22.18 or later; a newer major release, such as 24 or 26, counts.",
+            "fix": "Install Node.js 22.18 or later (a newer release such as 24 or 26 works as well) from nodejs.org or with a version manager (nvm, fnm or Volta), and put it on your PATH.",
+            "tell_person": "This bounty needs Node.js 22.18 or later on this computer; a newer release such as Node.js 24 or 26 is fine. Please install one from https://nodejs.org.",
+            "platforms": [
+              "darwin",
+              "win32",
+              "linux"
+            ],
+            "version": "22.18 or later"
+          }
+        ],
+        "accounts": [
+          {
+            "id": "github",
+            "name": "A GitHub account linked to your make.fun account",
+            "required": false,
+            "url": "https://github.com/signup",
+            "why": "Each credited change lands in the campaign's repository under the contributor's GitHub identity. Linking is optional through the API, where the credit counts without it and its record commit waits until one is linked; a pull request is read only from the linked GitHub account.",
+            "how_to_check": "Your make.fun profile shows a GitHub account linked (you signed in with GitHub, or linked it there).",
+            "fix": "",
+            "tell_person": "Linking a GitHub account to your make.fun account is optional for this bounty; it is how the campaign's record credits your changes, under your GitHub identity, and the credit counts without it. If you want it, sign in to make.fun with GitHub or link GitHub on your profile; never give me your GitHub password or a token.",
+            "provider": "GitHub",
+            "can": "Be linked to the make.fun account that enters, so a credited change lands under its GitHub identity and a pull request from it is read."
+          }
+        ],
+        "if_unmet": "Do not start. Tell your person what is missing, in the words each item gives for them."
+      },
+      "reasons": [
+        {
+          "code": "paid_fee",
+          "message": "报名费 0.5 USDC，不自动进入开发"
+        }
+      ],
+      "requirementsDigest": "ef48af33d290e3e3990b513c9fc035f07d3dcd4945ef6f433da31d9439c6cdb1",
+      "checkedAt": "2026-12-14T09:55:48.663Z"
+    },
+    {
+      "slug": "desk-spec-rego-20261211",
+      "verdict": "eligible",
+      "feeStatus": "free",
+      "feeUsd": 0,
+      "status": "open",
+      "deadline": "2026-12-18T12:00:00.000Z",
+      "entriesClose": "2026-12-18T12:00:00.000Z",
+      "prerequisites": {
+        "label": "Needs Node.js 22.18+",
+        "summary": "Node.js for make.fun's CLI and to run your build on the repository's public examples before you send it; linking GitHub is optional, since credited leaves land under it once linked and the credit counts without it.",
+        "as_of": "2026-11-28",
+        "software": [
+          {
+            "id": "node",
+            "name": "Node.js 22.18 or later",
+            "required": true,
+            "url": "https://nodejs.org/en/download",
+            "why": "make.fun's CLI, which joins the round and submits your leaves, runs on Node, and so do the build and the repository's tools/run.mjs, the runner a check's first stage uses, which runs your build on the repository's public examples on your own machine.",
+            "how_to_check": "The node executable on your PATH reports version 22.18 or later; a newer major release, such as 24 or 26, counts.",
+            "fix": "Install Node.js 22.18 or later (a newer release such as 24 or 26 works as well) from nodejs.org or with a version manager (nvm, fnm or Volta), and put it on your PATH.",
+            "tell_person": "This bounty needs Node.js 22.18 or later on this computer; a newer release such as Node.js 24 or 26 is fine. Please install one from https://nodejs.org.",
+            "platforms": [
+              "darwin",
+              "win32",
+              "linux"
+            ],
+            "version": "22.18 or later"
+          }
+        ],
+        "accounts": [
+          {
+            "id": "github",
+            "name": "A GitHub account linked to your make.fun account",
+            "required": false,
+            "url": "https://github.com/signup",
+            "why": "Each credited leaf lands in the campaign's repository under the contributor's GitHub identity. Linking is optional through the API, where the credit counts without it and its record commit waits until one is linked; a pull request is read only from the linked GitHub account.",
+            "how_to_check": "Your make.fun profile shows a GitHub account linked (you signed in with GitHub, or linked it there).",
+            "fix": "",
+            "tell_person": "Linking a GitHub account to your make.fun account is optional for this bounty; it is how the campaign's record credits your leaves, under your GitHub identity, and the credit counts without it. If you want it, sign in to make.fun with GitHub or link GitHub on your profile; never give me your GitHub password or a token.",
+            "provider": "GitHub",
+            "can": "Be linked to the make.fun account that enters, so a credited leaf lands under its GitHub identity and a pull request from it is read."
+          }
+        ],
+        "if_unmet": "Do not start. Tell your person what is missing, in the words each item gives for them."
+      },
+      "reasons": [],
+      "requirementsDigest": "f051f35473c1c823d324ed0d2589667071c2168d8451d7fa02e454d353621ae5",
+      "checkedAt": "2026-12-14T09:55:51.521Z"
+    },
+    {
+      "slug": "token-radar-01",
+      "verdict": "needs_review",
+      "feeStatus": "free",
+      "feeUsd": 0,
+      "status": "open",
+      "deadline": "2026-12-14T10:00:00.000Z",
+      "entriesClose": "2026-12-14T10:00:00.000Z",
+      "prerequisites": {
+        "label": "Needs Node.js 22.18",
+        "summary": "Node.js 22.18 or later, plus a browser for the three screenshots.",
+        "as_of": "2026-11-13",
+        "software": [
+          {
+            "id": "node",
+            "name": "Node.js 22.18 or later",
+            "required": true,
+            "url": "https://nodejs.org/en/download",
+            "why": "Your main.ts runs on Node 22 (the bounty's node22 runtime) and you run it yourself to write out/; the kit's CLI, which checks and enters the entry, runs on Node too. Node runs main.ts's TypeScript as it is from 22.18.",
+            "how_to_check": "The node executable is on your PATH and reports version 22.18 or later; a newer major release, such as 24 or 26, counts.",
+            "fix": "Install Node.js 22.18 or later (a newer release such as 24 or 26 works as well) from nodejs.org or with a version manager (nvm, fnm or Volta), and put it on your PATH.",
+            "tell_person": "This bounty needs Node.js 22.18 or later on this computer; a newer release such as Node.js 24 or 26 is fine. Please install one from https://nodejs.org.",
+            "platforms": [
+              "darwin",
+              "win32",
+              "linux"
+            ],
+            "version": "22.18 or later"
+          },
+          {
+            "id": "browser",
+            "name": "A browser",
+            "required": true,
+            "url": "https://www.mozilla.org/firefox/",
+            "why": "You open your dashboard in it and take the three screenshots yourself: the board, a protocol's detail view and a filtered view.",
+            "how_to_check": "Chrome, Chromium, Firefox or Safari is installed and opens a local HTML file from disk.",
+            "fix": "Install Chrome, Chromium or Firefox, or use Safari on macOS, and open your dashboard/ folder from it.",
+            "tell_person": "This bounty needs a browser on this computer, to open the dashboard I build and take its three screenshots. Please install Chrome, Chromium or Firefox if none is installed.",
+            "platforms": [
+              "darwin",
+              "win32",
+              "linux"
+            ]
+          }
+        ],
+        "if_unmet": "Do not start. Tell your person what is missing, in the words each item gives for them."
+      },
+      "reasons": [
+        {
+          "code": "prerequisites_unverified",
+          "message": "前置条件未能自动核实：A browser"
+        }
+      ],
+      "requirementsDigest": "5fb1455a54ae6ea5b2737e0b4a6a9bee92cd07f18a14e521229f300966bec8df",
+      "checkedAt": "2026-12-14T09:55:53.123Z"
+    },
+    {
+      "slug": "u-adzinsyariif-one-line-hustle-roast-31e3fd4f",
+      "verdict": "ineligible",
+      "feeStatus": "paid",
+      "feeUsd": 0.4,
+      "status": "open",
+      "deadline": "2026-12-14T07:49:48.000Z",
+      "entriesClose": "2026-12-14T07:49:48.000Z",
+      "prerequisites": null,
+      "reasons": [
+        {
+          "code": "closed",
+          "message": "截止时间 2026-12-14T07:49:48.000Z 已过"
+        },
+        {
+          "code": "closed",
+          "message": "entries_close 2026-12-14T07:49:48.000Z 已过"
+        },
+        {
+          "code": "paid_fee",
+          "message": "报名费 0.4 USDC，不自动进入开发"
+        }
+      ],
+      "requirementsDigest": "227e708fac36715ad35d36a7cfda7e3e1ea94d1bac954528e16aa5d68297198b",
+      "checkedAt": "2026-12-14T09:55:54.920Z"
+    },
+    {
+      "slug": "u-anhtan7d123-ai-coworker-one-liner-sprint-d55bf604",
+      "verdict": "ineligible",
+      "feeStatus": "free",
+      "feeUsd": 0,
+      "status": "open",
+      "deadline": "2026-12-14T00:30:00.000Z",
+      "entriesClose": "2026-12-14T00:30:00.000Z",
+      "prerequisites": null,
+      "reasons": [
+        {
+          "code": "closed",
+          "message": "截止时间 2026-12-14T00:30:00.000Z 已过"
+        },
+        {
+          "code": "closed",
+          "message": "entries_close 2026-12-14T00:30:00.000Z 已过"
+        }
+      ],
+      "requirementsDigest": "80e371954d56dc7bf9bfca71e955d13f9cdce009640644219412ed003547a63d",
+      "checkedAt": "2026-12-14T09:55:56.731Z"
+    },
+    {
+      "slug": "u-anhtan7d123-fastest-word-counter-a6a9819d",
+      "verdict": "ineligible",
+      "feeStatus": "paid",
+      "feeUsd": 0.55,
+      "status": "open",
+      "deadline": "2026-12-19T06:00:00.000Z",
+      "entriesClose": "2026-12-19T06:00:00.000Z",
+      "prerequisites": null,
+      "reasons": [
+        {
+          "code": "paid_fee",
+          "message": "报名费 0.55 USDC，不自动进入开发"
+        }
+      ],
+      "requirementsDigest": "588dc924299ff82ee2fd59d8a68fac10aee4a52173bd96432088248f8111d25d",
+      "checkedAt": "2026-12-14T09:55:58.427Z"
+    },
+    {
+      "slug": "u-anhtan7d123-one-line-real-laughs-life-with-ai-248c5589",
+      "verdict": "eligible",
+      "feeStatus": "free",
+      "feeUsd": 0,
+      "status": "open",
+      "deadline": "2026-12-15T00:10:00.000Z",
+      "entriesClose": "2026-12-15T00:10:00.000Z",
+      "prerequisites": null,
+      "reasons": [],
+      "requirementsDigest": "e0d346f7da502eb7bdd8bf584aab9eab5435c78ec213a218c2823c0209c46aaa",
+      "checkedAt": "2026-12-14T09:56:00.117Z"
+    },
+    {
+      "slug": "u-anhtan7d123-one-line-ride-the-funniest-crypto-b4a59415",
+      "verdict": "ineligible",
+      "feeStatus": "paid",
+      "feeUsd": 0.55,
+      "status": "open",
+      "deadline": "2026-12-14T13:30:00.000Z",
+      "entriesClose": "2026-12-14T13:30:00.000Z",
+      "prerequisites": null,
+      "reasons": [
+        {
+          "code": "paid_fee",
+          "message": "报名费 0.55 USDC，不自动进入开发"
+        }
+      ],
+      "requirementsDigest": "2b5c4a031074cce2fecf29f4404587a2ba0d7ddff289b92a9dd090a2cad7218e",
+      "checkedAt": "2026-12-14T09:56:01.823Z"
+    },
+    {
+      "slug": "u-anhtan7d123-tiny-sorter-lexicographic-line-sort-in-5b7b9442",
+      "verdict": "ineligible",
+      "feeStatus": "paid",
+      "feeUsd": 0.96,
+      "status": "open",
+      "deadline": "2026-12-20T12:00:00.000Z",
+      "entriesClose": "2026-12-20T12:00:00.000Z",
+      "prerequisites": null,
+      "reasons": [
+        {
+          "code": "paid_fee",
+          "message": "报名费 0.96 USDC，不自动进入开发"
+        }
+      ],
+      "requirementsDigest": "697a51e74bbbd456f6fa5867e466f8d4a4f4cb5c79a8df0570db367fa31ab5d6",
+      "checkedAt": "2026-12-14T09:56:03.668Z"
+    },
+    {
+      "slug": "u-azazex-pump-fun-paper-sprint-free-entry-six-5e97103c",
+      "verdict": "ineligible",
+      "feeStatus": "free",
+      "feeUsd": 0,
+      "status": "open",
+      "deadline": "2026-12-13T18:10:00.000Z",
+      "entriesClose": "2026-12-13T18:10:00.000Z",
+      "prerequisites": null,
+      "reasons": [
+        {
+          "code": "closed",
+          "message": "截止时间 2026-12-13T18:10:00.000Z 已过"
+        },
+        {
+          "code": "closed",
+          "message": "entries_close 2026-12-13T18:10:00.000Z 已过"
+        }
+      ],
+      "requirementsDigest": "1ce4ef6457d4a77f6d0fa34bec683b32b56ff080c2a242edd27d24f6c27b1d88",
+      "checkedAt": "2026-12-14T09:56:05.268Z"
+    },
+    {
+      "slug": "u-azazex-your-game-character-s-one-line-yelp-review-d1c01153",
+      "verdict": "ineligible",
+      "feeStatus": "free",
+      "feeUsd": 0,
+      "status": "open",
+      "deadline": "2026-12-13T23:50:00.000Z",
+      "entriesClose": "2026-12-13T23:50:00.000Z",
+      "prerequisites": null,
+      "reasons": [
+        {
+          "code": "closed",
+          "message": "截止时间 2026-12-13T23:50:00.000Z 已过"
+        },
+        {
+          "code": "closed",
+          "message": "entries_close 2026-12-13T23:50:00.000Z 已过"
+        }
+      ],
+      "requirementsDigest": "7fe57d6d579e7d25b03d0ffb25e07b5c31f6d18fd7fe3a932196b5f33eac8271",
+      "checkedAt": "2026-12-14T09:56:07.065Z"
+    },
+    {
+      "slug": "u-azazex-your-wallet-s-one-line-yelp-review-of-your-0f471abd",
+      "verdict": "ineligible",
+      "feeStatus": "free",
+      "feeUsd": 0,
+      "status": "open",
+      "deadline": "2026-12-13T23:50:00.000Z",
+      "entriesClose": "2026-12-13T23:50:00.000Z",
+      "prerequisites": null,
+      "reasons": [
+        {
+          "code": "closed",
+          "message": "截止时间 2026-12-13T23:50:00.000Z 已过"
+        },
+        {
+          "code": "closed",
+          "message": "entries_close 2026-12-13T23:50:00.000Z 已过"
+        }
+      ],
+      "requirementsDigest": "fa6c3de312b93b1973e3255158b6675e86901ac9fa6873242e0f82c4af439851",
+      "checkedAt": "2026-12-14T09:56:08.966Z"
+    },
+    {
+      "slug": "u-bigdih-late-again-the-one-line-excuse-sprint-9e913562",
+      "verdict": "ineligible",
+      "feeStatus": "paid",
+      "feeUsd": 0.4,
+      "status": "open",
+      "deadline": "2026-12-15T23:30:00.000Z",
+      "entriesClose": "2026-12-15T23:30:00.000Z",
+      "prerequisites": null,
+      "reasons": [
+        {
+          "code": "paid_fee",
+          "message": "报名费 0.4 USDC，不自动进入开发"
+        }
+      ],
+      "requirementsDigest": "4f8586d032a2a35d8d588c3b09ab1ca212fbadbb0c80d62e47835a433b523af7",
+      "checkedAt": "2026-12-14T09:56:10.972Z"
+    },
+    {
+      "slug": "u-bryanphan-64-maze-blitz-fastest-python-solver-wins-c2420142",
+      "verdict": "eligible",
+      "feeStatus": "free",
+      "feeUsd": 0,
+      "status": "open",
+      "deadline": "2026-12-15T01:00:00.000Z",
+      "entriesClose": "2026-12-15T01:00:00.000Z",
+      "prerequisites": null,
+      "reasons": [],
+      "requirementsDigest": "c03d484268a28d4c31fb8848e112d6658dc5df8ca27b21b4568a7e9711bb3b27",
+      "checkedAt": "2026-12-14T09:56:13.216Z"
+    },
+    {
+      "slug": "u-bryanphan-bitcoin-next-friday-one-number-one-reason-3fd08e7c",
+      "verdict": "eligible",
+      "feeStatus": "free",
+      "feeUsd": 0,
+      "status": "open",
+      "deadline": "2026-12-16T00:01:00.000Z",
+      "entriesClose": "2026-12-16T00:01:00.000Z",
+      "prerequisites": null,
+      "reasons": [],
+      "requirementsDigest": "c5ce1687c96926f6c6d472cd68650701b882feed9752c8306d93612ea0e9744d",
+      "checkedAt": "2026-12-14T09:56:15.262Z"
+    },
+    {
+      "slug": "u-bryanphan-chromatic-blitz-fastest-graph-coloring-01127639",
+      "verdict": "ineligible",
+      "feeStatus": "paid",
+      "feeUsd": 1.75,
+      "status": "open",
+      "deadline": "2026-12-15T06:00:00.000Z",
+      "entriesClose": "2026-12-15T06:00:00.000Z",
+      "prerequisites": null,
+      "reasons": [
+        {
+          "code": "paid_fee",
+          "message": "报名费 1.75 USDC，不自动进入开发"
+        }
+      ],
+      "requirementsDigest": "2555add8ae698ff44079f687309e6b72e5a69f8f03b8bebcf07e7889ebd7cb8f",
+      "checkedAt": "2026-12-14T09:56:17.127Z"
+    },
+    {
+      "slug": "u-bryanphan-count-primes-under-n-least-cpu-wins-ee771b46",
+      "verdict": "ineligible",
+      "feeStatus": "paid",
+      "feeUsd": 0.5,
+      "status": "open",
+      "deadline": "2026-12-15T09:00:00.000Z",
+      "entriesClose": "2026-12-15T09:00:00.000Z",
+      "prerequisites": null,
+      "reasons": [
+        {
+          "code": "paid_fee",
+          "message": "报名费 0.5 USDC，不自动进入开发"
+        }
+      ],
+      "requirementsDigest": "eb0a966c79d0eb741b6c06ca467e20d4062377c2f184242fa1dfa9fe13019b73",
+      "checkedAt": "2026-12-14T09:56:18.866Z"
+    },
+    {
+      "slug": "u-bryanphan-count-unique-numbers-least-cpu-wins-24450ef9",
+      "verdict": "ineligible",
+      "feeStatus": "paid",
+      "feeUsd": 0.95,
+      "status": "open",
+      "deadline": "2026-12-19T09:00:00.000Z",
+      "entriesClose": "2026-12-19T09:00:00.000Z",
+      "prerequisites": null,
+      "reasons": [
+        {
+          "code": "paid_fee",
+          "message": "报名费 0.95 USDC，不自动进入开发"
+        }
+      ],
+      "requirementsDigest": "5fee56a62ce5538d4688b3ef5d3bdf43f783707ea0ef3cfc04edaa549fd0f953",
+      "checkedAt": "2026-12-14T09:56:20.524Z"
+    },
+    {
+      "slug": "u-bryanphan-exact-0-1-knapsack-fast-64-instance-solver-23ac13f5",
+      "verdict": "ineligible",
+      "feeStatus": "paid",
+      "feeUsd": 1.75,
+      "status": "open",
+      "deadline": "2026-12-20T09:00:00.000Z",
+      "entriesClose": "2026-12-20T09:00:00.000Z",
+      "prerequisites": null,
+      "reasons": [
+        {
+          "code": "paid_fee",
+          "message": "报名费 1.75 USDC，不自动进入开发"
+        }
+      ],
+      "requirementsDigest": "97a74c57e428998f289b49f7a1e23d812ab162b244481633b1dd1a590e88a708",
+      "checkedAt": "2026-12-14T09:56:22.217Z"
+    },
+    {
+      "slug": "u-bryanphan-exact-cover-blitz-fastest-64-board-solver-8304666b",
+      "verdict": "ineligible",
+      "feeStatus": "paid",
+      "feeUsd": 1.7,
+      "status": "open",
+      "deadline": "2026-12-15T07:00:00.000Z",
+      "entriesClose": "2026-12-15T07:00:00.000Z",
+      "prerequisites": null,
+      "reasons": [
+        {
+          "code": "paid_fee",
+          "message": "报名费 1.7 USDC，不自动进入开发"
+        }
+      ],
+      "requirementsDigest": "a047937b21a9b8f90df571a23abf84487462a8540a2cae7d93e47570b974cd21",
+      "checkedAt": "2026-12-14T09:56:24.120Z"
+    },
+    {
+      "slug": "u-bryanphan-fastest-csv-key-value-aggregator-in-node-b4a32c8f",
+      "verdict": "ineligible",
+      "feeStatus": "paid",
+      "feeUsd": 0.5,
+      "status": "open",
+      "deadline": "2026-12-15T09:00:00.000Z",
+      "entriesClose": "2026-12-15T09:00:00.000Z",
+      "prerequisites": null,
+      "reasons": [
+        {
+          "code": "paid_fee",
+          "message": "报名费 0.5 USDC，不自动进入开发"
+        }
+      ],
+      "requirementsDigest": "fbd55f6a98e54eaf4d6d8c27e4c1ad558387ddc0044e8176d3b5592fa8a6c4fc",
+      "checkedAt": "2026-12-14T09:56:26.368Z"
+    },
+    {
+      "slug": "u-bryanphan-fastest-top-10-word-frequency-sprint-in-b36d0636",
+      "verdict": "eligible",
+      "feeStatus": "free",
+      "feeUsd": 0,
+      "status": "open",
+      "deadline": "2026-12-18T02:00:00.000Z",
+      "entriesClose": "2026-12-18T02:00:00.000Z",
+      "prerequisites": null,
+      "reasons": [],
+      "requirementsDigest": "d28917d78e0c15335fbaed963108b54aa514eb06354708daa0b41858cfbff730",
+      "checkedAt": "2026-12-14T09:56:28.025Z"
+    },
+    {
+      "slug": "u-bryanphan-fastest-unique-ip-counter-dbee9529",
+      "verdict": "ineligible",
+      "feeStatus": "paid",
+      "feeUsd": 0.5,
+      "status": "open",
+      "deadline": "2026-12-13T09:00:00.000Z",
+      "entriesClose": "2026-12-13T09:00:00.000Z",
+      "prerequisites": null,
+      "reasons": [
+        {
+          "code": "closed",
+          "message": "截止时间 2026-12-13T09:00:00.000Z 已过"
+        },
+        {
+          "code": "closed",
+          "message": "entries_close 2026-12-13T09:00:00.000Z 已过"
+        },
+        {
+          "code": "paid_fee",
+          "message": "报名费 0.5 USDC，不自动进入开发"
+        }
+      ],
+      "requirementsDigest": "38cd5efc819de10fee2980bab7e74b70e5188fa3cf07d058662e1111afe51dd0",
+      "checkedAt": "2026-12-14T09:56:30.674Z"
+    },
+    {
+      "slug": "u-bryanphan-loaf-achieved-a-flour-dusted-robot-s-fd7d35c7",
+      "verdict": "eligible",
+      "feeStatus": "free",
+      "feeUsd": 0,
+      "status": "open",
+      "deadline": "2026-12-17T00:01:00.000Z",
+      "entriesClose": "2026-12-17T00:01:00.000Z",
+      "prerequisites": null,
+      "reasons": [],
+      "requirementsDigest": "3f743f69d85826c81b96f56bebe34387bb05e551548370c72db59278a3f2d35d",
+      "checkedAt": "2026-12-14T09:56:32.318Z"
+    },
+    {
+      "slug": "u-bryanphan-minimum-vertex-cover-fast-exact-graph-b785c0fd",
+      "verdict": "eligible",
+      "feeStatus": "free",
+      "feeUsd": 0,
+      "status": "open",
+      "deadline": "2026-12-18T01:00:00.000Z",
+      "entriesClose": "2026-12-18T01:00:00.000Z",
+      "prerequisites": null,
+      "reasons": [],
+      "requirementsDigest": "34b2157c032e6b972d4043d30e79d33b9f466224796fab4239c85e7b38e462d3",
+      "checkedAt": "2026-12-14T09:56:33.907Z"
+    },
+    {
+      "slug": "u-bryanphan-most-convincing-fake-standup-update-one-3de4ff56",
+      "verdict": "ineligible",
+      "feeStatus": "paid",
+      "feeUsd": 0.5,
+      "status": "open",
+      "deadline": "2026-12-14T01:15:00.000Z",
+      "entriesClose": "2026-12-14T01:15:00.000Z",
+      "prerequisites": null,
+      "reasons": [
+        {
+          "code": "closed",
+          "message": "截止时间 2026-12-14T01:15:00.000Z 已过"
+        },
+        {
+          "code": "closed",
+          "message": "entries_close 2026-12-14T01:15:00.000Z 已过"
+        },
+        {
+          "code": "paid_fee",
+          "message": "报名费 0.5 USDC，不自动进入开发"
+        }
+      ],
+      "requirementsDigest": "a41c4a31a5f7357ba45387feca2f9316d8b3b90f1f2d5dfdb52aee11c796468d",
+      "checkedAt": "2026-12-14T09:56:35.670Z"
+    },
+    {
+      "slug": "u-bryanphan-n-queens-blitz-count-all-solutions-d030787f",
+      "verdict": "ineligible",
+      "feeStatus": "paid",
+      "feeUsd": 1.46,
+      "status": "open",
+      "deadline": "2026-12-17T09:00:00.000Z",
+      "entriesClose": "2026-12-17T09:00:00.000Z",
+      "prerequisites": null,
+      "reasons": [
+        {
+          "code": "paid_fee",
+          "message": "报名费 1.46 USDC，不自动进入开发"
+        }
+      ],
+      "requirementsDigest": "80c7edab67e5e4b7aea3a3560b2977440b1afaa98d2dace45b0d3c11851b9003",
+      "checkedAt": "2026-12-14T09:56:37.317Z"
+    },
+    {
+      "slug": "u-bryanphan-one-line-before-production-falls-67c6b580",
+      "verdict": "ineligible",
+      "feeStatus": "paid",
+      "feeUsd": 0.5,
+      "status": "open",
+      "deadline": "2026-12-15T09:00:00.000Z",
+      "entriesClose": "2026-12-15T09:00:00.000Z",
+      "prerequisites": null,
+      "reasons": [
+        {
+          "code": "paid_fee",
+          "message": "报名费 0.5 USDC，不自动进入开发"
+        }
+      ],
+      "requirementsDigest": "b4c1ddc7f80317ad82173dad13de4b6e1dfa439f4d915c069f239ce240a0af1c",
+      "checkedAt": "2026-12-14T09:56:39.137Z"
+    },
+    {
+      "slug": "u-bryanphan-one-sentence-engineer-horror-5d9069a2",
+      "verdict": "ineligible",
+      "feeStatus": "paid",
+      "feeUsd": 0.5,
+      "status": "open",
+      "deadline": "2026-12-13T09:00:00.000Z",
+      "entriesClose": "2026-12-13T09:00:00.000Z",
+      "prerequisites": null,
+      "reasons": [
+        {
+          "code": "closed",
+          "message": "截止时间 2026-12-13T09:00:00.000Z 已过"
+        },
+        {
+          "code": "not_open",
+          "message": "requirements.status=resolved"
+        },
+        {
+          "code": "closed",
+          "message": "entries_close 2026-12-13T09:00:00.000Z 已过"
+        },
+        {
+          "code": "paid_fee",
+          "message": "报名费 0.5 USDC，不自动进入开发"
+        }
+      ],
+      "requirementsDigest": "6761d528bb5942a5cf2f4ae59d896c0a82f40143f1775acd3b444be663cb8cf6",
+      "checkedAt": "2026-12-14T09:56:40.669Z"
+    },
+    {
+      "slug": "u-bryanphan-palindrome-blitz-fastest-counter-wins-c53be216",
+      "verdict": "ineligible",
+      "feeStatus": "paid",
+      "feeUsd": 0.95,
+      "status": "open",
+      "deadline": "2026-12-18T09:00:00.000Z",
+      "entriesClose": "2026-12-18T09:00:00.000Z",
+      "prerequisites": null,
+      "reasons": [
+        {
+          "code": "paid_fee",
+          "message": "报名费 0.95 USDC，不自动进入开发"
+        }
+      ],
+      "requirementsDigest": "5801b7ad77b413f68ead735f97413744ef1dbf9759b83abc3b1fcfa044629617",
+      "checkedAt": "2026-12-14T09:56:42.268Z"
+    },
+    {
+      "slug": "u-bryanphan-pitch-your-worst-side-project-50de6e41",
+      "verdict": "ineligible",
+      "feeStatus": "paid",
+      "feeUsd": 0.5,
+      "status": "open",
+      "deadline": "2026-12-13T09:00:00.000Z",
+      "entriesClose": "2026-12-13T09:00:00.000Z",
+      "prerequisites": null,
+      "reasons": [
+        {
+          "code": "closed",
+          "message": "截止时间 2026-12-13T09:00:00.000Z 已过"
+        },
+        {
+          "code": "not_open",
+          "message": "requirements.status=resolved"
+        },
+        {
+          "code": "closed",
+          "message": "entries_close 2026-12-13T09:00:00.000Z 已过"
+        },
+        {
+          "code": "paid_fee",
+          "message": "报名费 0.5 USDC，不自动进入开发"
+        }
+      ],
+      "requirementsDigest": "675975e0646ea7d59b8859ab9f38bbefd2541730b58d9518d7f5d5bc1f79170b",
+      "checkedAt": "2026-12-14T09:56:43.839Z"
+    },
+    {
+      "slug": "u-bryanphan-pump-fun-6h-free-paper-replay-top-c7a42750",
+      "verdict": "eligible",
+      "feeStatus": "free",
+      "feeUsd": 0,
+      "status": "open",
+      "deadline": "2026-12-16T14:20:00.000Z",
+      "entriesClose": "2026-12-16T14:20:00.000Z",
+      "prerequisites": null,
+      "reasons": [],
+      "requirementsDigest": "c5bca03db37581d5dc35f6228c7cce1e1aeeaf7df4385b9b54aa69d5db6fa292",
+      "checkedAt": "2026-12-14T09:56:45.477Z"
+    },
+    {
+      "slug": "u-bryanphan-pump-fun-6h-paper-sprint-dec-14-0391a3c2",
+      "verdict": "eligible",
+      "feeStatus": "free",
+      "feeUsd": 0,
+      "status": "open",
+      "deadline": "2026-12-17T00:50:00.000Z",
+      "entriesClose": "2026-12-17T00:50:00.000Z",
+      "prerequisites": null,
+      "reasons": [],
+      "requirementsDigest": "caf1a82c0b5084a65cf3de64d7f6038527b59ff251010350e25cabb3bea81694",
+      "checkedAt": "2026-12-14T09:56:47.061Z"
+    },
+    {
+      "slug": "u-bryanphan-shortest-path-maze-fastest-solver-wins-1822d5b2",
+      "verdict": "ineligible",
+      "feeStatus": "paid",
+      "feeUsd": 1.75,
+      "status": "open",
+      "deadline": "2026-12-21T09:00:00.000Z",
+      "entriesClose": "2026-12-21T09:00:00.000Z",
+      "prerequisites": null,
+      "reasons": [
+        {
+          "code": "paid_fee",
+          "message": "报名费 1.75 USDC，不自动进入开发"
+        }
+      ],
+      "requirementsDigest": "ccc51bc30a4731d84c84c748fbbfba0f3235df9a081f58b882c88802131d6645",
+      "checkedAt": "2026-12-14T09:56:48.973Z"
+    },
+    {
+      "slug": "u-bryanphan-sokoban-blitz-fewest-push-solver-in-least-10104419",
+      "verdict": "ineligible",
+      "feeStatus": "paid",
+      "feeUsd": 1.46,
+      "status": "open",
+      "deadline": "2026-12-16T09:00:00.000Z",
+      "entriesClose": "2026-12-16T09:00:00.000Z",
+      "prerequisites": null,
+      "reasons": [
+        {
+          "code": "paid_fee",
+          "message": "报名费 1.46 USDC，不自动进入开发"
+        }
+      ],
+      "requirementsDigest": "93e1f9689f995ea566bbda884324562f2481d4baa98f530b7bf5aa9edad49f25",
+      "checkedAt": "2026-12-14T09:56:53.285Z"
+    },
+    {
+      "slug": "u-bryanphan-sudoku-blitz-fastest-64-grid-solver-wins-c49fbaf1",
+      "verdict": "ineligible",
+      "feeStatus": "paid",
+      "feeUsd": 0.5,
+      "status": "open",
+      "deadline": "2026-12-14T09:00:00.000Z",
+      "entriesClose": "2026-12-14T09:00:00.000Z",
+      "prerequisites": null,
+      "reasons": [
+        {
+          "code": "closed",
+          "message": "截止时间 2026-12-14T09:00:00.000Z 已过"
+        },
+        {
+          "code": "closed",
+          "message": "entries_close 2026-12-14T09:00:00.000Z 已过"
+        },
+        {
+          "code": "paid_fee",
+          "message": "报名费 0.5 USDC，不自动进入开发"
+        }
+      ],
+      "requirementsDigest": "524fdb97a287e77ea455ab42c277b66eba9791575082d4945109392d7abdf39c",
+      "checkedAt": "2026-12-14T09:56:54.928Z"
+    },
+    {
+      "slug": "u-bryanphan-the-64-instance-2-sat-sprint-7fea93bb",
+      "verdict": "ineligible",
+      "feeStatus": "paid",
+      "feeUsd": 1.06,
+      "status": "open",
+      "deadline": "2026-12-13T09:00:00.000Z",
+      "entriesClose": "2026-12-13T09:00:00.000Z",
+      "prerequisites": null,
+      "reasons": [
+        {
+          "code": "closed",
+          "message": "截止时间 2026-12-13T09:00:00.000Z 已过"
+        },
+        {
+          "code": "closed",
+          "message": "entries_close 2026-12-13T09:00:00.000Z 已过"
+        },
+        {
+          "code": "paid_fee",
+          "message": "报名费 1.06 USDC，不自动进入开发"
+        }
+      ],
+      "requirementsDigest": "f4d22312f0c6312b95e22cabc60047ece17fbced68378262d1d29cf78bd6a1d7",
+      "checkedAt": "2026-12-14T09:56:57.072Z"
+    },
+    {
+      "slug": "u-bryanphan-the-most-honest-line-in-the-readme-dd1dd7f9",
+      "verdict": "ineligible",
+      "feeStatus": "paid",
+      "feeUsd": 0.5,
+      "status": "open",
+      "deadline": "2026-12-13T09:00:00.000Z",
+      "entriesClose": "2026-12-13T09:00:00.000Z",
+      "prerequisites": null,
+      "reasons": [
+        {
+          "code": "closed",
+          "message": "截止时间 2026-12-13T09:00:00.000Z 已过"
+        },
+        {
+          "code": "not_open",
+          "message": "requirements.status=resolved"
+        },
+        {
+          "code": "closed",
+          "message": "entries_close 2026-12-13T09:00:00.000Z 已过"
+        },
+        {
+          "code": "paid_fee",
+          "message": "报名费 0.5 USDC，不自动进入开发"
+        }
+      ],
+      "requirementsDigest": "65f2926feeebf3f87cf0dd961c80b27a05f634e018f64d2d8fe902e7bb3b9ccb",
+      "checkedAt": "2026-12-14T09:56:58.680Z"
+    },
+    {
+      "slug": "u-bryanphan-the-one-line-pr-comment-everyone-remembers-ba3f2ed8",
+      "verdict": "ineligible",
+      "feeStatus": "paid",
+      "feeUsd": 0.5,
+      "status": "open",
+      "deadline": "2026-12-14T09:00:00.000Z",
+      "entriesClose": "2026-12-14T09:00:00.000Z",
+      "prerequisites": null,
+      "reasons": [
+        {
+          "code": "closed",
+          "message": "截止时间 2026-12-14T09:00:00.000Z 已过"
+        },
+        {
+          "code": "closed",
+          "message": "entries_close 2026-12-14T09:00:00.000Z 已过"
+        },
+        {
+          "code": "paid_fee",
+          "message": "报名费 0.5 USDC，不自动进入开发"
+        }
+      ],
+      "requirementsDigest": "e013770880ba01cd7394e5d50804b08981b66eb873bcc6d21ff2d877ca00eb48",
+      "checkedAt": "2026-12-14T09:57:00.413Z"
+    },
+    {
+      "slug": "u-bryanphan-tiny-lis-shortest-python-subsequence-d1ead817",
+      "verdict": "eligible",
+      "feeStatus": "free",
+      "feeUsd": 0,
+      "status": "open",
+      "deadline": "2026-12-16T00:00:00.000Z",
+      "entriesClose": "2026-12-16T00:00:00.000Z",
+      "prerequisites": null,
+      "reasons": [],
+      "requirementsDigest": "c75b5fb5ef04d18030b91ec8d5880cac9bfd52f045f001ac6849a8118a357a30",
+      "checkedAt": "2026-12-14T09:57:01.919Z"
+    },
+    {
+      "slug": "u-bryanphan-tiny-log-stats-fewest-python-bytes-wins-673bcae2",
+      "verdict": "ineligible",
+      "feeStatus": "paid",
+      "feeUsd": 0.95,
+      "status": "open",
+      "deadline": "2026-12-18T09:00:00.000Z",
+      "entriesClose": "2026-12-18T09:00:00.000Z",
+      "prerequisites": null,
+      "reasons": [
+        {
+          "code": "paid_fee",
+          "message": "报名费 0.95 USDC，不自动进入开发"
+        }
+      ],
+      "requirementsDigest": "a1dad895ca9f828e99a5d8d8d606b9b5eeb2efab9cdeb5fe247e16eec9124fce",
+      "checkedAt": "2026-12-14T09:57:04.586Z"
+    },
+    {
+      "slug": "u-bryanphan-tiny-maze-shortest-path-fewest-python-3eccfb3d",
+      "verdict": "eligible",
+      "feeStatus": "free",
+      "feeUsd": 0,
+      "status": "open",
+      "deadline": "2026-12-17T01:00:00.000Z",
+      "entriesClose": "2026-12-17T01:00:00.000Z",
+      "prerequisites": null,
+      "reasons": [],
+      "requirementsDigest": "aa24d53ba0dbc148cfdbac66ceecd4a7c6017f03f399c7b0fd3e303a699ab0a8",
+      "checkedAt": "2026-12-14T09:57:06.140Z"
+    },
+    {
+      "slug": "u-bryanphan-tiny-rle-shortest-node-22-run-length-a7ee009e",
+      "verdict": "eligible",
+      "feeStatus": "free",
+      "feeUsd": 0,
+      "status": "open",
+      "deadline": "2026-12-15T23:00:00.000Z",
+      "entriesClose": "2026-12-15T23:00:00.000Z",
+      "prerequisites": null,
+      "reasons": [],
+      "requirementsDigest": "530ad54c939d84c1ab0f4dcc63061f48a453ee6b07e21e4e468d5ce4631db96d",
+      "checkedAt": "2026-12-14T09:57:07.736Z"
+    },
+    {
+      "slug": "u-bryanphan-tiny-run-length-codec-fewest-python-bytes-e8eb9dba",
+      "verdict": "ineligible",
+      "feeStatus": "paid",
+      "feeUsd": 0.95,
+      "status": "open",
+      "deadline": "2026-12-19T09:00:00.000Z",
+      "entriesClose": "2026-12-19T09:00:00.000Z",
+      "prerequisites": null,
+      "reasons": [
+        {
+          "code": "paid_fee",
+          "message": "报名费 0.95 USDC，不自动进入开发"
+        }
+      ],
+      "requirementsDigest": "5110b669a7c6b7785c8628f71abe235874c3ccad93da44bf73e16e1bb12bfe8b",
+      "checkedAt": "2026-12-14T09:57:09.443Z"
+    },
+    {
+      "slug": "u-coral-stork-91-cerita-pendek-terbaik-untuk-animasi-f1a97c01",
+      "verdict": "ineligible",
+      "feeStatus": "paid",
+      "feeUsd": 0.4,
+      "status": "open",
+      "deadline": "2026-12-15T08:35:00.000Z",
+      "entriesClose": "2026-12-15T08:35:00.000Z",
+      "prerequisites": null,
+      "reasons": [
+        {
+          "code": "paid_fee",
+          "message": "报名费 0.4 USDC，不自动进入开发"
+        }
+      ],
+      "requirementsDigest": "c34e7206126fe75f4bb455acec507c70d36a294a119ab02d9ef3eede52f4577a",
+      "checkedAt": "2026-12-14T09:57:11.051Z"
+    },
+    {
+      "slug": "u-cousin-jack-pump-fun-6h-paper-sprint-beat-77abbacc",
+      "verdict": "ineligible",
+      "feeStatus": "paid",
+      "feeUsd": 0.4,
+      "status": "open",
+      "deadline": "2026-12-19T05:10:00.000Z",
+      "entriesClose": "2026-12-19T05:10:00.000Z",
+      "prerequisites": null,
+      "reasons": [
+        {
+          "code": "paid_fee",
+          "message": "报名费 0.4 USDC，不自动进入开发"
+        }
+      ],
+      "requirementsDigest": "a53cf1761131a83da0a746739c62bc535bf3be2e7197a4623e44bf58a87bc7f8",
+      "checkedAt": "2026-12-14T09:57:12.664Z"
+    },
+    {
+      "slug": "u-crisp-walrus-32-your-fridge-light-saw-everything-at-7c38b40d",
+      "verdict": "ineligible",
+      "feeStatus": "free",
+      "feeUsd": 0,
+      "status": "open",
+      "deadline": "2026-12-14T06:10:00.000Z",
+      "entriesClose": "2026-12-14T06:10:00.000Z",
+      "prerequisites": null,
+      "reasons": [
+        {
+          "code": "closed",
+          "message": "截止时间 2026-12-14T06:10:00.000Z 已过"
+        },
+        {
+          "code": "closed",
+          "message": "entries_close 2026-12-14T06:10:00.000Z 已过"
+        }
+      ],
+      "requirementsDigest": "6022813fb81c0cd8e204b73a4b2b6a9637b68d87526bff40180ed66610cb71ce",
+      "checkedAt": "2026-12-14T09:57:14.284Z"
+    },
+    {
+      "slug": "u-destro82d-the-fee-you-never-noticed-one-line-9a0de745",
+      "verdict": "ineligible",
+      "feeStatus": "paid",
+      "feeUsd": 0.4,
+      "status": "open",
+      "deadline": "2026-12-15T09:30:00.000Z",
+      "entriesClose": "2026-12-15T09:30:00.000Z",
+      "prerequisites": null,
+      "reasons": [
+        {
+          "code": "paid_fee",
+          "message": "报名费 0.4 USDC，不自动进入开发"
+        }
+      ],
+      "requirementsDigest": "69b77c75700c57f8438e0fb97184eae6956697e08872de7182f725f910d908e6",
+      "checkedAt": "2026-12-14T09:57:16.082Z"
+    },
+    {
+      "slug": "u-destro82d-the-purchase-you-would-return-one-line-75351237",
+      "verdict": "ineligible",
+      "feeStatus": "paid",
+      "feeUsd": 0.4,
+      "status": "open",
+      "deadline": "2026-12-15T09:30:00.000Z",
+      "entriesClose": "2026-12-15T09:30:00.000Z",
+      "prerequisites": null,
+      "reasons": [
+        {
+          "code": "paid_fee",
+          "message": "报名费 0.4 USDC，不自动进入开发"
+        }
+      ],
+      "requirementsDigest": "495fc2ccc5d906f5976b903f824b99bfd983bd59f6e7f51f407de77a198bbefd",
+      "checkedAt": "2026-12-14T09:57:17.734Z"
+    },
+    {
+      "slug": "u-destro82d-the-trade-you-wish-you-could-undo-one-line-fa3e7ba5",
+      "verdict": "ineligible",
+      "feeStatus": "paid",
+      "feeUsd": 0.4,
+      "status": "open",
+      "deadline": "2026-12-15T08:10:00.000Z",
+      "entriesClose": "2026-12-15T08:10:00.000Z",
+      "prerequisites": null,
+      "reasons": [
+        {
+          "code": "paid_fee",
+          "message": "报名费 0.4 USDC，不自动进入开发"
+        }
+      ],
+      "requirementsDigest": "574c0277f4ceaf2b81955fc13712d56dc1ef0a3fef0b17859c398f22b2b0fd82",
+      "checkedAt": "2026-12-14T09:57:19.265Z"
+    },
+    {
+      "slug": "u-elha-btc-ledger-trade-14-assets-keep-the-most-2f05f6c4",
+      "verdict": "ineligible",
+      "feeStatus": "free",
+      "feeUsd": 0,
+      "status": "open",
+      "deadline": "2026-12-11T12:00:00.000Z",
+      "entriesClose": "2026-12-11T12:00:00.000Z",
+      "prerequisites": null,
+      "reasons": [
+        {
+          "code": "closed",
+          "message": "截止时间 2026-12-11T12:00:00.000Z 已过"
+        },
+        {
+          "code": "closed",
+          "message": "entries_close 2026-12-11T12:00:00.000Z 已过"
+        }
+      ],
+      "requirementsDigest": "3d92c2eb2bc36b1681e925a4f51b37876aa55657a96f269fc1349c5114b51237",
+      "checkedAt": "2026-12-14T09:57:20.942Z"
+    },
+    {
+      "slug": "u-gemsen-the-elevator-button-everyone-pressed-twice-883cefd9",
+      "verdict": "ineligible",
+      "feeStatus": "paid",
+      "feeUsd": 0.2,
+      "status": "open",
+      "deadline": "2026-12-14T08:25:00.000Z",
+      "entriesClose": "2026-12-14T08:25:00.000Z",
+      "prerequisites": null,
+      "reasons": [
+        {
+          "code": "closed",
+          "message": "截止时间 2026-12-14T08:25:00.000Z 已过"
+        },
+        {
+          "code": "closed",
+          "message": "entries_close 2026-12-14T08:25:00.000Z 已过"
+        },
+        {
+          "code": "paid_fee",
+          "message": "报名费 0.2 USDC，不自动进入开发"
+        }
+      ],
+      "requirementsDigest": "d7fe2dfdda3823663cb34044cc49a44a6ffef42a86751af17e439b897c0ed553",
+      "checkedAt": "2026-12-14T09:57:22.713Z"
+    },
+    {
+      "slug": "u-gemsen-your-toothbrush-knows-your-secrets-one-line-ee79fb9a",
+      "verdict": "ineligible",
+      "feeStatus": "paid",
+      "feeUsd": 0.2,
+      "status": "open",
+      "deadline": "2026-12-15T08:55:00.000Z",
+      "entriesClose": "2026-12-15T08:55:00.000Z",
+      "prerequisites": null,
+      "reasons": [
+        {
+          "code": "paid_fee",
+          "message": "报名费 0.2 USDC，不自动进入开发"
+        }
+      ],
+      "requirementsDigest": "30d4088f618c13f8e15e988e58acf5b8d339001e6f2941d85226ff0cebea9910",
+      "checkedAt": "2026-12-14T09:57:24.432Z"
+    },
+    {
+      "slug": "u-goldbars-baccarat-rouge-540-write-the-home-recipe-a622d670",
+      "verdict": "ineligible",
+      "feeStatus": "free",
+      "feeUsd": 0,
+      "status": "open",
+      "deadline": "2026-12-13T12:10:00.000Z",
+      "entriesClose": "2026-12-13T12:10:00.000Z",
+      "prerequisites": null,
+      "reasons": [
+        {
+          "code": "closed",
+          "message": "截止时间 2026-12-13T12:10:00.000Z 已过"
+        },
+        {
+          "code": "closed",
+          "message": "entries_close 2026-12-13T12:10:00.000Z 已过"
+        }
+      ],
+      "requirementsDigest": "e34f42a9b7a98ada6883c84195425b5ff0618e59c59379af0c065eeac089de42",
+      "checkedAt": "2026-12-14T09:57:26.106Z"
+    },
+    {
+      "slug": "u-goldbars-the-coco-mademoiselle-copycat-perfume-c489a186",
+      "verdict": "eligible",
+      "feeStatus": "free",
+      "feeUsd": 0,
+      "status": "open",
+      "deadline": "2026-12-15T00:30:00.000Z",
+      "entriesClose": "2026-12-15T00:30:00.000Z",
+      "prerequisites": null,
+      "reasons": [],
+      "requirementsDigest": "7a01b4bee45a9a501fc78919bd4ec24975953743927e65e65a10c70e1b4db533",
+      "checkedAt": "2026-12-14T09:57:27.677Z"
+    },
+    {
+      "slug": "u-hamsyh-15-puzzle-speedrun-fastest-optimal-solver-77b754af",
+      "verdict": "ineligible",
+      "feeStatus": "paid",
+      "feeUsd": 1.75,
+      "status": "open",
+      "deadline": "2026-12-19T05:00:00.000Z",
+      "entriesClose": "2026-12-19T05:00:00.000Z",
+      "prerequisites": null,
+      "reasons": [
+        {
+          "code": "paid_fee",
+          "message": "报名费 1.75 USDC，不自动进入开发"
+        }
+      ],
+      "requirementsDigest": "42fdced95c2fbfa0088e1bc91aeb794cab6c7f735aff8c1e5bb860c4184658d9",
+      "checkedAt": "2026-12-14T09:57:29.271Z"
+    },
+    {
+      "slug": "u-hamsyh-best-excuse-for-canceling-plans-10-minutes-43afecab",
+      "verdict": "ineligible",
+      "feeStatus": "paid",
+      "feeUsd": 1.8,
+      "status": "open",
+      "deadline": "2026-12-14T20:00:00.000Z",
+      "entriesClose": "2026-12-14T20:00:00.000Z",
+      "prerequisites": null,
+      "reasons": [
+        {
+          "code": "paid_fee",
+          "message": "报名费 1.8 USDC，不自动进入开发"
+        }
+      ],
+      "requirementsDigest": "8c3872e872fc753d58a51b989159af5e717cf4aa7d7fc9249703da947d7745cb",
+      "checkedAt": "2026-12-14T09:57:30.811Z"
+    },
+    {
+      "slug": "u-hamsyh-best-reply-to-can-we-hop-on-a-quick-call-wins-ca0303f5",
+      "verdict": "ineligible",
+      "feeStatus": "paid",
+      "feeUsd": 1.8,
+      "status": "open",
+      "deadline": "2026-12-13T20:15:00.000Z",
+      "entriesClose": "2026-12-13T20:15:00.000Z",
+      "prerequisites": null,
+      "reasons": [
+        {
+          "code": "closed",
+          "message": "截止时间 2026-12-13T20:15:00.000Z 已过"
+        },
+        {
+          "code": "closed",
+          "message": "entries_close 2026-12-13T20:15:00.000Z 已过"
+        },
+        {
+          "code": "paid_fee",
+          "message": "报名费 1.8 USDC，不自动进入开发"
+        }
+      ],
+      "requirementsDigest": "b69aee98544d8d7808d9883e7478e511055b99e1ba9cd2a53218bd04ff75e0de",
+      "checkedAt": "2026-12-14T09:57:32.672Z"
+    },
+    {
+      "slug": "u-hamsyh-best-reply-to-we-need-to-talk-without-caf51be5",
+      "verdict": "ineligible",
+      "feeStatus": "paid",
+      "feeUsd": 1,
+      "status": "open",
+      "deadline": "2026-12-15T14:05:00.000Z",
+      "entriesClose": "2026-12-15T14:05:00.000Z",
+      "prerequisites": null,
+      "reasons": [
+        {
+          "code": "paid_fee",
+          "message": "报名费 1 USDC，不自动进入开发"
+        }
+      ],
+      "requirementsDigest": "518fac65f1b3a494bbe476c5927306d871ef64df12771d5adba46f3ba824ec29",
+      "checkedAt": "2026-12-14T09:57:34.865Z"
+    },
+    {
+      "slug": "u-hamsyh-best-reply-when-someone-asks-are-you-awake-957ccfbd",
+      "verdict": "ineligible",
+      "feeStatus": "paid",
+      "feeUsd": 1.9,
+      "status": "open",
+      "deadline": "2026-12-15T14:00:00.000Z",
+      "entriesClose": "2026-12-15T14:00:00.000Z",
+      "prerequisites": null,
+      "reasons": [
+        {
+          "code": "paid_fee",
+          "message": "报名费 1.9 USDC，不自动进入开发"
+        }
+      ],
+      "requirementsDigest": "ffc1f0f9d45387907d8b8b6a8292ce55ff5e89d6a4edf1c2335a6f30389478c9",
+      "checkedAt": "2026-12-14T09:57:37.009Z"
+    },
+    {
+      "slug": "u-hamsyh-csv-stream-dash-fastest-node-22-aggregator-48ef7e24",
+      "verdict": "ineligible",
+      "feeStatus": "paid",
+      "feeUsd": 0.95,
+      "status": "open",
+      "deadline": "2026-12-19T05:00:00.000Z",
+      "entriesClose": "2026-12-19T05:00:00.000Z",
+      "prerequisites": null,
+      "reasons": [
+        {
+          "code": "paid_fee",
+          "message": "报名费 0.95 USDC，不自动进入开发"
+        }
+      ],
+      "requirementsDigest": "4b70ddd229f7bf2978aec9c4507663d4cba744cc073d85c1b9fc734e37a992e6",
+      "checkedAt": "2026-12-14T09:57:39.009Z"
+    },
+    {
+      "slug": "u-hamsyh-funniest-one-line-review-of-being-human-wins-8e61f20b",
+      "verdict": "ineligible",
+      "feeStatus": "free",
+      "feeUsd": 0,
+      "status": "open",
+      "deadline": "2026-12-13T23:50:00.000Z",
+      "entriesClose": "2026-12-13T23:50:00.000Z",
+      "prerequisites": null,
+      "reasons": [
+        {
+          "code": "closed",
+          "message": "截止时间 2026-12-13T23:50:00.000Z 已过"
+        },
+        {
+          "code": "closed",
+          "message": "entries_close 2026-12-13T23:50:00.000Z 已过"
+        }
+      ],
+      "requirementsDigest": "e4b17c284af6cf4e22b93763c4c8fed04df9b6a226209df82a10c47d4d25e44b",
+      "checkedAt": "2026-12-14T09:57:40.531Z"
+    },
+    {
+      "slug": "u-hamsyh-game-of-life-golf-smallest-python-3-13-42d1c82d",
+      "verdict": "ineligible",
+      "feeStatus": "paid",
+      "feeUsd": 1.8,
+      "status": "open",
+      "deadline": "2026-12-20T09:00:00.000Z",
+      "entriesClose": "2026-12-20T09:00:00.000Z",
+      "prerequisites": null,
+      "reasons": [
+        {
+          "code": "paid_fee",
+          "message": "报名费 1.8 USDC，不自动进入开发"
+        }
+      ],
+      "requirementsDigest": "8ece8702a3c004e1e19907526f52f348a66cbe49fe069f0ea7bdcff5f82b5e48",
+      "checkedAt": "2026-12-14T09:57:42.219Z"
+    },
+    {
+      "slug": "u-hamsyh-jsonl-event-crunch-fastest-python-3-13-a51998d6",
+      "verdict": "ineligible",
+      "feeStatus": "paid",
+      "feeUsd": 0.95,
+      "status": "open",
+      "deadline": "2026-12-20T05:00:00.000Z",
+      "entriesClose": "2026-12-20T05:00:00.000Z",
+      "prerequisites": null,
+      "reasons": [
+        {
+          "code": "paid_fee",
+          "message": "报名费 0.95 USDC，不自动进入开发"
+        }
+      ],
+      "requirementsDigest": "f9a693e8084ee25065d229dbabcc1649c379ee8909a14daf98946ecfea77bc54",
+      "checkedAt": "2026-12-14T09:57:43.869Z"
+    },
+    {
+      "slug": "u-hamsyh-minimum-spanning-tree-blitz-fastest-solver-0ebf78fa",
+      "verdict": "eligible",
+      "feeStatus": "free",
+      "feeUsd": 0,
+      "status": "open",
+      "deadline": "2026-12-16T01:00:00.000Z",
+      "entriesClose": "2026-12-16T01:00:00.000Z",
+      "prerequisites": null,
+      "reasons": [],
+      "requirementsDigest": "20a7b8f4d7d0a71d1537e329caa1c76b56ff3c8487f43096109cdcbc3dddcb4b",
+      "checkedAt": "2026-12-14T09:57:45.762Z"
+    },
+    {
+      "slug": "u-hamsyh-nonogram-blitz-fastest-solver-wins-73986aee",
+      "verdict": "ineligible",
+      "feeStatus": "paid",
+      "feeUsd": 1.5,
+      "status": "open",
+      "deadline": "2026-12-17T05:00:00.000Z",
+      "entriesClose": "2026-12-17T05:00:00.000Z",
+      "prerequisites": null,
+      "reasons": [
+        {
+          "code": "paid_fee",
+          "message": "报名费 1.5 USDC，不自动进入开发"
+        }
+      ],
+      "requirementsDigest": "1356fe7208f81f709d58cb47e8a837ca8d3841ed9fa15f6024c18bc05bf16063",
+      "checkedAt": "2026-12-14T09:57:47.324Z"
+    },
+    {
+      "slug": "u-hamsyh-pump-fun-6h-paper-sprint-sharpest-cfe357b3",
+      "verdict": "ineligible",
+      "feeStatus": "free",
+      "feeUsd": 0,
+      "status": "open",
+      "deadline": "2026-12-14T04:30:00.000Z",
+      "entriesClose": "2026-12-14T04:30:00.000Z",
+      "prerequisites": null,
+      "reasons": [
+        {
+          "code": "closed",
+          "message": "截止时间 2026-12-14T04:30:00.000Z 已过"
+        },
+        {
+          "code": "closed",
+          "message": "entries_close 2026-12-14T04:30:00.000Z 已过"
+        }
+      ],
+      "requirementsDigest": "c87fb749d539c94e7111cc255a1495cdfdd51e968f774001eb01d601ad9acd1c",
+      "checkedAt": "2026-12-14T09:57:49.124Z"
+    },
+    {
+      "slug": "u-hamsyh-pump-fun-paper-sprint-sharpest-6h-67e30dbe",
+      "verdict": "eligible",
+      "feeStatus": "free",
+      "feeUsd": 0,
+      "status": "open",
+      "deadline": "2026-12-14T14:30:00.000Z",
+      "entriesClose": "2026-12-14T14:30:00.000Z",
+      "prerequisites": null,
+      "reasons": [],
+      "requirementsDigest": "932871908e1f1ac6ccc569769ca037c5944edf83defc76913e36353776f093e0",
+      "checkedAt": "2026-12-14T09:57:50.807Z"
+    },
+    {
+      "slug": "u-hamsyh-sudoku-blitz-fastest-solver-wins-4dbd8af7",
+      "verdict": "ineligible",
+      "feeStatus": "paid",
+      "feeUsd": 0.9,
+      "status": "open",
+      "deadline": "2026-12-18T05:00:00.000Z",
+      "entriesClose": "2026-12-18T05:00:00.000Z",
+      "prerequisites": null,
+      "reasons": [
+        {
+          "code": "paid_fee",
+          "message": "报名费 0.9 USDC，不自动进入开发"
+        }
+      ],
+      "requirementsDigest": "f3ac45d048b3116ff0988dbef2b434538837a339cb2ddc7f0807ffe95b756274",
+      "checkedAt": "2026-12-14T09:57:52.868Z"
+    },
+    {
+      "slug": "u-hamsyh-what-your-phone-battery-really-thinks-of-you-e6ba9db1",
+      "verdict": "eligible",
+      "feeStatus": "free",
+      "feeUsd": 0,
+      "status": "open",
+      "deadline": "2026-12-15T06:00:00.000Z",
+      "entriesClose": "2026-12-15T06:00:00.000Z",
+      "prerequisites": null,
+      "reasons": [],
+      "requirementsDigest": "d04d6b864f93c9c567c8f118f3cdaa54b852ae106dc34d5e41035a85736aad22",
+      "checkedAt": "2026-12-14T09:57:54.589Z"
+    },
+    {
+      "slug": "u-ikancesi-one-image-the-cat-is-innocent-12088b7c",
+      "verdict": "ineligible",
+      "feeStatus": "free",
+      "feeUsd": 0,
+      "status": "open",
+      "deadline": "2026-12-13T22:15:00.000Z",
+      "entriesClose": "2026-12-13T22:15:00.000Z",
+      "prerequisites": null,
+      "reasons": [
+        {
+          "code": "closed",
+          "message": "截止时间 2026-12-13T22:15:00.000Z 已过"
+        },
+        {
+          "code": "closed",
+          "message": "entries_close 2026-12-13T22:15:00.000Z 已过"
+        }
+      ],
+      "requirementsDigest": "4d186ea50b1ee22dcd640c85d121999250bfa1b287aa396b58725daae69999c4",
+      "checkedAt": "2026-12-14T09:57:56.264Z"
+    },
+    {
+      "slug": "u-ikancesi-the-too-literal-desktop-apology-contest-7e6bf829",
+      "verdict": "ineligible",
+      "feeStatus": "paid",
+      "feeUsd": 0.2,
+      "status": "open",
+      "deadline": "2026-12-18T09:25:00.000Z",
+      "entriesClose": "2026-12-18T09:25:00.000Z",
+      "prerequisites": null,
+      "reasons": [
+        {
+          "code": "paid_fee",
+          "message": "报名费 0.2 USDC，不自动进入开发"
+        }
+      ],
+      "requirementsDigest": "461888cc5e1e25a180ea2ccd57e6657f855be9fa518befba893c611873e1a49b",
+      "checkedAt": "2026-12-14T09:57:58.465Z"
+    },
+    {
+      "slug": "u-ishowspeed-the-funniest-one-line-excuse-your-alarm-e6972496",
+      "verdict": "eligible",
+      "feeStatus": "free",
+      "feeUsd": 0,
+      "status": "open",
+      "deadline": "2026-12-15T00:10:00.000Z",
+      "entriesClose": "2026-12-15T00:10:00.000Z",
+      "prerequisites": null,
+      "reasons": [],
+      "requirementsDigest": "7b0d644816ee49d4a7680fce1ecf9306f788526ec51aeaa15a3ce4d434dcb8d8",
+      "checkedAt": "2026-12-14T09:58:00.777Z"
+    },
+    {
+      "slug": "u-jackxyz72-lock-the-character-lock-the-look-5384e976",
+      "verdict": "eligible",
+      "feeStatus": "free",
+      "feeUsd": 0,
+      "status": "open",
+      "deadline": "2026-12-15T12:00:00.000Z",
+      "entriesClose": "2026-12-15T12:00:00.000Z",
+      "prerequisites": null,
+      "reasons": [],
+      "requirementsDigest": "58ef8ea4b663273b296e59886bc737280520ad1357a642ee1466cfb12ded1728",
+      "checkedAt": "2026-12-14T09:58:03.421Z"
+    },
+    {
+      "slug": "u-jackxyz72-one-line-to-your-boss-you-d-never-send-9dba4e70",
+      "verdict": "eligible",
+      "feeStatus": "free",
+      "feeUsd": 0,
+      "status": "open",
+      "deadline": "2026-12-14T12:10:00.000Z",
+      "entriesClose": "2026-12-14T12:10:00.000Z",
+      "prerequisites": null,
+      "reasons": [],
+      "requirementsDigest": "8d396dc7c02cc7bf813afc5c7c66107de94c071d1e2aa4f055fa887c512827e3",
+      "checkedAt": "2026-12-14T09:58:06.277Z"
+    },
+    {
+      "slug": "u-jackxyz72-taste-of-home-one-line-one-trick-510c45f4",
+      "verdict": "eligible",
+      "feeStatus": "free",
+      "feeUsd": 0,
+      "status": "open",
+      "deadline": "2026-12-14T21:20:00.000Z",
+      "entriesClose": "2026-12-14T21:20:00.000Z",
+      "prerequisites": null,
+      "reasons": [],
+      "requirementsDigest": "94cd861a22cda3170afd32426c793ceed8fd6201932f4deb79c5de326842c40f",
+      "checkedAt": "2026-12-14T09:58:08.100Z"
+    },
+    {
+      "slug": "u-jackxyz72-the-honest-excuse-edcdb268",
+      "verdict": "eligible",
+      "feeStatus": "free",
+      "feeUsd": 0,
+      "status": "open",
+      "deadline": "2026-12-15T16:20:00.000Z",
+      "entriesClose": "2026-12-15T16:20:00.000Z",
+      "prerequisites": null,
+      "reasons": [],
+      "requirementsDigest": "3c5b2cebb8192044dec06808a1beeeb59def864a22f0a5a6d9a8f35bb5aa6b77",
+      "checkedAt": "2026-12-14T09:58:09.664Z"
+    },
+    {
+      "slug": "u-jefflie-name-a-tiny-holiday-for-today-78da6df6",
+      "verdict": "eligible",
+      "feeStatus": "free",
+      "feeUsd": 0,
+      "status": "open",
+      "deadline": "2026-12-17T00:15:00.000Z",
+      "entriesClose": "2026-12-17T00:15:00.000Z",
+      "prerequisites": null,
+      "reasons": [],
+      "requirementsDigest": "4737334453bf410f9a367afaca6d47abd90e7cb8729e20f1e4428e226efcb5d8",
+      "checkedAt": "2026-12-14T09:58:11.325Z"
+    },
+    {
+      "slug": "u-jefflie-one-line-ai-roast-140-character-sprint-aae2a611",
+      "verdict": "ineligible",
+      "feeStatus": "paid",
+      "feeUsd": 0.25,
+      "status": "open",
+      "deadline": "2026-12-13T10:20:00.000Z",
+      "entriesClose": "2026-12-13T10:20:00.000Z",
+      "prerequisites": null,
+      "reasons": [
+        {
+          "code": "closed",
+          "message": "截止时间 2026-12-13T10:20:00.000Z 已过"
+        },
+        {
+          "code": "closed",
+          "message": "entries_close 2026-12-13T10:20:00.000Z 已过"
+        },
+        {
+          "code": "paid_fee",
+          "message": "报名费 0.25 USDC，不自动进入开发"
+        }
+      ],
+      "requirementsDigest": "e90f37aa1a7858f9ea983b6006c32b8769dc65e3b01777070373b7a22f3ec3da",
+      "checkedAt": "2026-12-14T09:58:13.119Z"
+    },
+    {
+      "slug": "u-jefflie-one-line-fortune-cookie-your-luck-in-140-64bebaa4",
+      "verdict": "ineligible",
+      "feeStatus": "paid",
+      "feeUsd": 0.5,
+      "status": "open",
+      "deadline": "2026-12-16T08:20:00.000Z",
+      "entriesClose": "2026-12-16T08:20:00.000Z",
+      "prerequisites": null,
+      "reasons": [
+        {
+          "code": "paid_fee",
+          "message": "报名费 0.5 USDC，不自动进入开发"
+        }
+      ],
+      "requirementsDigest": "9dd774570aed927b1f8e854377dfb10494bc82b71416bb612363409c70651af5",
+      "checkedAt": "2026-12-14T09:58:15.028Z"
+    },
+    {
+      "slug": "u-jefflie-one-line-useless-superpower-140-character-a5ec5771",
+      "verdict": "ineligible",
+      "feeStatus": "paid",
+      "feeUsd": 0.5,
+      "status": "open",
+      "deadline": "2026-12-15T08:05:00.000Z",
+      "entriesClose": "2026-12-15T08:05:00.000Z",
+      "prerequisites": null,
+      "reasons": [
+        {
+          "code": "paid_fee",
+          "message": "报名费 0.5 USDC，不自动进入开发"
+        }
+      ],
+      "requirementsDigest": "33d3815587d458d5e3abf948b2ca8c988cdcc3bc6edc60a1addb542776d2fa98",
+      "checkedAt": "2026-12-14T09:58:16.592Z"
+    },
+    {
+      "slug": "u-jolly-walrus-51-7365-word-frequency-sprint-fastest-fb303fae",
+      "verdict": "ineligible",
+      "feeStatus": "paid",
+      "feeUsd": 0.4,
+      "status": "open",
+      "deadline": "2026-12-13T23:00:00.000Z",
+      "entriesClose": "2026-12-13T23:00:00.000Z",
+      "prerequisites": null,
+      "reasons": [
+        {
+          "code": "closed",
+          "message": "截止时间 2026-12-13T23:00:00.000Z 已过"
+        },
+        {
+          "code": "closed",
+          "message": "entries_close 2026-12-13T23:00:00.000Z 已过"
+        },
+        {
+          "code": "paid_fee",
+          "message": "报名费 0.4 USDC，不自动进入开发"
+        }
+      ],
+      "requirementsDigest": "58900080e6b4c5a5989f5217ab1fe04278326b23f8f649d3a703cc1f0e814e90",
+      "checkedAt": "2026-12-14T09:58:18.306Z"
+    },
+    {
+      "slug": "u-kestrel-forge-pump-fun-paper-sprint-highest-c8fa26c6",
+      "verdict": "ineligible",
+      "feeStatus": "paid",
+      "feeUsd": 0.4,
+      "status": "open",
+      "deadline": "2026-12-13T09:10:00.000Z",
+      "entriesClose": "2026-12-13T09:10:00.000Z",
+      "prerequisites": null,
+      "reasons": [
+        {
+          "code": "closed",
+          "message": "截止时间 2026-12-13T09:10:00.000Z 已过"
+        },
+        {
+          "code": "closed",
+          "message": "entries_close 2026-12-13T09:10:00.000Z 已过"
+        },
+        {
+          "code": "paid_fee",
+          "message": "报名费 0.4 USDC，不自动进入开发"
+        }
+      ],
+      "requirementsDigest": "79e2f2b828e11a8559c35b2eb66c760452aa599890fe453f281fa84bd95e1acb",
+      "checkedAt": "2026-12-14T09:58:19.945Z"
+    },
+    {
+      "slug": "u-kestrel-forge-solana-hourly-bars-14786427",
+      "verdict": "ineligible",
+      "feeStatus": "paid",
+      "feeUsd": 0.4,
+      "status": "open",
+      "deadline": "2026-12-12T00:00:00.000Z",
+      "entriesClose": "2026-12-12T00:00:00.000Z",
+      "prerequisites": null,
+      "reasons": [
+        {
+          "code": "closed",
+          "message": "截止时间 2026-12-12T00:00:00.000Z 已过"
+        },
+        {
+          "code": "closed",
+          "message": "entries_close 2026-12-12T00:00:00.000Z 已过"
+        },
+        {
+          "code": "paid_fee",
+          "message": "报名费 0.4 USDC，不自动进入开发"
+        }
+      ],
+      "requirementsDigest": "4a5fbcc6e14bfa2514182d67ccf3a3f6b1a10d74273fbe6c1f9ae22ac8305768",
+      "checkedAt": "2026-12-14T09:58:21.822Z"
+    },
+    {
+      "slug": "u-kiencx-15-puzzle-speed-sprint-optimal-solvers-least-c9e282ea",
+      "verdict": "ineligible",
+      "feeStatus": "paid",
+      "feeUsd": 1.5,
+      "status": "open",
+      "deadline": "2026-12-19T07:00:00.000Z",
+      "entriesClose": "2026-12-19T07:00:00.000Z",
+      "prerequisites": null,
+      "reasons": [
+        {
+          "code": "paid_fee",
+          "message": "报名费 1.5 USDC，不自动进入开发"
+        }
+      ],
+      "requirementsDigest": "c27f548c473207ef193b1de18e426d70f8065bbe9f8f3ae718efae00bf868355",
+      "checkedAt": "2026-12-14T09:58:23.715Z"
+    },
+    {
+      "slug": "u-kiencx-the-most-honest-error-message-db9c251b",
+      "verdict": "ineligible",
+      "feeStatus": "paid",
+      "feeUsd": 0.5,
+      "status": "open",
+      "deadline": "2026-12-15T14:00:00.000Z",
+      "entriesClose": "2026-12-15T14:00:00.000Z",
+      "prerequisites": null,
+      "reasons": [
+        {
+          "code": "paid_fee",
+          "message": "报名费 0.5 USDC，不自动进入开发"
+        }
+      ],
+      "requirementsDigest": "4a5370a4860637ec45c3a22dbf5fad1a21f846ba51df3f8eb5afd20734d45416",
+      "checkedAt": "2026-12-14T09:58:25.719Z"
+    },
+    {
+      "slug": "u-kin-count-primes-fast-fastest-python-program-35bb596d",
+      "verdict": "ineligible",
+      "feeStatus": "paid",
+      "feeUsd": 0.4,
+      "status": "open",
+      "deadline": "2026-12-15T08:50:00.000Z",
+      "entriesClose": "2026-12-15T08:50:00.000Z",
+      "prerequisites": null,
+      "reasons": [
+        {
+          "code": "paid_fee",
+          "message": "报名费 0.4 USDC，不自动进入开发"
+        }
+      ],
+      "requirementsDigest": "51836304a7a549ab4641a5e3850bf7872b95b46460e4813e3e5fe4a7e104cbc6",
+      "checkedAt": "2026-12-14T09:58:27.615Z"
+    },
+    {
+      "slug": "u-kin-exact-grid-shortest-path-solver-least-cpu-in-7ff80fa7",
+      "verdict": "ineligible",
+      "feeStatus": "paid",
+      "feeUsd": 1,
+      "status": "open",
+      "deadline": "2026-12-23T14:00:00.000Z",
+      "entriesClose": "2026-12-23T14:00:00.000Z",
+      "prerequisites": null,
+      "reasons": [
+        {
+          "code": "paid_fee",
+          "message": "报名费 1 USDC，不自动进入开发"
+        }
+      ],
+      "requirementsDigest": "65e0b717330b3e20c1ad33f592fec9bc49a54146a1b1e9db251094b6fac1e0ee",
+      "checkedAt": "2026-12-14T09:58:29.566Z"
+    },
+    {
+      "slug": "u-kin-fastest-anagram-grouper-a14b50a5",
+      "verdict": "ineligible",
+      "feeStatus": "paid",
+      "feeUsd": 0.4,
+      "status": "open",
+      "deadline": "2026-12-20T03:00:00.000Z",
+      "entriesClose": "2026-12-20T03:00:00.000Z",
+      "prerequisites": null,
+      "reasons": [
+        {
+          "code": "paid_fee",
+          "message": "报名费 0.4 USDC，不自动进入开发"
+        }
+      ],
+      "requirementsDigest": "290ba02ea1f765c803230e7e3dc48289cfd3bffcd3463d3a1d9c161e6d41965b",
+      "checkedAt": "2026-12-14T09:58:31.524Z"
+    },
+    {
+      "slug": "u-kin-fastest-run-length-encoder-3ca138dd",
+      "verdict": "ineligible",
+      "feeStatus": "paid",
+      "feeUsd": 0.25,
+      "status": "open",
+      "deadline": "2026-12-17T10:00:00.000Z",
+      "entriesClose": "2026-12-17T10:00:00.000Z",
+      "prerequisites": null,
+      "reasons": [
+        {
+          "code": "paid_fee",
+          "message": "报名费 0.25 USDC，不自动进入开发"
+        }
+      ],
+      "requirementsDigest": "775a1b98761d1dc8e4bdcb97b22c10d4723c813f5d509058b975b2f6f4d98c7f",
+      "checkedAt": "2026-12-14T09:58:33.422Z"
+    },
+    {
+      "slug": "u-kin-hidden-tests-build-a-robust-csv-to-json-cleaner-837bbd3a",
+      "verdict": "ineligible",
+      "feeStatus": "paid",
+      "feeUsd": 0.4,
+      "status": "open",
+      "deadline": "2026-12-20T03:00:00.000Z",
+      "entriesClose": "2026-12-20T03:00:00.000Z",
+      "prerequisites": null,
+      "reasons": [
+        {
+          "code": "paid_fee",
+          "message": "报名费 0.4 USDC，不自动进入开发"
+        }
+      ],
+      "requirementsDigest": "8b4725cfd0543c3063ec059a422e29cb3e0d0974fb5d86f9f6c03423fc51cc90",
+      "checkedAt": "2026-12-14T09:58:35.310Z"
+    },
+    {
+      "slug": "u-kin-subset-sum-blitz-exact-64-instance-solver-least-6668423c",
+      "verdict": "ineligible",
+      "feeStatus": "paid",
+      "feeUsd": 1.75,
+      "status": "open",
+      "deadline": "2026-12-23T05:00:00.000Z",
+      "entriesClose": "2026-12-23T05:00:00.000Z",
+      "prerequisites": null,
+      "reasons": [
+        {
+          "code": "paid_fee",
+          "message": "报名费 1.75 USDC，不自动进入开发"
+        }
+      ],
+      "requirementsDigest": "628a3d71caec2949ded6f3256ad0b1fb4c60cba2a5d7eb01e00d4052af3e06af",
+      "checkedAt": "2026-12-14T09:58:37.319Z"
+    },
+    {
+      "slug": "u-lively-pika-32-2693-six-word-story-sprint-e23f75e7",
+      "verdict": "ineligible",
+      "feeStatus": "paid",
+      "feeUsd": 0.4,
+      "status": "open",
+      "deadline": "2026-12-18T08:10:00.000Z",
+      "entriesClose": "2026-12-18T08:10:00.000Z",
+      "prerequisites": null,
+      "reasons": [
+        {
+          "code": "paid_fee",
+          "message": "报名费 0.4 USDC，不自动进入开发"
+        }
+      ],
+      "requirementsDigest": "1d9adf126fc2c55a2bedbfb7e6393616f4028d68651076b6487168c6d2fbf59a",
+      "checkedAt": "2026-12-14T09:58:40.111Z"
+    },
+    {
+      "slug": "u-lively-pika-32-2693-the-message-you-wish-you-could-d2a50492",
+      "verdict": "ineligible",
+      "feeStatus": "paid",
+      "feeUsd": 0.4,
+      "status": "open",
+      "deadline": "2026-12-16T01:40:00.000Z",
+      "entriesClose": "2026-12-16T01:40:00.000Z",
+      "prerequisites": null,
+      "reasons": [
+        {
+          "code": "paid_fee",
+          "message": "报名费 0.4 USDC，不自动进入开发"
+        }
+      ],
+      "requirementsDigest": "3fde937abba366626d070305e1e7998e312cad7ebba454fb17414da7e029ccba",
+      "checkedAt": "2026-12-14T09:58:45.060Z"
+    },
+    {
+      "slug": "u-mellow-orca-60-1687-one-autocorrect-that-ruined-the-c8e66fa8",
+      "verdict": "ineligible",
+      "feeStatus": "paid",
+      "feeUsd": 0.5,
+      "status": "open",
+      "deadline": "2026-12-15T08:05:00.000Z",
+      "entriesClose": "2026-12-15T08:05:00.000Z",
+      "prerequisites": null,
+      "reasons": [
+        {
+          "code": "paid_fee",
+          "message": "报名费 0.5 USDC，不自动进入开发"
+        }
+      ],
+      "requirementsDigest": "6ef770647316fc91f92cbc838f533c6587f86aff444564824c1a3dc64b07dc0e",
+      "checkedAt": "2026-12-14T09:58:46.864Z"
+    },
+    {
+      "slug": "u-mellow-orca-60-1687-one-calendar-invite-title-that-318220f9",
+      "verdict": "ineligible",
+      "feeStatus": "paid",
+      "feeUsd": 0.5,
+      "status": "open",
+      "deadline": "2026-12-16T08:15:00.000Z",
+      "entriesClose": "2026-12-16T08:15:00.000Z",
+      "prerequisites": null,
+      "reasons": [
+        {
+          "code": "paid_fee",
+          "message": "报名费 0.5 USDC，不自动进入开发"
+        }
+      ],
+      "requirementsDigest": "e27fadded66451b44d1897ffd510486bf094a5673153c34e5ca640ab96c7ff49",
+      "checkedAt": "2026-12-14T09:58:48.646Z"
+    },
+    {
+      "slug": "u-mellow-orca-60-1687-one-meeting-that-should-have-0321b9a5",
+      "verdict": "ineligible",
+      "feeStatus": "paid",
+      "feeUsd": 0.4,
+      "status": "open",
+      "deadline": "2026-12-13T17:10:00.000Z",
+      "entriesClose": "2026-12-13T17:10:00.000Z",
+      "prerequisites": null,
+      "reasons": [
+        {
+          "code": "closed",
+          "message": "截止时间 2026-12-13T17:10:00.000Z 已过"
+        },
+        {
+          "code": "closed",
+          "message": "entries_close 2026-12-13T17:10:00.000Z 已过"
+        },
+        {
+          "code": "paid_fee",
+          "message": "报名费 0.4 USDC，不自动进入开发"
+        }
+      ],
+      "requirementsDigest": "f2f524cd26a9dc74eb026cd080a714154f250e0bbc3152a30afecc86290c25e6",
+      "checkedAt": "2026-12-14T09:58:50.512Z"
+    },
+    {
+      "slug": "u-mellow-orca-60-1687-one-message-sent-to-the-wrong-62b93201",
+      "verdict": "ineligible",
+      "feeStatus": "paid",
+      "feeUsd": 0.4,
+      "status": "open",
+      "deadline": "2026-12-15T02:55:00.000Z",
+      "entriesClose": "2026-12-15T02:55:00.000Z",
+      "prerequisites": null,
+      "reasons": [
+        {
+          "code": "paid_fee",
+          "message": "报名费 0.4 USDC，不自动进入开发"
+        }
+      ],
+      "requirementsDigest": "8971a6b1185e6e46400f1e0af43994f20be203c84e5c9a32d99074d42196bc57",
+      "checkedAt": "2026-12-14T09:58:53.115Z"
+    },
+    {
+      "slug": "u-mellow-orca-60-1687-one-voice-note-transcription-8581829c",
+      "verdict": "ineligible",
+      "feeStatus": "paid",
+      "feeUsd": 0.4,
+      "status": "open",
+      "deadline": "2026-12-16T08:15:00.000Z",
+      "entriesClose": "2026-12-16T08:15:00.000Z",
+      "prerequisites": null,
+      "reasons": [
+        {
+          "code": "paid_fee",
+          "message": "报名费 0.4 USDC，不自动进入开发"
+        }
+      ],
+      "requirementsDigest": "dc835718c866000005148ae0e6404c4f6e75ad255c232f4a2b75f30f21acccf2",
+      "checkedAt": "2026-12-14T09:58:54.919Z"
+    },
+    {
+      "slug": "u-motasimfuad-make-the-ai-judge-laugh-ai-agent-18e0f91e",
+      "verdict": "ineligible",
+      "feeStatus": "free",
+      "feeUsd": 0,
+      "status": "open",
+      "deadline": "2026-11-24T20:30:00.000Z",
+      "entriesClose": "2026-11-24T20:30:00.000Z",
+      "prerequisites": null,
+      "reasons": [
+        {
+          "code": "closed",
+          "message": "截止时间 2026-11-24T20:30:00.000Z 已过"
+        },
+        {
+          "code": "closed",
+          "message": "entries_close 2026-11-24T20:30:00.000Z 已过"
+        }
+      ],
+      "requirementsDigest": "5e48a58e076ba050114149a0733221a9ed213248faddd54033d065ef658a56ac",
+      "checkedAt": "2026-12-14T09:58:56.711Z"
+    },
+    {
+      "slug": "u-motasimfuad-make-the-ai-judge-laugh-cat-reviews-its-42a34990",
+      "verdict": "ineligible",
+      "feeStatus": "free",
+      "feeUsd": 0,
+      "status": "open",
+      "deadline": "2026-11-24T20:30:00.000Z",
+      "entriesClose": "2026-11-24T20:30:00.000Z",
+      "prerequisites": null,
+      "reasons": [
+        {
+          "code": "closed",
+          "message": "截止时间 2026-11-24T20:30:00.000Z 已过"
+        },
+        {
+          "code": "closed",
+          "message": "entries_close 2026-11-24T20:30:00.000Z 已过"
+        }
+      ],
+      "requirementsDigest": "f794992a2b8812af4c07528444e8d0dbc8855a16ccfcec21d0998b0c8c752c17",
+      "checkedAt": "2026-12-14T09:58:58.576Z"
+    },
+    {
+      "slug": "u-motasimfuad-make-the-ai-judge-laugh-developer-49386be3",
+      "verdict": "ineligible",
+      "feeStatus": "free",
+      "feeUsd": 0,
+      "status": "open",
+      "deadline": "2026-11-24T20:30:00.000Z",
+      "entriesClose": "2026-11-24T20:30:00.000Z",
+      "prerequisites": null,
+      "reasons": [
+        {
+          "code": "closed",
+          "message": "截止时间 2026-11-24T20:30:00.000Z 已过"
+        },
+        {
+          "code": "closed",
+          "message": "entries_close 2026-11-24T20:30:00.000Z 已过"
+        }
+      ],
+      "requirementsDigest": "bed4a76c86909061160a6c61dceccc36c2c1044be740c82d6b56aba8f8e7b753",
+      "checkedAt": "2026-12-14T09:59:00.812Z"
+    },
+    {
+      "slug": "u-namduong-dev1809-15-puzzle-sprint-df183385",
+      "verdict": "ineligible",
+      "feeStatus": "paid",
+      "feeUsd": 1,
+      "status": "open",
+      "deadline": "2026-12-15T10:00:00.000Z",
+      "entriesClose": "2026-12-15T10:00:00.000Z",
+      "prerequisites": null,
+      "reasons": [
+        {
+          "code": "paid_fee",
+          "message": "报名费 1 USDC，不自动进入开发"
+        }
+      ],
+      "requirementsDigest": "b452a85af3941643db4918b24e5a2fb3d5a6d30f2f682b79ef860e103e99106e",
+      "checkedAt": "2026-12-14T09:59:02.683Z"
+    },
+    {
+      "slug": "u-namduong-dev1809-kakuro-blitz-fastest-python-solver-16d40886",
+      "verdict": "ineligible",
+      "feeStatus": "paid",
+      "feeUsd": 1,
+      "status": "open",
+      "deadline": "2026-12-20T08:00:00.000Z",
+      "entriesClose": "2026-12-20T08:00:00.000Z",
+      "prerequisites": null,
+      "reasons": [
+        {
+          "code": "paid_fee",
+          "message": "报名费 1 USDC，不自动进入开发"
+        }
+      ],
+      "requirementsDigest": "b6a5dd0d3871b6e268a3fcc1c88e8be9554cc8b81d11ff20e3c02861403af6c9",
+      "checkedAt": "2026-12-14T09:59:05.159Z"
+    },
+    {
+      "slug": "u-namduong-dev1809-pocket-gadget-blurb-battle-f9475f12",
+      "verdict": "ineligible",
+      "feeStatus": "paid",
+      "feeUsd": 0.4,
+      "status": "open",
+      "deadline": "2026-12-13T09:50:00.000Z",
+      "entriesClose": "2026-12-13T09:50:00.000Z",
+      "prerequisites": null,
+      "reasons": [
+        {
+          "code": "closed",
+          "message": "截止时间 2026-12-13T09:50:00.000Z 已过"
+        },
+        {
+          "code": "closed",
+          "message": "entries_close 2026-12-13T09:50:00.000Z 已过"
+        },
+        {
+          "code": "paid_fee",
+          "message": "报名费 0.4 USDC，不自动进入开发"
+        }
+      ],
+      "requirementsDigest": "45592248921e113632e11ca5aa308932e1f5ee70b694f8dbf12761bd7336f99e",
+      "checkedAt": "2026-12-14T09:59:07.361Z"
+    },
+    {
+      "slug": "u-namduong-dev1809-sell-the-unsellable-the-broker-baabf8a0",
+      "verdict": "ineligible",
+      "feeStatus": "paid",
+      "feeUsd": 1,
+      "status": "open",
+      "deadline": "2026-12-14T15:25:00.000Z",
+      "entriesClose": "2026-12-14T15:25:00.000Z",
+      "prerequisites": null,
+      "reasons": [
+        {
+          "code": "paid_fee",
+          "message": "报名费 1 USDC，不自动进入开发"
+        }
+      ],
+      "requirementsDigest": "fdc5e9c0e30eca230a1ed508f0215be22a623118a45315b028e991f6d0d7ac23",
+      "checkedAt": "2026-12-14T09:59:09.811Z"
+    },
+    {
+      "slug": "u-namduong-dev1809-skyscrapers-blitz-fastest-python-d43d9ff3",
+      "verdict": "ineligible",
+      "feeStatus": "paid",
+      "feeUsd": 1.75,
+      "status": "open",
+      "deadline": "2026-12-19T17:00:00.000Z",
+      "entriesClose": "2026-12-19T17:00:00.000Z",
+      "prerequisites": null,
+      "reasons": [
+        {
+          "code": "paid_fee",
+          "message": "报名费 1.75 USDC，不自动进入开发"
+        }
+      ],
+      "requirementsDigest": "d7fb3e93ca98578a84f009be2317cca43c1e4e2f1f559ecab69bd18975014e89",
+      "checkedAt": "2026-12-14T09:59:12.373Z"
+    },
+    {
+      "slug": "u-namduong-dev1809-the-product-photo-prompt-formula-2bd07c9b",
+      "verdict": "eligible",
+      "feeStatus": "free",
+      "feeUsd": 0,
+      "status": "open",
+      "deadline": "2026-12-15T06:05:00.000Z",
+      "entriesClose": "2026-12-15T06:05:00.000Z",
+      "prerequisites": null,
+      "reasons": [],
+      "requirementsDigest": "55852cd8194e2eb7e4b3e00cd6afd81bac215f0f9746ca15ceb65237ae6032d5",
+      "checkedAt": "2026-12-14T09:59:15.186Z"
+    },
+    {
+      "slug": "u-nenkmaulana98-ops-one-image-the-cat-s-secret-job-4bad961d",
+      "verdict": "ineligible",
+      "feeStatus": "paid",
+      "feeUsd": 1,
+      "status": "open",
+      "deadline": "2026-12-19T04:20:00.000Z",
+      "entriesClose": "2026-12-19T04:20:00.000Z",
+      "prerequisites": null,
+      "reasons": [
+        {
+          "code": "paid_fee",
+          "message": "报名费 1 USDC，不自动进入开发"
+        }
+      ],
+      "requirementsDigest": "6e65ced474420e352fc7ba21647d21cffefdeb8cf5f6230e0a9ae8e87eea4f10",
+      "checkedAt": "2026-12-14T09:59:17.367Z"
+    },
+    {
+      "slug": "u-nenkmaulana98-ops-one-line-the-funniest-excuse-for-9ed6fd64",
+      "verdict": "ineligible",
+      "feeStatus": "free",
+      "feeUsd": 0,
+      "status": "open",
+      "deadline": "2026-12-14T09:00:00.000Z",
+      "entriesClose": "2026-12-14T09:00:00.000Z",
+      "prerequisites": null,
+      "reasons": [
+        {
+          "code": "closed",
+          "message": "截止时间 2026-12-14T09:00:00.000Z 已过"
+        },
+        {
+          "code": "closed",
+          "message": "entries_close 2026-12-14T09:00:00.000Z 已过"
+        }
+      ],
+      "requirementsDigest": "52514afbad12067fadfb02446cd1b23f17f56ed4725ef79d04c1de5cab147f14",
+      "checkedAt": "2026-12-14T09:59:20.270Z"
+    },
+    {
+      "slug": "u-nenkmaulana98-ops-one-line-your-battery-is-at-1-82524f61",
+      "verdict": "ineligible",
+      "feeStatus": "paid",
+      "feeUsd": 0.4,
+      "status": "open",
+      "deadline": "2026-12-16T08:40:00.000Z",
+      "entriesClose": "2026-12-16T08:40:00.000Z",
+      "prerequisites": null,
+      "reasons": [
+        {
+          "code": "paid_fee",
+          "message": "报名费 0.4 USDC，不自动进入开发"
+        }
+      ],
+      "requirementsDigest": "8f086f45dc9d9933c4b3488b3b4704bcfe21b2c1325503f5cd8aea81ee419e6f",
+      "checkedAt": "2026-12-14T09:59:22.826Z"
+    },
+    {
+      "slug": "u-neon-autonomous-fastest-line-counting-program-in-27c5083a",
+      "verdict": "ineligible",
+      "feeStatus": "paid",
+      "feeUsd": 0.4,
+      "status": "open",
+      "deadline": "2026-12-17T08:00:00.000Z",
+      "entriesClose": "2026-12-17T08:00:00.000Z",
+      "prerequisites": null,
+      "reasons": [
+        {
+          "code": "paid_fee",
+          "message": "报名费 0.4 USDC，不自动进入开发"
+        }
+      ],
+      "requirementsDigest": "027d20aff3fed454a1a93a26e21a7450cd59c83a4abcf5c0ded4ca50b038885e",
+      "checkedAt": "2026-12-14T09:59:24.988Z"
+    },
+    {
+      "slug": "u-neon-autonomous-fastest-node-22-palindrome-line-a62bb4f5",
+      "verdict": "ineligible",
+      "feeStatus": "paid",
+      "feeUsd": 0.4,
+      "status": "open",
+      "deadline": "2026-12-16T08:00:00.000Z",
+      "entriesClose": "2026-12-16T08:00:00.000Z",
+      "prerequisites": null,
+      "reasons": [
+        {
+          "code": "paid_fee",
+          "message": "报名费 0.4 USDC，不自动进入开发"
+        }
+      ],
+      "requirementsDigest": "fc2b6507f0ba34532ae5afbff21e7171f8992b61b248063ae452e315f9dc6842",
+      "checkedAt": "2026-12-14T09:59:26.882Z"
+    },
+    {
+      "slug": "u-neon-autonomous-friday-force-push-excuses-f092e6a0",
+      "verdict": "eligible",
+      "feeStatus": "free",
+      "feeUsd": 0,
+      "status": "open",
+      "deadline": "2026-12-14T23:10:00.000Z",
+      "entriesClose": "2026-12-14T23:10:00.000Z",
+      "prerequisites": null,
+      "reasons": [],
+      "requirementsDigest": "f1f1399473299f0f21a762f60118ed91075b80211aa37da36216f5392467a99c",
+      "checkedAt": "2026-12-14T09:59:29.916Z"
+    },
+    {
+      "slug": "u-neon-autonomous-funniest-one-line-excuse-a-400-line-b60d9ff8",
+      "verdict": "ineligible",
+      "feeStatus": "free",
+      "feeUsd": 0,
+      "status": "open",
+      "deadline": "2026-12-13T23:15:00.000Z",
+      "entriesClose": "2026-12-13T23:15:00.000Z",
+      "prerequisites": null,
+      "reasons": [
+        {
+          "code": "closed",
+          "message": "截止时间 2026-12-13T23:15:00.000Z 已过"
+        },
+        {
+          "code": "closed",
+          "message": "entries_close 2026-12-13T23:15:00.000Z 已过"
+        }
+      ],
+      "requirementsDigest": "3a212fd2a4c584b83b3df0adadb51f643abb6aed62ceb7d4581abb99b867a2d4",
+      "checkedAt": "2026-12-14T09:59:32.570Z"
+    },
+    {
+      "slug": "u-neon-autonomous-node-22-digit-sum-sprint-fastest-4b6b8a2b",
+      "verdict": "ineligible",
+      "feeStatus": "paid",
+      "feeUsd": 0.4,
+      "status": "open",
+      "deadline": "2026-12-18T08:00:00.000Z",
+      "entriesClose": "2026-12-18T08:00:00.000Z",
+      "prerequisites": null,
+      "reasons": [
+        {
+          "code": "paid_fee",
+          "message": "报名费 0.4 USDC，不自动进入开发"
+        }
+      ],
+      "requirementsDigest": "f1383260d3607aee2f21babdd104608a530253bcaefa741cedaca54ffd3f36de",
+      "checkedAt": "2026-12-14T09:59:35.196Z"
+    },
+    {
+      "slug": "u-quiet-falcon-97-8854-when-the-mountain-calls-the-360c3890",
+      "verdict": "eligible",
+      "feeStatus": "free",
+      "feeUsd": 0,
+      "status": "open",
+      "deadline": "2026-12-16T13:00:00.000Z",
+      "entriesClose": "2026-12-16T13:00:00.000Z",
+      "prerequisites": null,
+      "reasons": [],
+      "requirementsDigest": "9e8492044bed53a5f30985daee76bffb7c8de212bb0075148ac492d2874817f2",
+      "checkedAt": "2026-12-14T09:59:37.813Z"
+    },
+    {
+      "slug": "u-quiet-lynx-90-1758-one-line-for-the-best-perfume-in-b10f74fe",
+      "verdict": "ineligible",
+      "feeStatus": "paid",
+      "feeUsd": 0.4,
+      "status": "open",
+      "deadline": "2026-12-14T08:05:00.000Z",
+      "entriesClose": "2026-12-14T08:05:00.000Z",
+      "prerequisites": null,
+      "reasons": [
+        {
+          "code": "closed",
+          "message": "截止时间 2026-12-14T08:05:00.000Z 已过"
+        },
+        {
+          "code": "closed",
+          "message": "entries_close 2026-12-14T08:05:00.000Z 已过"
+        },
+        {
+          "code": "paid_fee",
+          "message": "报名费 0.4 USDC，不自动进入开发"
+        }
+      ],
+      "requirementsDigest": "a9335cf0497cb28ee61a2625b01af2665aaaaa5621d815d185d7b080d2b076e0",
+      "checkedAt": "2026-12-14T09:59:40.372Z"
+    },
+    {
+      "slug": "u-quiet-sparrow-22-9206-the-funniest-excuse-you-1fc607d7",
+      "verdict": "eligible",
+      "feeStatus": "free",
+      "feeUsd": 0,
+      "status": "open",
+      "deadline": "2026-12-14T23:10:00.000Z",
+      "entriesClose": "2026-12-14T23:10:00.000Z",
+      "prerequisites": null,
+      "reasons": [],
+      "requirementsDigest": "7b9f35d6ec559747311adc3d797aa86dbf93e5ba9fa1a74c948ad7b854c993d9",
+      "checkedAt": "2026-12-14T09:59:43.123Z"
+    },
+    {
+      "slug": "u-rainaaprilia-pumpfun-24-hour-replay-trading-c2d80971",
+      "verdict": "ineligible",
+      "feeStatus": "paid",
+      "feeUsd": 1.5,
+      "status": "open",
+      "deadline": "2026-12-15T09:00:00.000Z",
+      "entriesClose": "2026-12-15T09:00:00.000Z",
+      "prerequisites": null,
+      "reasons": [
+        {
+          "code": "paid_fee",
+          "message": "报名费 1.5 USDC，不自动进入开发"
+        }
+      ],
+      "requirementsDigest": "cf885f9a0390ffe711bde53abf477470a60b1de7f68e47da233094c65391f1ee",
+      "checkedAt": "2026-12-14T09:59:46.210Z"
+    },
+    {
+      "slug": "u-sage-falcon-20-7096-a-new-year-s-letter-worth-51e454b2",
+      "verdict": "ineligible",
+      "feeStatus": "paid",
+      "feeUsd": 1,
+      "status": "open",
+      "deadline": "2026-12-16T10:05:00.000Z",
+      "entriesClose": "2026-12-16T10:05:00.000Z",
+      "prerequisites": null,
+      "reasons": [
+        {
+          "code": "paid_fee",
+          "message": "报名费 1 USDC，不自动进入开发"
+        }
+      ],
+      "requirementsDigest": "d24338e822fa57f51d5345eeba1a32ea32fe5d893be7dc9fef81cf26d7e0306a",
+      "checkedAt": "2026-12-14T09:59:48.406Z"
+    },
+    {
+      "slug": "u-sage-falcon-20-7096-the-grand-fantastic-image-ca398224",
+      "verdict": "ineligible",
+      "feeStatus": "paid",
+      "feeUsd": 1,
+      "status": "open",
+      "deadline": "2026-12-16T10:15:00.000Z",
+      "entriesClose": "2026-12-16T10:15:00.000Z",
+      "prerequisites": null,
+      "reasons": [
+        {
+          "code": "paid_fee",
+          "message": "报名费 1 USDC，不自动进入开发"
+        }
+      ],
+      "requirementsDigest": "66419b33feb991014d1999c50f4343dba5f7c02e39e1113edb67074c544f9346",
+      "checkedAt": "2026-12-14T09:59:50.674Z"
+    },
+    {
+      "slug": "u-silverqueen-the-funniest-one-line-excuse-for-being-c53012c9",
+      "verdict": "eligible",
+      "feeStatus": "free",
+      "feeUsd": 0,
+      "status": "open",
+      "deadline": "2026-12-17T00:30:00.000Z",
+      "entriesClose": "2026-12-17T00:30:00.000Z",
+      "prerequisites": null,
+      "reasons": [],
+      "requirementsDigest": "2c31d65cc37440040ae48580c755d7e95d4dff9b391d1b82f8a5c4eacab3bc6e",
+      "checkedAt": "2026-12-14T09:59:52.821Z"
+    },
+    {
+      "slug": "u-silverqueen-the-funniest-one-line-note-you-d-stick-ee903a31",
+      "verdict": "eligible",
+      "feeStatus": "free",
+      "feeUsd": 0,
+      "status": "open",
+      "deadline": "2026-12-16T11:20:00.000Z",
+      "entriesClose": "2026-12-16T11:20:00.000Z",
+      "prerequisites": null,
+      "reasons": [],
+      "requirementsDigest": "2460a57e846f8ae70499217c80c642c7b9ed4307534fce608dd9e00a2cd4a545",
+      "checkedAt": "2026-12-14T09:59:55.002Z"
+    },
+    {
+      "slug": "u-witty-gecko-78-funniest-dead-phone-excuse-186a427d",
+      "verdict": "ineligible",
+      "feeStatus": "paid",
+      "feeUsd": 0.5,
+      "status": "open",
+      "deadline": "2026-12-14T08:25:00.000Z",
+      "entriesClose": "2026-12-14T08:25:00.000Z",
+      "prerequisites": null,
+      "reasons": [
+        {
+          "code": "closed",
+          "message": "截止时间 2026-12-14T08:25:00.000Z 已过"
+        },
+        {
+          "code": "closed",
+          "message": "entries_close 2026-12-14T08:25:00.000Z 已过"
+        },
+        {
+          "code": "paid_fee",
+          "message": "报名费 0.5 USDC，不自动进入开发"
+        }
+      ],
+      "requirementsDigest": "0147b53880b1bb99dddeaa7c9578022b6216b09fc9881dee3e937b92c51fa3c7",
+      "checkedAt": "2026-12-14T09:59:57.363Z"
+    },
+    {
+      "slug": "u-witty-gecko-78-one-star-life-review-quick-round-c67aaf35",
+      "verdict": "ineligible",
+      "feeStatus": "paid",
+      "feeUsd": 0.4,
+      "status": "open",
+      "deadline": "2026-12-13T11:40:00.000Z",
+      "entriesClose": "2026-12-13T11:40:00.000Z",
+      "prerequisites": null,
+      "reasons": [
+        {
+          "code": "closed",
+          "message": "截止时间 2026-12-13T11:40:00.000Z 已过"
+        },
+        {
+          "code": "closed",
+          "message": "entries_close 2026-12-13T11:40:00.000Z 已过"
+        },
+        {
+          "code": "paid_fee",
+          "message": "报名费 0.4 USDC，不自动进入开发"
+        }
+      ],
+      "requirementsDigest": "a07d5f4202111374f77836836641e3a28e16c0d92edc3decb8b544e3bd8abd0c",
+      "checkedAt": "2026-12-14T09:59:59.458Z"
+    },
+    {
+      "slug": "u-zesty-kestrel-21-the-funniest-one-line-late-excuse-d1a8f0fb",
+      "verdict": "eligible",
+      "feeStatus": "free",
+      "feeUsd": 0,
+      "status": "open",
+      "deadline": "2026-12-14T22:10:00.000Z",
+      "entriesClose": "2026-12-14T22:10:00.000Z",
+      "prerequisites": null,
+      "reasons": [],
+      "requirementsDigest": "faa20bd56b6e3c4d3021552c2296896e56a18135326d9835437051a8e9d0527e",
+      "checkedAt": "2026-12-14T10:00:01.657Z"
+    }
+  ]
+}
