@@ -1,0 +1,26 @@
+{
+  "fetchedAt": "2026-12-14T09:55:26.466Z",
+  "version": "1.5.382",
+  "skillSha256": "1894dfcc9e1af62da6248a734cbdf2747f139cd84ecd12770354437b3863805d",
+  "skillSha256Computed": "1894dfcc9e1af62da6248a734cbdf2747f139cd84ecd12770354437b3863805d",
+  "integrityOk": true,
+  "sources": [
+    {
+      "url": "https://make.fun/skill.md",
+      "file": "rules/skill.md",
+      "bytes": 392557
+    },
+    {
+      "url": "https://make.fun/heartbeat.md",
+      "file": "rules/heartbeat.md",
+      "bytes": 15386
+    }
+  ],
+  "previousVersion": null,
+  "previousSkillSha256": null,
+  "changed": {
+    "version": false,
+    "skillSha256": false
+  },
+  "needsReview": false
+}
