@@ -6,7 +6,7 @@ import { join } from 'node:path'
 export type Job = {
   root:string; cwd:string; prompt:string; role:string; timeoutMs?:number
   resumeFrom?:string; signal?:AbortSignal; model?:string; writable?:boolean
-  fixture?:boolean; images?:string[]; outputSchema?:string; onEvent?:(type:string)=>void
+  effort?:string; fixture?:boolean; images?:string[]; outputSchema?:string; onEvent?:(type:string)=>void
 }
 type Usage = Record<string,number>
 export type State = {
@@ -61,9 +61,10 @@ export function run(j:Job):Promise<State>{
   mkdirSync(dir,{recursive:true,mode:0o700})
   save(file,state)
   const args=['--no-daemon','exec','--json','--sandbox',j.writable?'workspace-write':'read-only','--model',state.model]
+  if(j.effort)args.push('-c',`model_reasoning_effort=${j.effort}`)
   if(j.outputSchema){
     if(j.writable||j.resumeFrom)throw Error('Structured roles require a fresh read-only session')
-    args.push('--ignore-user-config','--disable','shell_tool','--disable','unified_exec',
+    args.push('--disable','shell_tool','--disable','unified_exec',
       '-c','web_search="disabled"','--output-schema',j.outputSchema)
   }
   for(const path of j.images||[])args.push('--image',path)

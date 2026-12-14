@@ -134,7 +134,7 @@ test('T13 worker 将执行超时记为明确失败，不进入无限重试', asy
       payload: {
         command: process.execPath,
         args: [FIXTURE, 'hang-tree', pidFile],
-        timeoutMs: 1500,
+        timeoutMs: 8000,
         killGraceMs: 100,
       },
     })

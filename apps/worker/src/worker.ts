@@ -12,6 +12,7 @@ import {
   type ClaimedTask,
 } from '@agentos/db'
 import { TaskScheduler } from '@agentos/engine'
+import { runPipeline, type TaskSpec } from '@agentos/roles'
 import { PACKAGE_VERSION, SERVICE_NAME, nowIso } from '@agentos/shared'
 import { createWorkspace } from '@agentos/workspaces'
 
@@ -106,6 +107,11 @@ function parseExecutionSpec(payloadJson: string | null): ExecutionSpec | null {
 async function executeClaimed(claimed: ClaimedTask) {
   const taskId = claimed.task.id
   const runId = claimed.run.id
+  const payload = parsePayload(claimed.task.payloadJson)
+  if (payload && payload.type === 'p3') {
+    await executeP3(claimed, payload)
+    return
+  }
   const spec = parseExecutionSpec(claimed.task.payloadJson)
   if (!spec) {
     appendEvent(db, {
@@ -247,6 +253,102 @@ async function executeClaimed(claimed: ClaimedTask) {
     clearInterval(renewTimer)
     current = null
   }
+}
+
+function parsePayload(payloadJson: string | null): Record<string, unknown> | null {
+  if (!payloadJson) return null
+  try {
+    const value = JSON.parse(payloadJson)
+    return value && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, unknown>) : null
+  } catch {
+    return null
+  }
+}
+
+async function executeP3(claimed: ClaimedTask, payload: Record<string, unknown>) {
+  const taskId = claimed.task.id
+  const runId = claimed.run.id
+  const task = payload.task as TaskSpec | undefined
+  if (!task || typeof task !== 'object') {
+    scheduler.fail(claimed, {
+      failureCode: 'execution_spec_missing',
+      error: 'p3 payload missing task specification',
+      runStatus: 'failed',
+    })
+    return
+  }
+  const workspace = createWorkspace(workspacesRoot, taskId)
+  const controller = new AbortController()
+  current = { claimed, controller }
+  const renewTimer = setInterval(() => {
+    if (!scheduler.renew(taskId)) {
+      controller.abort()
+      appendEvent(db, { taskId, runId, kind: 'lease.lost', payload: {} })
+    }
+  }, Math.max(100, Math.floor(leaseMs / 3)))
+  renewTimer.unref()
+  appendEvent(db, { taskId, runId, kind: 'p3.started', payload: { title: task.title, kind: task.kind ?? 'game' } })
+  try {
+    const result = await runPipeline({
+      workspace,
+      task,
+      maxRounds: typeof payload.maxRounds === 'number' ? payload.maxRounds : undefined,
+      models: asRoleMap(payload.models),
+      efforts: asRoleMap(payload.efforts),
+      timeoutMs: typeof payload.timeoutMs === 'number' ? payload.timeoutMs : undefined,
+      signal: controller.signal,
+      onEvent: (kind, eventPayload) => {
+        try {
+          appendEvent(db, { taskId, runId, kind, payload: eventPayload })
+        } catch {}
+      },
+    })
+    const summary = {
+      verdict: result.verdict,
+      rounds: result.rounds,
+      rolesCompleted: result.rolesCompleted,
+      usageTotal: result.usageTotal,
+      artifactCommit: result.artifactCommit,
+      workspace: taskId,
+    }
+    const content = JSON.stringify(summary, null, 2) + '\n'
+    writeFileSync(join(workspace.outputsDir, 'p3-result.json'), content, { mode: 0o600 })
+    const sha256 = createHash('sha256').update(content).digest('hex')
+    recordArtifact(db, {
+      taskId,
+      runId,
+      kind: 'p3_result',
+      path: 'p3-result.json',
+      sha256,
+      sizeBytes: Buffer.byteLength(content),
+    })
+    appendEvent(db, { taskId, runId, kind: 'p3.result', payload: summary })
+    scheduler.complete(claimed, summary)
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err)
+    try {
+      appendEvent(db, { taskId, runId, kind: 'p3.error', payload: { message } })
+    } catch {}
+    const taskNow = getTask(db, taskId)
+    if (taskNow?.state === 'running' && taskNow.leaseOwner === workerId) {
+      try {
+        if (stopRequested) scheduler.release(claimed, 'worker_shutdown')
+        else scheduler.fail(claimed, { failureCode: 'pipeline_failed', error: message, runStatus: 'failed' })
+      } catch {}
+    }
+  } finally {
+    clearInterval(renewTimer)
+    current = null
+  }
+}
+
+function asRoleMap(value: unknown): Record<string, string> | undefined {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return undefined
+  return Object.fromEntries(
+    Object.entries(value as Record<string, unknown>).filter(
+      (entry): entry is [string, string] => typeof entry[1] === 'string',
+    ),
+  )
 }
 
 async function cycle() {
