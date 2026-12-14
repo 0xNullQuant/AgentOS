@@ -1,0 +1,35 @@
+{
+  "objective": "按 Manager→Researcher→Product→Designer→Developer→Tester→Reviewer 顺序，交付一张仅含单文件 index.html、可完全离线使用、以原生 details 和 summary 展开或收起抵达说明的中文活动指南，并完成 R1–R5 逐项验收。",
+  "checks": [
+    {
+      "id": "R1",
+      "check": "打开页面确认主标题可见，且显示文本严格为“山野读书会”。",
+      "owner": "Developer"
+    },
+    {
+      "id": "R2",
+      "check": "查看可见的集合信息，确认包含时间“09:30”。",
+      "owner": "Developer"
+    },
+    {
+      "id": "R3",
+      "check": "首次加载页面且未点击任何控件时，确认抵达说明处于收起状态，“东门”不可见。",
+      "owner": "Developer"
+    },
+    {
+      "id": "R4",
+      "check": "点击一次 toggle 对应的 summary 后，确认抵达说明展开且“东门”可见。",
+      "owner": "Developer"
+    },
+    {
+      "id": "R5",
+      "check": "在抵达说明已展开时再次点击 toggle 对应的 summary，确认其收起且“东门”再次不可见。",
+      "owner": "Developer"
+    }
+  ],
+  "deliverables": [
+    "单文件 index.html：中文“山野读书会”离线活动指南，无脚本、外部资源或链接，使用原生 details 和 summary。",
+    "R1–R5 逐项验收记录：覆盖初始状态、展开状态与再次收起的可观察结果。"
+  ],
+  "blockers": []
+}

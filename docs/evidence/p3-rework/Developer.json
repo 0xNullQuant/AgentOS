@@ -1,0 +1,11 @@
+{
+  "summary": "已交付单文件离线活动指南，并修复 R4 阻塞：抵达说明已统一写为东门，移除了北门表述。页面使用原生 details 与 summary，保持初始收起、点击展开、再次点击收起，且不含脚本、链接或外部资源。",
+  "instructions": "将 html 字段中的完整源码保存为本地 index.html，然后使用支持原生 details 的浏览器直接打开。点击“抵达说明”可展开，再次点击即可收起；使用键盘时，先用 Tab 聚焦该摘要，再按 Enter 或空格切换。",
+  "knownIssues": [],
+  "commit": "665008b20d38336803d7d5bbba5a94226ff97cb3",
+  "sha256": "daf5aeda2119a7afa59b831058b05d8042de089317cecfcbb85a49eac819a97d",
+  "selfCheck": {
+    "missing": [],
+    "passed": true
+  }
+}

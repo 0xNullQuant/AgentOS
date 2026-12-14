@@ -89,6 +89,10 @@ P2（T09–T13）已完成并通过验收：pnpm 工作区包含 `apps/api`、`a
 
 默认数据库为 `data/agentos.db`（WAL，可通过 `AGENTOS_DB_PATH` 覆盖），任务工作空间位于 `workspaces/<taskId>/`（可通过 `AGENTOS_WORKSPACES_DIR` 覆盖），API 默认监听 `127.0.0.1:8787`（`AGENTOS_API_PORT`）。T12 容器隔离测试需要本机 Docker 守护进程，默认镜像 `alpine:3.20`（可通过 `AGENTOS_SANDBOX_IMAGE` 指定）；无 Docker 时该测试会明确跳过。P2 仅本地运行，不绑定 GitHub 账号、不创建远程仓库、不推送代码，也不会报名、支付或提交真实赛事。
 
+## P3 多 Agent 开发
+
+P3 已完成角色协议、七角色流水线、定向返工、检查点失效、模型重试升级与全生命周期成本账本；T39 角色路由已完成，T40 因原路线图归属 P5 且依赖 P4/P5 保持阻塞。使用说明与已知边界见 [P3 说明](docs/P3.md)。本地真实端到端入口为 `AGENTOS_MODEL=deepseek-flash node scripts/p3-demo.mjs`；真实定向返工验证见 `docs/evidence/p3-rework/rework-result.json`。全量回归使用 `pnpm test`（串行执行，含真实 Chrome 与 Docker 容器测试）。
+
 ## 七角色开发流水线实验原型
 
 仓库内另有一份**实验性原型** `src/p1/` 与七个角色 Skill，用于提前验证 P3「多 Agent 开发」里离线单文件网页任务的七角色流水线。它不计入 P1 及任何正式任务完成度，Reviewer 的阻塞问题留待 P3 正式阶段处理，说明见 [P1-PROTOTYPE](docs/P1-PROTOTYPE.md)。

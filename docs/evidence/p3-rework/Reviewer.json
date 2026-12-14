@@ -1,0 +1,33 @@
+{
+  "verdict": "pass",
+  "summary": "本轮返工后，R1–R5 依据桌面、移动、键盘三组离线测试证据均满足。R4 展开后的抵达说明文本统一为“本次集合地点位于东门。”，未再出现“北门”等冲突表述，上一轮 R4 阻塞已修复，可判定通过。",
+  "coverage": [
+    {
+      "id": "R1",
+      "met": true,
+      "evidence": "Tester 桌面/移动/键盘三组 R1 均 passed，visible=true 且 value 为“山野读书会”，与需求标题一致。"
+    },
+    {
+      "id": "R2",
+      "met": true,
+      "evidence": "Tester 三组 R2 均 passed，visible=true 且集合信息 value 明确包含“09:30”。"
+    },
+    {
+      "id": "R3",
+      "met": true,
+      "evidence": "Tester 三组 R3 均 passed，visible=false，value 为“本次集合地点位于东门。…”等折叠内容，符合初始收起且“东门”不可见。"
+    },
+    {
+      "id": "R4",
+      "met": true,
+      "evidence": "Tester 三组 R4 均 passed，点击 toggle 后 visible=true，value 以“本次集合地点位于东门。”开头，后段亦为“抵达东门后…”，已无“北门”冲突表述。"
+    },
+    {
+      "id": "R5",
+      "met": true,
+      "evidence": "Tester 三组 R5 均 passed，再次点击 toggle 后 visible=false，抵达说明收起且“东门”不可见。"
+    }
+  ],
+  "issues": [],
+  "commit": "665008b20d38336803d7d5bbba5a94226ff97cb3"
+}

@@ -1,5 +1,13 @@
 # AgentOS 变更记录
 
+## 2026-12-14-13 T39 路由、检查点失效、重试升级与成本账本
+
+- 新增 `routing.ts`：持久化启用角色、跳过原因、依赖与输入版本；`checkpoint.ts` 增加 `reconcileCheckpoint`、`history` 归档、`attempts` 调用账本、`rework` 反馈与 `summarizeCost`。
+- 流水线修复：上游/产物/Skill/commit 变化使下游失效；多 blocker 取最早责任角色；返工反馈传给受影响角色；`no_progress` 与 `deadline` 保护；Developer 相同 HTML 复用 commit；模型无效输出/超时有限重试并按 `fallbackModels` 升级。
+- worker 在 P3 流水线未通过时正确标记任务失败，并将成本写入事件与结果；`scripts/p3-rework-demo.mjs` 增加真实定向返工验证入口。
+- 新增 `tests/p3.review.test.ts`、`tests/p3.t40-regression.test.ts`、`tests/p3-invoker.ts` 并扩充既有 P3 测试；`pnpm test` 改为串行执行以保证 Chrome 多实例稳定。
+- 影响任务：T39 已完成，总进度 23/40；T40 因原路线图归属 P5 且依赖 T23/P5 演练，标记阻塞。
+
 ## 2026-12-14-12 P3 角色协议、流水线与返工
 
 - 新增 `packages/roles`：`types/skills/workflow`（角色与 Skill 版本固定）、`invoke`（模型调用与严格校验）、`develop`（Developer/Tester 的 Git 与 Playwright 集成）、`checkpoint`（配置哈希、产物与运行记录、截断历史）、`pipeline`（七角色流水线与定向返工）。

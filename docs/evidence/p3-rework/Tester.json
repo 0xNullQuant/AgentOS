@@ -1,0 +1,303 @@
+{
+  "commit": "665008b20d38336803d7d5bbba5a94226ff97cb3",
+  "plan": {
+    "cases": [
+      {
+        "id": "R1",
+        "setup": "在独立浏览器中离线加载指定 commit 的本地 index.html，使用全新会话，不缩放页面。",
+        "steps": [
+          "打开页面，等待渲染完成且不进行任何交互。",
+          "观察可见区域顶部的主标题并读取文字。"
+        ],
+        "expected": "主标题可见，显示文本严格为“山野读书会”。",
+        "impact": "活动名称缺失、不可见或内容错误，会使参与者无法确认指南主题。"
+      },
+      {
+        "id": "R2",
+        "setup": "在独立浏览器中离线加载指定 commit 的本地 index.html，使用全新会话。",
+        "steps": [
+          "打开页面且不点击任何控件。",
+          "查看集合信息区域并核对其中的时间。"
+        ],
+        "expected": "集合信息可见，并明确包含时间“09:30”。",
+        "impact": "集合时间缺失、不可见或错误，参与者可能错过集合。"
+      },
+      {
+        "id": "R3",
+        "setup": "在独立浏览器中离线加载指定 commit 的本地 index.html，使用全新会话。",
+        "steps": [
+          "打开页面，保持 details 处于初始未操作状态。",
+          "检查抵达说明是否可见，并查找“东门”。"
+        ],
+        "expected": "抵达说明初始收起，“东门”不可见。",
+        "impact": "初始状态泄露抵达说明，违反原生折叠展示要求，并使 R4、R5 的交互验证失去基线。"
+      },
+      {
+        "id": "R4",
+        "setup": "在独立浏览器中离线加载指定 commit 的本地 index.html，确认抵达说明初始收起。",
+        "steps": [
+          "点击原生 summary 控件一次以切换 details。",
+          "读取展开后的抵达说明，确认集合地点及是否存在冲突表述。"
+        ],
+        "expected": "抵达说明展开并可见，集合地点明确为“东门”，且不存在“北门”等与之冲突的地点表述。",
+        "impact": "无法展开或展开内容与“东门”冲突，会直接导致参与者前往错误集合地点。"
+      },
+      {
+        "id": "R5",
+        "setup": "在独立浏览器中离线加载指定 commit 的本地 index.html，并先点击 summary 使抵达说明处于展开状态。",
+        "steps": [
+          "再次点击同一 summary 控件。",
+          "检查抵达说明的显示状态，并确认“东门”是否仍可见。"
+        ],
+        "expected": "抵达说明收起，“东门”再次不可见。",
+        "impact": "无法再次收起会违反切换要求，并可能使页面重复切换后的状态不可控。"
+      }
+    ],
+    "extra": "keyboard",
+    "risk": "在独立浏览器中仅用键盘操作 summary，可暴露焦点不可达、焦点环被裁切，或 Enter、空格无法展开与收起等鼠标测试未覆盖的问题。"
+  },
+  "browser": "158.0.8127.90",
+  "results": [
+    {
+      "variant": "desktop",
+      "width": 1280,
+      "id": "R1",
+      "steps": [],
+      "expected": {
+        "visible": true,
+        "text": "山野读书会"
+      },
+      "actual": "{\"visible\":true,\"value\":\"山野读书会\",\"overflow\":false}",
+      "passed": true,
+      "offline": true,
+      "shot": "tests-2/desktop-R1.png",
+      "sha256": "af626f18ee339399ee8f880f82102c0cf05b3d840146643fe9c9b3804bad26d4"
+    },
+    {
+      "variant": "desktop",
+      "width": 1280,
+      "id": "R2",
+      "steps": [],
+      "expected": {
+        "visible": true,
+        "text": "09:30"
+      },
+      "actual": "{\"visible\":true,\"value\":\"集合信息\\n      \\n        \\n          集合时间\\n          09:30\\n        \\n        请按时抵达集合地点，活动将于集合后开始。\",\"overflow\":false}",
+      "passed": true,
+      "offline": true,
+      "shot": "tests-2/desktop-R2.png",
+      "sha256": "af626f18ee339399ee8f880f82102c0cf05b3d840146643fe9c9b3804bad26d4"
+    },
+    {
+      "variant": "desktop",
+      "width": 1280,
+      "id": "R3",
+      "steps": [],
+      "expected": {
+        "visible": false,
+        "text": "东门"
+      },
+      "actual": "{\"visible\":false,\"value\":\"本次集合地点位于东门。\\n          抵达东门后，请留意手持活动标识的工作人员，并跟随指引前往集合处。\\n          建议提前规划出行时间，预留充足余量。\",\"overflow\":false}",
+      "passed": true,
+      "offline": true,
+      "shot": "tests-2/desktop-R3.png",
+      "sha256": "af626f18ee339399ee8f880f82102c0cf05b3d840146643fe9c9b3804bad26d4"
+    },
+    {
+      "variant": "desktop",
+      "width": 1280,
+      "id": "R4",
+      "steps": [
+        "toggle"
+      ],
+      "expected": {
+        "visible": true,
+        "text": "东门"
+      },
+      "actual": "{\"visible\":true,\"value\":\"本次集合地点位于东门。\\n          抵达东门后，请留意手持活动标识的工作人员，并跟随指引前往集合处。\\n          建议提前规划出行时间，预留充足余量。\",\"overflow\":false}",
+      "passed": true,
+      "offline": true,
+      "shot": "tests-2/desktop-R4.png",
+      "sha256": "2c1ed4aacfdcfb4149c4395d54bc086c8bfe96d21d3ef14f250284edc81ce6cf"
+    },
+    {
+      "variant": "desktop",
+      "width": 1280,
+      "id": "R5",
+      "steps": [
+        "toggle",
+        "toggle"
+      ],
+      "expected": {
+        "visible": false,
+        "text": "东门"
+      },
+      "actual": "{\"visible\":false,\"value\":\"本次集合地点位于东门。\\n          抵达东门后，请留意手持活动标识的工作人员，并跟随指引前往集合处。\\n          建议提前规划出行时间，预留充足余量。\",\"overflow\":false}",
+      "passed": true,
+      "offline": true,
+      "shot": "tests-2/desktop-R5.png",
+      "sha256": "e6297b84ee32f56bf97cf1ecc6560433a4d14704c0cbe701a7bd05c121918b1e"
+    },
+    {
+      "variant": "mobile",
+      "width": 390,
+      "id": "R1",
+      "steps": [],
+      "expected": {
+        "visible": true,
+        "text": "山野读书会"
+      },
+      "actual": "{\"visible\":true,\"value\":\"山野读书会\",\"overflow\":false}",
+      "passed": true,
+      "offline": true,
+      "shot": "tests-2/mobile-R1.png",
+      "sha256": "38dceccc2b06676511596f45334d8566d918d30d1b569a184353fea988eb1e91"
+    },
+    {
+      "variant": "mobile",
+      "width": 390,
+      "id": "R2",
+      "steps": [],
+      "expected": {
+        "visible": true,
+        "text": "09:30"
+      },
+      "actual": "{\"visible\":true,\"value\":\"集合信息\\n      \\n        \\n          集合时间\\n          09:30\\n        \\n        请按时抵达集合地点，活动将于集合后开始。\",\"overflow\":false}",
+      "passed": true,
+      "offline": true,
+      "shot": "tests-2/mobile-R2.png",
+      "sha256": "38dceccc2b06676511596f45334d8566d918d30d1b569a184353fea988eb1e91"
+    },
+    {
+      "variant": "mobile",
+      "width": 390,
+      "id": "R3",
+      "steps": [],
+      "expected": {
+        "visible": false,
+        "text": "东门"
+      },
+      "actual": "{\"visible\":false,\"value\":\"本次集合地点位于东门。\\n          抵达东门后，请留意手持活动标识的工作人员，并跟随指引前往集合处。\\n          建议提前规划出行时间，预留充足余量。\",\"overflow\":false}",
+      "passed": true,
+      "offline": true,
+      "shot": "tests-2/mobile-R3.png",
+      "sha256": "38dceccc2b06676511596f45334d8566d918d30d1b569a184353fea988eb1e91"
+    },
+    {
+      "variant": "mobile",
+      "width": 390,
+      "id": "R4",
+      "steps": [
+        "toggle"
+      ],
+      "expected": {
+        "visible": true,
+        "text": "东门"
+      },
+      "actual": "{\"visible\":true,\"value\":\"本次集合地点位于东门。\\n          抵达东门后，请留意手持活动标识的工作人员，并跟随指引前往集合处。\\n          建议提前规划出行时间，预留充足余量。\",\"overflow\":false}",
+      "passed": true,
+      "offline": true,
+      "shot": "tests-2/mobile-R4.png",
+      "sha256": "90bf52656a3ff5b5f1c04bf9906c715f1b5166add8ccb9e312f6ccf031112d33"
+    },
+    {
+      "variant": "mobile",
+      "width": 390,
+      "id": "R5",
+      "steps": [
+        "toggle",
+        "toggle"
+      ],
+      "expected": {
+        "visible": false,
+        "text": "东门"
+      },
+      "actual": "{\"visible\":false,\"value\":\"本次集合地点位于东门。\\n          抵达东门后，请留意手持活动标识的工作人员，并跟随指引前往集合处。\\n          建议提前规划出行时间，预留充足余量。\",\"overflow\":false}",
+      "passed": true,
+      "offline": true,
+      "shot": "tests-2/mobile-R5.png",
+      "sha256": "b47cd700e7b9bdbbd7b5c2472804a5899d85a30c064b107bbd1208b89fa3f389"
+    },
+    {
+      "variant": "keyboard",
+      "width": 1280,
+      "id": "R1",
+      "steps": [],
+      "expected": {
+        "visible": true,
+        "text": "山野读书会"
+      },
+      "actual": "{\"visible\":true,\"value\":\"山野读书会\",\"overflow\":false}",
+      "passed": true,
+      "offline": true,
+      "shot": "tests-2/keyboard-R1.png",
+      "sha256": "af626f18ee339399ee8f880f82102c0cf05b3d840146643fe9c9b3804bad26d4"
+    },
+    {
+      "variant": "keyboard",
+      "width": 1280,
+      "id": "R2",
+      "steps": [],
+      "expected": {
+        "visible": true,
+        "text": "09:30"
+      },
+      "actual": "{\"visible\":true,\"value\":\"集合信息\\n      \\n        \\n          集合时间\\n          09:30\\n        \\n        请按时抵达集合地点，活动将于集合后开始。\",\"overflow\":false}",
+      "passed": true,
+      "offline": true,
+      "shot": "tests-2/keyboard-R2.png",
+      "sha256": "af626f18ee339399ee8f880f82102c0cf05b3d840146643fe9c9b3804bad26d4"
+    },
+    {
+      "variant": "keyboard",
+      "width": 1280,
+      "id": "R3",
+      "steps": [],
+      "expected": {
+        "visible": false,
+        "text": "东门"
+      },
+      "actual": "{\"visible\":false,\"value\":\"本次集合地点位于东门。\\n          抵达东门后，请留意手持活动标识的工作人员，并跟随指引前往集合处。\\n          建议提前规划出行时间，预留充足余量。\",\"overflow\":false}",
+      "passed": true,
+      "offline": true,
+      "shot": "tests-2/keyboard-R3.png",
+      "sha256": "af626f18ee339399ee8f880f82102c0cf05b3d840146643fe9c9b3804bad26d4"
+    },
+    {
+      "variant": "keyboard",
+      "width": 1280,
+      "id": "R4",
+      "steps": [
+        "toggle"
+      ],
+      "expected": {
+        "visible": true,
+        "text": "东门"
+      },
+      "actual": "{\"visible\":true,\"value\":\"本次集合地点位于东门。\\n          抵达东门后，请留意手持活动标识的工作人员，并跟随指引前往集合处。\\n          建议提前规划出行时间，预留充足余量。\",\"overflow\":false}",
+      "passed": true,
+      "offline": true,
+      "shot": "tests-2/keyboard-R4.png",
+      "sha256": "f939a3689d31b87c60feab3da942afd6bacbf6f14ff4fba1151f091fe6812ef0"
+    },
+    {
+      "variant": "keyboard",
+      "width": 1280,
+      "id": "R5",
+      "steps": [
+        "toggle",
+        "toggle"
+      ],
+      "expected": {
+        "visible": false,
+        "text": "东门"
+      },
+      "actual": "{\"visible\":false,\"value\":\"本次集合地点位于东门。\\n          抵达东门后，请留意手持活动标识的工作人员，并跟随指引前往集合处。\\n          建议提前规划出行时间，预留充足余量。\",\"overflow\":false}",
+      "passed": true,
+      "offline": true,
+      "shot": "tests-2/keyboard-R5.png",
+      "sha256": "73c81078f0eb6d3e076bbdecf28434c7e8dca2b98eee11c0e08b041662791955"
+    }
+  ],
+  "passed": true
+}

@@ -1,5 +1,15 @@
 # AgentOS 进度与交接
 
+## 2026-12-14-13 T39 完成、P3 专项复核与真实返工验证
+
+T39 完成：路由计划按任务类型选择游戏七角色/算法四角色，持久化跳过原因、角色依赖与任务/Skill 输入版本；检查点恢复时校验 Skill/产物/上游摘要/Git commit，上游变化从最早失效角色起使下游失效，设计变更只重跑受影响节点。
+
+专项复核修复：Developer commit 后崩溃重复提交（相同 HTML 复用 commit）、Reviewer 多 blocker 仅取首个（改为最早责任角色）、恢复未校验产物/提交/上游变化、模型无效输出无重试/升级、失败/重试/截断调用未计入成本、worker 在 pipeline 未通过时仍可能标记完成等问题。新增调用账本与 `summarizeCost`，覆盖成功/失败/重试/返工/截断及缓存/非缓存 Token。
+
+真实模型定向返工验证通过：复用真实上游，注入标注的“东门→北门”缺陷，Reviewer 回派 Developer，保留 4 个上游产物，仅重跑 Developer/Tester/Reviewer；新 commit 复测通过，成本 9 次调用（4 次复用 + 5 次新真实调用）。证据见 `docs/evidence/p3-rework/`。全量 118 项测试通过（0 失败、0 跳过，含 Docker 隔离），证据见 `docs/evidence/p3-final/`。项目共完成 23/40，P3 正式路线图任务 10/10 完成。
+
+T40 原路线图归属 P5 且依赖 T23（P4）与 P5 演练，本轮完成三类缺陷回派回归与算法路由回放，但 T40 保持阻塞、不虚报完成。下一步为 P4 本地验收与打包。
+
 ## 2026-12-14-12 P3 多 Agent 开发（T14–T19、T36–T38）完成
 
 P3 按本轮范围完成：统一角色协议与 Skill 版本固定（T14）、Manager 工作流选择（T15）、Developer 分支开发提交（T16）、Tester 独立浏览器验证（T17）、Reviewer 证据化评审（T18）、定向返工与轮次上限（T19），以及 Researcher/Product/Designer 产物协议（T36–T38）。`@agentos/roles` 实现角色协议、检查点、返工与流水线；worker 识别 `type: p3` 任务并执行。

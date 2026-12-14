@@ -1,5 +1,24 @@
 # AgentOS 验收记录
 
+## 2026-12-14-13 T39 通过、专项复核与真实返工验收
+
+环境：macOS、huangjunjun、Node v22.21.1、pnpm 9.15.5、Codex CLI 0.177.4（DeepSeek 后端）、Docker 20.10.16。
+
+|验收项|结果|实测方法及证据|
+|---|---|---|
+|T39 路由与交接|通过|游戏七角色、算法四角色；`routing` 持久化跳过原因、依赖与任务/Skill 输入版本；算法路由不伪装执行通过。|
+|检查点持久化与失效|通过|Skill 哈希、产物哈希、上游摘要、Developer commit 文件哈希、Tester/Reviewer commit 一致性均在恢复时校验；Designer 改动后仅重跑 Designer/Developer/Tester/Reviewer，Manager/Researcher/Product 复用；Skill 哈希变化同样使下游失效。|
+|角色级异常恢复|通过|数据库重领 + 工作空间检查点续跑集成测试：Manager–Designer 4 项复用，仅重跑 Developer/Tester/Reviewer，任务由新 worker 完成。|
+|Reviewer 定向返工|通过|多 blocker 取最早责任角色；真实返工验证中 Reviewer 回派 Developer，保留 4 个上游产物，仅重跑 3 个角色，新 commit 复测通过；历史与成本完整。|
+|重复执行/提交|通过|相同 HTML 复用既有 Developer commit；已完成流水线重跑不调用模型、不新增提交、不重复写检查点。|
+|模型重试与升级|通过|结构不合法失败后 `flash → pro` 升级成功；超时按 `maxAttemptsPerRole` 重试后明确失败；登录错误不重试；成本账本记录失败/重试 usage。|
+|成本统计|通过|覆盖成功/失败/重试/返工/截断调用、缓存与非缓存输入、输出与推理 Token、按模型分解；真实定向返工成本见 [rework-result.json](evidence/p3-rework/rework-result.json)。|
+|T40 七角色回归|阻塞（部分完成）|钓鱼游戏需求遗漏/布局遮挡/逻辑错误三类回派回归与 Node 算法路由回放通过；但原路线图将 T40 归属 P5 且依赖 T23(P4) 与 P5 演练，未标记完成。|
+|真实定向返工|真实通过|注入“东门→北门”受控缺陷；Reviewer `deepseek-v4-pro` 驳回并回派 Developer；`deepseek-flash` 修复新 commit `665008b2…`；Tester 复测、Reviewer 复审 `pass`。9 次调用（4 复用 + 5 新），input 108,406 / cached 82,176 / uncached 26,230 / output 17,129 / reasoning 10,488。|
+|全量回归|通过|Docker 启动后执行 `pnpm test`（串行）：**118 项全部通过、0 失败、0 跳过**；`pnpm typecheck` 通过。证据 [tests.tap](evidence/p3-final/tests.tap)、[typecheck.txt](evidence/p3-final/typecheck.txt)。|
+
+未执行真实报名、支付、提交或远程仓库操作。T39 满足验收；T40 因 P4/P5 依赖保持阻塞。
+
 ## 2026-12-14-12 P3 通过（本轮范围）
 
 环境：macOS、huangjunjun、Node v22.21.1、pnpm 9.15.5、Codex CLI 0.177.4（DeepSeek 后端）。
