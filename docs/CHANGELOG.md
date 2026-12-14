@@ -1,5 +1,12 @@
 # AgentOS 变更记录
 
+## 2026-12-14-06 T09 pnpm 工作区骨架
+
+- 新增 `pnpm-workspace.yaml`、`pnpm-lock.yaml`，根目录升级为工作区并为 P2 增加 `dev`/`start`/`verify:service`/`build` 脚本；随 pnpm 迁移移除已失效的 `package-lock.json`，README 安装命令改为 pnpm。
+- 新增 `apps/api`（Fastify `/health`）、`apps/worker`（worker 骨架与优雅退出）、`apps/web`（React + Vite + MUI 占位页）、`packages/shared`、`packages/makefun`（复用 `src/makefun`，不重复实现）；新增 `scripts/dev.mjs`、`scripts/verify-p2-service.mjs` 与 `tests/p2.scaffold.test.ts`。
+- `.gitignore` 增加数据库运行文件、`workspaces/`、Web 构建产物与 pnpm 日志；根 `tsconfig.json` 纳入工作区并开启 `skipLibCheck`。
+- 影响任务：T09 已完成，总进度 9/40。兼容性：P0/P1 的 `src/`、`tests/` 与 npm 脚本保留，全量回归通过。
+
 ## 2026-12-14-05 P1 定向复核修复
 
 - T05：`rules.ts` 增加持久化批准字段（`approvedVersion`/`approvedSkillSha256`/`approvedAt`）与 `approveRules`/`assertRulesReady`；变化后 `needsReview` 不再因重复快照自动清除；`discover`/`eligibility`/`select`/`run` 在未复核时中止。CLI 新增 `approve`。

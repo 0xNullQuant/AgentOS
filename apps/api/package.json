@@ -1,0 +1,17 @@
+{
+  "name": "@agentos/api",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/server.ts"
+  },
+  "scripts": {
+    "start": "node src/server.ts"
+  },
+  "dependencies": {
+    "@agentos/shared": "workspace:*",
+    "fastify": "^5.0.0",
+    "zod": "4.6.7"
+  }
+}

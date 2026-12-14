@@ -1,0 +1,12 @@
+{
+  "name": "@agentos/worker",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node src/worker.ts"
+  },
+  "dependencies": {
+    "@agentos/shared": "workspace:*"
+  }
+}

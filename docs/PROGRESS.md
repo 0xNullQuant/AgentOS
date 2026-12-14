@@ -1,5 +1,11 @@
 # AgentOS 进度与交接
 
+## 2026-12-14-06 T09 工程骨架完成
+
+P2 已启动。T09 完成 pnpm 工作区拆分：`apps/api`（Fastify 健康检查）、`apps/worker`（服务骨架）、`apps/web`（React + Vite + MUI 占位页）、`packages/shared`（共享常量/工具）与 `packages/makefun`（复用 P1 只读适配器，不重复实现）。根目录 `pnpm dev` 一条命令启动 API 与 worker，`pnpm verify:service` 实测健康检查、worker 就绪与优雅停止；`pnpm typecheck`、Web 构建和 59 项回归测试通过。证据见 `docs/evidence/p2-09/`。
+
+项目共完成 9/40。下一步 T10：SQLite 迁移、外键、WAL 与比赛/任务/运行/事件/产物持久化。
+
 ## 2026-12-14-05 P1 定向复核与缺陷修复
 
 按用户审阅意见完成 P1 六项定向复核，不启动 P2。修复的明确缺陷：

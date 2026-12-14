@@ -1,12 +1,17 @@
 {
-  "name": "agentos-p0",
-  "version": "0.1.0",
+  "name": "agentos",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
+  "packageManager": "pnpm@9.15.5",
   "engines": {
     "node": ">=22.18.0"
   },
   "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "start": "node scripts/dev.mjs",
+    "verify:service": "node scripts/verify-p2-service.mjs",
+    "build": "pnpm --filter @agentos/web build",
     "test": "node --test tests/*.test.ts",
     "typecheck": "tsc --noEmit",
     "doctor": "node src/p0.ts doctor",
@@ -19,10 +24,13 @@
   },
   "devDependencies": {
     "@types/node": "22.20.2",
+    "@types/react-transition-group": "^4.4.12",
     "playwright-core": "1.66.0",
     "typescript": "5.9.3"
   },
   "dependencies": {
+    "@agentos/makefun": "workspace:*",
+    "@agentos/shared": "workspace:*",
     "zod": "4.6.7"
   }
 }

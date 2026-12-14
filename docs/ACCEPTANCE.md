@@ -1,5 +1,18 @@
 # AgentOS 验收记录
 
+## 2026-12-14-06 T09 通过
+
+环境：macOS、huangjunjun、Node v22.21.1、pnpm 9.15.5。
+
+|验收项|结果|实测方法及证据|
+|---|---|---|
+|工作区拆分|通过|`apps/api`、`apps/worker`、`apps/web`、`packages/shared`、`packages/makefun` 均被 pnpm 识别为工作区（6 个项目含根）；`packages/makefun` 复用 P1 模块。|
+|一条命令启动本地服务|真实通过|`pnpm verify:service` 启动 `node scripts/dev.mjs`，健康检查返回 `ok=true, service=agentos, component=api`，worker 输出 ready，SIGTERM 后退出码 0。证据 [service.json](evidence/p2-09/service.json)。|
+|类型与构建|通过|`pnpm typecheck` 通过；`pnpm build` 成功生成 Web 静态资源。|
+|全量单测|通过|`node --test tests/*.test.ts` 59 项全部通过（P0/P1 56 项 + T09 3 项），见 [tests.tap](evidence/p2-09/tests.tap)。|
+
+T09 满足验收标准。未执行真实模型调用或外部平台写操作。
+
 ## 2026-12-14-05 P1 定向复核与修复验收
 
 环境：macOS、huangjunjun、Node v22.21.1、Git 2.50.1。真实平台复核使用 make.fun 公开接口只读 GET；不注册、不报名、不提交、不支付。

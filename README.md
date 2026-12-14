@@ -24,7 +24,7 @@ P0 已通过[本机验收](docs/ACCEPTANCE.md)。直接使用系统默认 Node �
 
 ## 在本机复测
 
-使用 Node.js 22.18+（优先 22.21.1）、Git 和已通过 ChatGPT 登录的 Codex CLI。不要复制其他用户的凭据。请在可写的项目文件夹和正常登录的独立终端运行。检查脚本使用当前用户的 ChatGPT 额度，不需要 npm install。
+使用 Node.js 22.18+（优先 22.21.1）、Git 和已通过 ChatGPT 登录的 Codex CLI。不要复制其他用户的凭据。请在可写的项目文件夹和正常登录的独立终端运行。检查脚本使用当前用户的 ChatGPT 额度，不需要安装依赖。
  
     bash check-p0.command
 
@@ -41,14 +41,14 @@ P0 已通过[本机验收](docs/ACCEPTANCE.md)。直接使用系统默认 Node �
 
 ## 天气仪表盘实验
 
-直接打开[修订版](examples/weather/index.html)即可使用。安装开发依赖后，运行 `npm run test:weather` 可离线复测该页面，包含 320 像素窄屏。详见[评审与测试记录](docs/P0.md)。
+直接打开[修订版](examples/weather/index.html)即可使用。安装开发依赖后，运行 `pnpm test:weather` 可离线复测该页面，包含 320 像素窄屏。详见[评审与测试记录](docs/P0.md)。
 
 使用 Node 22.18+、本机 Chrome 和项目锁定的 playwright-core。可用 CHROME_PATH 指定 Chrome 可执行文件。完整实验会调用两次 Developer 和一次 Reviewer，使用当前 ChatGPT 额度。只运行可信任务。
 
-    npm ci --ignore-scripts
-    npm run typecheck
-    npm run test:browser
-    npm run experiment
+    pnpm install
+    pnpm typecheck
+    pnpm test:browser
+    pnpm experiment
 
 也可分步运行。将下方 p0-xxxxxx 替换为第一条命令打印的 Evidence 目录名。
 
