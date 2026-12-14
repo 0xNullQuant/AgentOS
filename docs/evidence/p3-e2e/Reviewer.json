@@ -1,0 +1,41 @@
+{
+  "verdict": "pass",
+  "summary": "R1–R5 在 desktop、mobile、keyboard 三种变体下均通过实测，标题、集合时间及抵达说明的收起/展开/再收起行为与需求一致，且结果标记为离线运行，未发现阻塞项。",
+  "coverage": [
+    {
+      "id": "R1",
+      "met": true,
+      "evidence": "测试结果显示主标题可见，实际值为“山野读书会”，desktop/mobile/keyboard 均 passed=true。"
+    },
+    {
+      "id": "R2",
+      "met": true,
+      "evidence": "测试结果显示集合信息可见且包含“09:30”，三种变体均 passed=true。"
+    },
+    {
+      "id": "R3",
+      "met": true,
+      "evidence": "初始未点击时“东门”visible=false，符合默认收起要求，三种变体均 passed=true。"
+    },
+    {
+      "id": "R4",
+      "met": true,
+      "evidence": "执行 toggle 一次后“东门”visible=true，三种变体均 passed=true。"
+    },
+    {
+      "id": "R5",
+      "met": true,
+      "evidence": "执行 toggle 两次后“东门”visible=false，三种变体均 passed=true。"
+    }
+  ],
+  "issues": [
+    {
+      "severity": "suggestion",
+      "location": "Tester/results 及 Developer 交付记录",
+      "evidence": "测试证据只确认了可见性与离线状态，未直接给出 DOM/源码证据证明未使用脚本、外部资源或链接以及确为原生 details/summary。",
+      "owner": "Developer",
+      "fix": "在交付记录中补充源码片段或 DOM 检查结果，明确展示无 script、无外链且使用原生 details 和 summary。"
+    }
+  ],
+  "commit": "167433f86cbc5e71a6d9c733f453a1bbe4cd0f74"
+}

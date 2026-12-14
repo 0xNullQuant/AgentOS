@@ -1,0 +1,298 @@
+{
+  "commit": "167433f86cbc5e71a6d9c733f453a1bbe4cd0f74",
+  "plan": {
+    "cases": [
+      {
+        "id": "R1",
+        "setup": "由宿主独立加载指定 commit 167433f86cbc5e71a6d9c733f453a1bbe4cd0f74 的单文件 index.html，页面已打开且未进行交互。",
+        "steps": [
+          "查看页面主标题区域。"
+        ],
+        "expected": "主标题可见，显示文本严格为“山野读书会”。",
+        "impact": "参与者无法确认页面所属活动，活动识别失败。"
+      },
+      {
+        "id": "R2",
+        "setup": "由宿主独立加载该固定版本单文件 index.html，页面已打开且未进行交互。",
+        "steps": [
+          "查看页面中的集合信息。"
+        ],
+        "expected": "集合信息可见，并明确包含“09:30”。",
+        "impact": "参与者无法获知集合时间，可能错过集合。"
+      },
+      {
+        "id": "R3",
+        "setup": "由宿主独立加载该固定版本单文件 index.html，首次打开且未点击或操作任何控件。",
+        "steps": [
+          "查看抵达说明及其路线内容。"
+        ],
+        "expected": "抵达说明初始处于收起状态，“东门”不可见。",
+        "impact": "默认展开会违背按需查看抵达信息的要求，并可能使关键路线信息被淹没。"
+      },
+      {
+        "id": "R4",
+        "setup": "由宿主独立加载该固定版本单文件 index.html，抵达说明当前收起，且“东门”不可见。",
+        "steps": [
+          "点击一次抵达说明的 toggle 控件。"
+        ],
+        "expected": "抵达说明展开，路线内容可见并包含“东门”。",
+        "impact": "参与者点击后无法查看集合地点和抵达路线。"
+      },
+      {
+        "id": "R5",
+        "setup": "由宿主独立加载该固定版本单文件 index.html，先点击一次 toggle，确认抵达说明已展开且“东门”可见。",
+        "steps": [
+          "再次点击同一 toggle 控件。"
+        ],
+        "expected": "抵达说明重新收起，“东门”再次不可见。",
+        "impact": "详情无法收起，影响页面浏览与重复切换，未完整满足原生交互要求。"
+      }
+    ],
+    "extra": "keyboard",
+    "risk": "额外实测键盘操作风险：summary 无法获得可见焦点，或 Enter、空格不能按原生行为切换 details；这会导致无法使用鼠标或触摸的用户无法展开和收起抵达说明。"
+  },
+  "browser": "158.0.8127.90",
+  "results": [
+    {
+      "variant": "desktop",
+      "width": 1280,
+      "id": "R1",
+      "steps": [],
+      "expected": {
+        "visible": true,
+        "text": "山野读书会"
+      },
+      "actual": "{\"visible\":true,\"value\":\"山野读书会\",\"overflow\":false}",
+      "passed": true,
+      "offline": true,
+      "shot": "tests-1/desktop-R1.png",
+      "sha256": "a270bab4f12d061f091378c659f300c44de6b671458f29ae1be8ff4055380a30"
+    },
+    {
+      "variant": "desktop",
+      "width": 1280,
+      "id": "R2",
+      "steps": [],
+      "expected": {
+        "visible": true,
+        "text": "09:30"
+      },
+      "actual": "{\"visible\":true,\"value\":\"时\\n      \\n        集合时间\\n        09:30\\n      \\n      请准时到达集合点，建议携带一本书、饮水与适合山野步行的衣物。\",\"overflow\":false}",
+      "passed": true,
+      "offline": true,
+      "shot": "tests-1/desktop-R2.png",
+      "sha256": "a270bab4f12d061f091378c659f300c44de6b671458f29ae1be8ff4055380a30"
+    },
+    {
+      "variant": "desktop",
+      "width": 1280,
+      "id": "R3",
+      "steps": [],
+      "expected": {
+        "visible": false,
+        "text": "东门"
+      },
+      "actual": "{\"visible\":false,\"value\":\"本次集合地点位于东门，请从园区东侧步行入口前往。\\n          抵达东门后，请留意手持读书会标识的工作人员，并在入口处稍作等候。\\n          如自驾前来，可将车辆停放在东门外公共停车区域，再步行至集合点。\",\"overflow\":false}",
+      "passed": true,
+      "offline": true,
+      "shot": "tests-1/desktop-R3.png",
+      "sha256": "a270bab4f12d061f091378c659f300c44de6b671458f29ae1be8ff4055380a30"
+    },
+    {
+      "variant": "desktop",
+      "width": 1280,
+      "id": "R4",
+      "steps": [
+        "toggle"
+      ],
+      "expected": {
+        "visible": true,
+        "text": "东门"
+      },
+      "actual": "{\"visible\":true,\"value\":\"本次集合地点位于东门，请从园区东侧步行入口前往。\\n          抵达东门后，请留意手持读书会标识的工作人员，并在入口处稍作等候。\\n          如自驾前来，可将车辆停放在东门外公共停车区域，再步行至集合点。\",\"overflow\":false}",
+      "passed": true,
+      "offline": true,
+      "shot": "tests-1/desktop-R4.png",
+      "sha256": "5d12bcdb90b8a32548b27c941323b64dfab2f48bf2ab1173d3ab34d6a0cfba05"
+    },
+    {
+      "variant": "desktop",
+      "width": 1280,
+      "id": "R5",
+      "steps": [
+        "toggle",
+        "toggle"
+      ],
+      "expected": {
+        "visible": false,
+        "text": "东门"
+      },
+      "actual": "{\"visible\":false,\"value\":\"本次集合地点位于东门，请从园区东侧步行入口前往。\\n          抵达东门后，请留意手持读书会标识的工作人员，并在入口处稍作等候。\\n          如自驾前来，可将车辆停放在东门外公共停车区域，再步行至集合点。\",\"overflow\":false}",
+      "passed": true,
+      "offline": true,
+      "shot": "tests-1/desktop-R5.png",
+      "sha256": "bee380397dd72b428fb28a2aa86379b0a601c0304f134a2bfc0c3ffb85f09dbf"
+    },
+    {
+      "variant": "mobile",
+      "width": 390,
+      "id": "R1",
+      "steps": [],
+      "expected": {
+        "visible": true,
+        "text": "山野读书会"
+      },
+      "actual": "{\"visible\":true,\"value\":\"山野读书会\",\"overflow\":false}",
+      "passed": true,
+      "offline": true,
+      "shot": "tests-1/mobile-R1.png",
+      "sha256": "f5ed2b77c7f0eba30ae39051877890779563f09892d07b3ec1156a5f1528cce6"
+    },
+    {
+      "variant": "mobile",
+      "width": 390,
+      "id": "R2",
+      "steps": [],
+      "expected": {
+        "visible": true,
+        "text": "09:30"
+      },
+      "actual": "{\"visible\":true,\"value\":\"时\\n      \\n        集合时间\\n        09:30\\n      \\n      请准时到达集合点，建议携带一本书、饮水与适合山野步行的衣物。\",\"overflow\":false}",
+      "passed": true,
+      "offline": true,
+      "shot": "tests-1/mobile-R2.png",
+      "sha256": "f5ed2b77c7f0eba30ae39051877890779563f09892d07b3ec1156a5f1528cce6"
+    },
+    {
+      "variant": "mobile",
+      "width": 390,
+      "id": "R3",
+      "steps": [],
+      "expected": {
+        "visible": false,
+        "text": "东门"
+      },
+      "actual": "{\"visible\":false,\"value\":\"本次集合地点位于东门，请从园区东侧步行入口前往。\\n          抵达东门后，请留意手持读书会标识的工作人员，并在入口处稍作等候。\\n          如自驾前来，可将车辆停放在东门外公共停车区域，再步行至集合点。\",\"overflow\":false}",
+      "passed": true,
+      "offline": true,
+      "shot": "tests-1/mobile-R3.png",
+      "sha256": "f5ed2b77c7f0eba30ae39051877890779563f09892d07b3ec1156a5f1528cce6"
+    },
+    {
+      "variant": "mobile",
+      "width": 390,
+      "id": "R4",
+      "steps": [
+        "toggle"
+      ],
+      "expected": {
+        "visible": true,
+        "text": "东门"
+      },
+      "actual": "{\"visible\":true,\"value\":\"本次集合地点位于东门，请从园区东侧步行入口前往。\\n          抵达东门后，请留意手持读书会标识的工作人员，并在入口处稍作等候。\\n          如自驾前来，可将车辆停放在东门外公共停车区域，再步行至集合点。\",\"overflow\":false}",
+      "passed": true,
+      "offline": true,
+      "shot": "tests-1/mobile-R4.png",
+      "sha256": "3446a7f60b7bb15a9b64d9b6310a7d0cd63f5658adf8f11b14ec725876028454"
+    },
+    {
+      "variant": "mobile",
+      "width": 390,
+      "id": "R5",
+      "steps": [
+        "toggle",
+        "toggle"
+      ],
+      "expected": {
+        "visible": false,
+        "text": "东门"
+      },
+      "actual": "{\"visible\":false,\"value\":\"本次集合地点位于东门，请从园区东侧步行入口前往。\\n          抵达东门后，请留意手持读书会标识的工作人员，并在入口处稍作等候。\\n          如自驾前来，可将车辆停放在东门外公共停车区域，再步行至集合点。\",\"overflow\":false}",
+      "passed": true,
+      "offline": true,
+      "shot": "tests-1/mobile-R5.png",
+      "sha256": "84efc0f60aa0fc79fa0d7c879c6938955edd6e9525c9ccb89197f1be27470922"
+    },
+    {
+      "variant": "keyboard",
+      "width": 1280,
+      "id": "R1",
+      "steps": [],
+      "expected": {
+        "visible": true,
+        "text": "山野读书会"
+      },
+      "actual": "{\"visible\":true,\"value\":\"山野读书会\",\"overflow\":false}",
+      "passed": true,
+      "offline": true,
+      "shot": "tests-1/keyboard-R1.png",
+      "sha256": "a270bab4f12d061f091378c659f300c44de6b671458f29ae1be8ff4055380a30"
+    },
+    {
+      "variant": "keyboard",
+      "width": 1280,
+      "id": "R2",
+      "steps": [],
+      "expected": {
+        "visible": true,
+        "text": "09:30"
+      },
+      "actual": "{\"visible\":true,\"value\":\"时\\n      \\n        集合时间\\n        09:30\\n      \\n      请准时到达集合点，建议携带一本书、饮水与适合山野步行的衣物。\",\"overflow\":false}",
+      "passed": true,
+      "offline": true,
+      "shot": "tests-1/keyboard-R2.png",
+      "sha256": "a270bab4f12d061f091378c659f300c44de6b671458f29ae1be8ff4055380a30"
+    },
+    {
+      "variant": "keyboard",
+      "width": 1280,
+      "id": "R3",
+      "steps": [],
+      "expected": {
+        "visible": false,
+        "text": "东门"
+      },
+      "actual": "{\"visible\":false,\"value\":\"本次集合地点位于东门，请从园区东侧步行入口前往。\\n          抵达东门后，请留意手持读书会标识的工作人员，并在入口处稍作等候。\\n          如自驾前来，可将车辆停放在东门外公共停车区域，再步行至集合点。\",\"overflow\":false}",
+      "passed": true,
+      "offline": true,
+      "shot": "tests-1/keyboard-R3.png",
+      "sha256": "a270bab4f12d061f091378c659f300c44de6b671458f29ae1be8ff4055380a30"
+    },
+    {
+      "variant": "keyboard",
+      "width": 1280,
+      "id": "R4",
+      "steps": [
+        "toggle"
+      ],
+      "expected": {
+        "visible": true,
+        "text": "东门"
+      },
+      "actual": "{\"visible\":true,\"value\":\"本次集合地点位于东门，请从园区东侧步行入口前往。\\n          抵达东门后，请留意手持读书会标识的工作人员，并在入口处稍作等候。\\n          如自驾前来，可将车辆停放在东门外公共停车区域，再步行至集合点。\",\"overflow\":false}",
+      "passed": true,
+      "offline": true,
+      "shot": "tests-1/keyboard-R4.png",
+      "sha256": "68538e3bd7849ec712cd3a49f3e683b4a9d3d0d9f814047869bc19187ee7b122"
+    },
+    {
+      "variant": "keyboard",
+      "width": 1280,
+      "id": "R5",
+      "steps": [
+        "toggle",
+        "toggle"
+      ],
+      "expected": {
+        "visible": false,
+        "text": "东门"
+      },
+      "actual": "{\"visible\":false,\"value\":\"本次集合地点位于东门，请从园区东侧步行入口前往。\\n          抵达东门后，请留意手持读书会标识的工作人员，并在入口处稍作等候。\\n          如自驾前来，可将车辆停放在东门外公共停车区域，再步行至集合点。\",\"overflow\":false}",
+      "passed": true,
+      "offline": true,
+      "shot": "tests-1/keyboard-R5.png",
+      "sha256": "08faf37cc6a1dd8c0acf4c1a69821b8d832e01c777dbad7927d87688442d286b"
+    }
+  ],
+  "passed": true
+}

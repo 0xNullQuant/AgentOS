@@ -1,5 +1,12 @@
 # AgentOS 变更记录
 
+## 2026-12-14-12 P3 角色协议、流水线与返工
+
+- 新增 `packages/roles`：`types/skills/workflow`（角色与 Skill 版本固定）、`invoke`（模型调用与严格校验）、`develop`（Developer/Tester 的 Git 与 Playwright 集成）、`checkpoint`（配置哈希、产物与运行记录、截断历史）、`pipeline`（七角色流水线与定向返工）。
+- `apps/worker` 新增 `type: p3` 任务分支；`src/runner.ts` 支持按角色 `model_reasoning_effort`，并移除会破坏 DeepSeek 认证的 `--ignore-user-config`（仍禁用 shell/unified_exec/web_search）。
+- 新增 `scripts/p3-demo.mjs` 真实端到端入口；`tests/p3-fixtures.ts` 与 `tests/p3.{roles,pipeline,worker}.test.ts` 共 14 项新测试。
+- 影响任务：T14–T19、T36–T38 已完成，总进度 22/40。兼容性：P0/P1/P2 全量 103 项测试通过；算法任务执行 harness 未实现，路由保留。
+
 ## 2026-12-14-11 工作簿行映射修正
 
 - 修正 V1.1 工作簿“任务清单”T09–T13 行映射：T09–T13（第 13–17 行）标记已完成并填入对应证据，T14–T17（第 18–21 行）恢复未开始且清空证据。

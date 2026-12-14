@@ -1,5 +1,21 @@
 # AgentOS 验收记录
 
+## 2026-12-14-12 P3 通过（本轮范围）
+
+环境：macOS、huangjunjun、Node v22.21.1、pnpm 9.15.5、Codex CLI 0.177.4（DeepSeek 后端）。
+
+|验收项|结果|实测方法及证据|
+|---|---|---|
+|角色协议与 Skill 固定|通过|七个角色均从 `skills/agentos-*` 读取版本 1.0.0 与哈希；非法 Manager/Developer/Researcher/Reviewer 输出被校验拦截。|
+|工作流与依赖|通过|网页任务七角色、算法任务四角色路由；Manager 检查覆盖全部 requirement。|
+|Developer/Tester|真实通过|真实模型生成 `index.html` 并提交 `agent/developer` 分支；Playwright 桌面/移动/窄屏 15 项用例通过，报告 commit 与开发提交一致。|
+|Reviewer/返工|通过|离线测试覆盖驳回、按 owner 定向回派、最大轮次与单角色失败；真实端到端 `verdict=pass`。|
+|检查点复用|通过|同一工作空间重启不重复调用已完成角色；被截断运行进入 history。|
+|真实模型端到端|真实通过|`node scripts/p3-demo.mjs` 完成七角色网页任务，结果 [e2e-result.json](evidence/p3-e2e/e2e-result.json)，含 7 个角色 usage 与最终 commit。|
+|自动化回归|通过|全量 103 项测试通过，Docker 容器隔离测试实际执行（0 跳过）。|
+
+真实模型用量（单次七角色 pass）：input 80,021、cached 63,104、output 8,320、reasoning 3,212 tokens。未执行真实报名、支付、提交或远程仓库创建。
+
 ## 2026-12-14-11 工作簿与任务清单修正
 
 最终核对确认：T01–T13 为已完成（P0 4 项、P1 4 项、P2 5 项），T14–T40 未开始；工作簿“任务清单”第 13–17 行为 T09–T13 并已填入对应证据，路线图 P2 行 5/5、合计 13/40。`python3 scripts/handoff.py` 复核通过。本次仅修正文档行映射，不涉及功能代码或测试结果变化；此前提交中的测试证据（91 项通过）不受影响。

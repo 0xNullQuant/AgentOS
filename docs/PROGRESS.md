@@ -1,5 +1,11 @@
 # AgentOS 进度与交接
 
+## 2026-12-14-12 P3 多 Agent 开发（T14–T19、T36–T38）完成
+
+P3 按本轮范围完成：统一角色协议与 Skill 版本固定（T14）、Manager 工作流选择（T15）、Developer 分支开发提交（T16）、Tester 独立浏览器验证（T17）、Reviewer 证据化评审（T18）、定向返工与轮次上限（T19），以及 Researcher/Product/Designer 产物协议（T36–T38）。`@agentos/roles` 实现角色协议、检查点、返工与流水线；worker 识别 `type: p3` 任务并执行。
+
+真实模型端到端验证通过：七角色、网页离线任务、1 轮完成，`verdict=pass`；使用 `deepseek-flash`（Reviewer 用 `deepseek-v4-pro`），用量见 [e2e-result.json](evidence/p3-e2e/e2e-result.json)。全量 103 项测试通过。项目共完成 22/40；P3 剩余 T39（角色路由）与 T40（七角色回归）。算法任务执行 harness 按范围留待 T39/P4。详见 [P3 说明](P3.md)。
+
 ## 2026-12-14-11 工作簿行映射修正
 
 最终核对发现 T09–T13 的工作簿状态更新误写到第 17–21 行（实际应为第 13–17 行），导致 T09–T12 仍显示未开始、T13–T17 被误标为已完成。已恢复 T09–T13 的正确状态与证据，T14–T17 回退为未开始并清空证据；路线图仍为 P2 完成 5/5、总计 13/40。重新运行 `handoff.py --write` 与复核，任务清单与工作簿一致。代码与测试无变化。
