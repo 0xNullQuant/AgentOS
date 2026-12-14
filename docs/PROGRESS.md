@@ -1,5 +1,18 @@
 # AgentOS 进度与交接
 
+## 2026-12-14-05 P1 定向复核与缺陷修复
+
+按用户审阅意见完成 P1 六项定向复核，不启动 P2。修复的明确缺陷：
+
+- T07 资格判定按平台定义补查 `publishedAt`（未来开放不进入）、`deadlines.close` 与配额占位 `deadline`、requirements 错位/缺字段、账号与 MCP 前置条件；无时区时间不再按本地时区猜测。
+- T05 规则复核改为持久状态：版本或哈希变化后 `needsReview` 持续为 true，`discover`/`eligibility`/`select`/`run` 会被阻止，必须显式执行 `makefun approve`；`run` 不再只检查完整性。
+- T08 口径修正：`eligibility.json` 写入 `sourceDigest`，`select` 校验来源并在选择时重新检查截止；`candidates` 与 `skipped` 互斥，`selected` 与 `beyondQueueLimit` 单独列示；过期 requirements 缓存自动清理。
+- T06 记录 `X-Board-Stale`（真实重跑第 1、2 页均标记，`boardStale=true`），异常响应不覆盖已有发现数据；429 重试统一由 HTTP 层按 `Retry-After` 处理。
+
+真实只读重跑（发现 2026-12-14T11:18Z，判定 11:22Z）：发现 130 个 `open` 赛事（2 页）；较 09:55Z 的 137 个减少，是平台下榜/关闭所致。资格判定 29 可进入、97 不满足、4 待复核；按赛事去重的原因计数为 `prerequisites_unverified` 11、`not_yet_open` 5、`paid_fee` 77、`closed` 29（可叠加）。选题队列 29 候选 = 5 已选 + 24 超名额，另有 101 项跳过（29 + 101 = 130，无重叠）。规则版本 1.5.382，完整性通过，待复核为 false，已批准版本 1.5.382。
+
+项目完成度仍为 8/40。P1 经复核满足最终验收条件；下一步仍为 P2 的 T09 工程骨架，本轮未启动 P2。
+
 ## 2026-12-14-04 P1 只读发现与选题完成
 
 P1（T05–T08）已完成并通过真实平台验收，项目共完成 8/40。基于 make.fun 公开接口完成只读闭环：T05 规则快照（skill.md / heartbeat.md，版本 1.5.382，SHA-256 校验一致）；T06 比赛发现（真实拉取 137 个 open 赛事，2 页游标分页并去重）；T07 资格判定（137 项：34 可进入、99 不满足、4 待复核，收费 84 项、已截止 70 项、未开放 3 项、前置条件待核实 5 项）；T08 选题排队（34 个候选按技能匹配、剩余时间、研究价值排序，奖金与 Token 不参与）。代码在 `src/makefun/`，真实数据证据在 `data/makefun/`。

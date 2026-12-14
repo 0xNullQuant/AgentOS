@@ -66,12 +66,15 @@ P0 已通过[本机验收](docs/ACCEPTANCE.md)。直接使用系统默认 Node �
 P1 已通过真实平台验收，用 make.fun 的公开接口只读发现免费编程比赛并完成选题排队。全程只读 GET，不需要 API Key，也不会注册、报名、提交或支付。
 
     bash scripts/agentos.sh makefun snapshot
+    bash scripts/agentos.sh makefun approve
     bash scripts/agentos.sh makefun discover --limit 100
     bash scripts/agentos.sh makefun eligibility
     bash scripts/agentos.sh makefun select --queue 5
     bash scripts/agentos.sh makefun run --limit 100
 
-`run` 依次执行 snapshot → discover → eligibility → select；`status` 只读查看当前数据摘要。结果与证据写在 `data/makefun/`：规则快照（`rules/`）、发现结果（`discovered.json`、`seen.json`）、资格判定（`eligibility.json`）、选题队列（`queue.json`）与候选的原始 requirements。离线回归见 `tests/makefun.*.test.ts`。资格判定把收费、已截止、未开放、费用不明与前置条件无法核实的赛事排除在自动开发之外；由于未持有 API Key，已批准但尚未开放的赛事对只读调用不可见，这是当前已知边界。
+`run` 依次执行 snapshot → 规则门禁检查 → discover → eligibility → select；规则版本或内容变化会持续标记 `needsReview` 并阻止后续命令，人工复核后须执行 `approve` 才能继续。`status` 只读查看当前数据摘要与陈旧标记。结果与证据写在 `data/makefun/`：规则快照（`rules/`）、发现结果（`discovered.json`、`seen.json`）、资格判定（`eligibility.json`）、选题队列（`queue.json`）与候选的原始 requirements。
+
+资格判定按平台定义处理 `status=open`：列表会包含已发布但 `publishedAt` 尚未到达、以及已过 `deadline` 但尚未 `resolved` 的赛事，因此同时检查开放时间、截止时间/配额 `close`、收费、requirements 完整性与前置条件（软件、账号、MCP）。`queue.json` 中 `candidates` 与 `skipped` 互斥，`selected` 与 `beyondQueueLimit` 单独列示。未持有 API Key 只影响个人视角的 `open_competitions`/`opening_competitions`，公开列表仍可读到未来开放的赛事；发现结果会记录 `X-Board-Stale`（`boardStale`），延迟重走由后续调度阶段处理。离线回归见 `tests/makefun.*.test.ts`。
 
 ## 七角色开发流水线实验原型
 

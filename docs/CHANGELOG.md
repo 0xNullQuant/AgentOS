@@ -1,5 +1,14 @@
 # AgentOS 变更记录
 
+## 2026-12-14-05 P1 定向复核修复
+
+- T05：`rules.ts` 增加持久化批准字段（`approvedVersion`/`approvedSkillSha256`/`approvedAt`）与 `approveRules`/`assertRulesReady`；变化后 `needsReview` 不再因重复快照自动清除；`discover`/`eligibility`/`select`/`run` 在未复核时中止。CLI 新增 `approve`。
+- T06：`discover.ts` 记录 `x-board-stale` 响应头到 `boardStale`/`stalePages`；移除绕过 Retry-After 的额外重试；异常响应不覆盖既有 `discovered.json`/`seen.json`。
+- T07：`eligibility.ts` 与 `types.ts` 检查未来 `publishedAt`、配额 `close` 及占位截止时间、requirements slug/字段完整性、必填账号与 MCP 前置条件、软件平台限制；缺失 `entry_fee` 不再默认为免费；严格解析带时区 ISO 时间；去重同原因条目；写入来源摘要并清理过期 requirements 缓存。`http.ts` 统一 `Retry-After` 为毫秒并记录响应头。
+- T08：`selection.ts` 校验 `discovered.json` 与 `eligibility.json` 来源摘要、拒绝重复 slug、选择时复查截止时间；`candidates` 与 `skipped` 改为互斥集合，新增 `selected`/`beyondQueueLimit`，不改变排序策略与奖金无关原则。
+- 新增/更新测试：`tests/makefun.http.test.ts` 及 `makefun.{rules,discover,eligibility,selection}.test.ts`。刷新 `data/makefun/` 真实平台证据，工作簿证据列与 README 同步。
+- 影响任务：T05–T08（仍为已完成），总进度 8/40 不变。兼容性：`queue.json` 的统计字段由游离文本改为结构化集合；旧的 `eligibility.json`（无 `sourceDigest`）会被 `select` 明确拒绝，需要重新运行 `eligibility`。
+
 ## 2026-12-14-04 P1 只读发现与选题
 
 - 新增 `src/makefun/` 模块：`types.ts`（zod 结构与常量）、`http.ts`（只读 GET、超时、429 Retry-After 与错误分类）、`store.ts`（JSON 持久化）、`rules.ts`（T05 规则快照与完整性校验）、`discover.ts`（T06 分页发现与去重）、`eligibility.ts`（T07 资格判定）、`selection.ts`（T08 选题排队）、`cli.ts`（命令入口）。

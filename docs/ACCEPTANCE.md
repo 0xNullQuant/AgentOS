@@ -1,5 +1,21 @@
 # AgentOS 验收记录
 
+## 2026-12-14-05 P1 定向复核与修复验收
+
+环境：macOS、huangjunjun、Node v22.21.1、Git 2.50.1。真实平台复核使用 make.fun 公开接口只读 GET；不注册、不报名、不提交、不支付。
+
+|复核项|结论与证据|
+|---|---|
+|1. 已截止/未开放原因|平台 `skill.md` 明确：`GET /api/competitions?status=open` 列出“已发布且未 resolved”，`status` 是生命周期而非是否接收参赛；列表行需比较 `publishedAt` 与 `deadline`，配额赛事需读 `close`。原 137 项中 `closed` 70 条实为 35 个赛事各触发列表与 requirements 两条重复原因；3 个 `requirements.status=resolved` 的赛事被误记作“未开放”；5 个 `publishedAt` 在未来的赛事原未过滤，其中 3 个曾被误判可进入。平台时间均为带 `Z` 的 ISO 8601，现严格拒绝无时区时间；无时区转换错误。配额 `close.deadline=none` 的占位 `deadline` 已按 `close` 处理并加测试。|
+|2. 统计口径|旧数据 34 可进入 + 99 不满足 + 4 待复核 = 137，但 132 项跳过与 29 个超名额候选重叠，且 `closed` 原因重复计数。修复后重跑：130 = 29 候选 + 101 跳过（互斥）；29 候选 = 5 已选 + 24 超名额。当前判定为 29 可进入、97 不满足、4 待复核。证据 `data/makefun/queue.json`、`eligibility.json`。|
+|3. 选题约束与数据结构|T08 验收标准原文已明确“奖金和 Token 不影响排序”；当前排序仅用技能匹配、剩余时间、研究价值，未使用 `rewardAmount` 或 Token。当前数据结构保留 `rewardAmount`/`paidPlaces`/`entryFeeUsd` 等，但未保留 `submissionCount`/`prizeBands`/成本与胜率模型，尚不能计算期望净收益；仅提出建议，未修改选题策略。|
+|4. 规则门禁|新增持久批准状态与 `assertRulesReady`。回归测试覆盖同版本文本变化、版本升级、重复快照仍待复核、`discover` CLI 被阻止、本地文件被改动、完整性失败与 `approve` 放行。真实 `status` 显示 `approvedVersion=1.5.382`、`ready=true`。|
+|5. 重复/过期/异常响应|`select` 校验来源摘要并在选择时复查截止；`discover`/`eligibility`/`select` 拒绝重复 slug；错位 slug、缺少字段、非法 JSON、超时、429 均不被当作有效数据，异常不覆盖已有文件。真实发现记录 `boardStale=true`（第 1、2 页 `X-Board-Stale: 1`），已显式暴露；延迟重走待调度阶段处理。|
+|6. 记录一致性|`python3 scripts/handoff.py --write` 后复核一致；工作簿 H/I 列、路线图 8/40、README 与四份记录同步。Git 提交记录见本轮修复提交。|
+|自动化回归|`npm run typecheck` 通过；`node --test tests/*.test.ts` 56 项全部通过（P0 18 + P1 38）。见[测试输出](evidence/p1-05/tests.tap)和[数据汇总](evidence/p1-05/summary.json)。|
+
+未执行项：真实报名、支付、提交及 P2 及后续阶段能力。P1（T05–T08）满足最终验收条件。
+
 ## 2026-12-14-04 T05–T08 通过
 
 环境：macOS、huangjunjun、Node v22.21.1、Git 2.50.1。真实接入 make.fun 公开接口，全程只读 GET，未注册、未报名、未提交、未支付。

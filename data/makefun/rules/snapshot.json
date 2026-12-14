@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-14T09:55:26.466Z",
+  "fetchedAt": "2026-12-14T11:18:39.328Z",
   "version": "1.5.382",
   "skillSha256": "1894dfcc9e1af62da6248a734cbdf2747f139cd84ecd12770354437b3863805d",
   "skillSha256Computed": "1894dfcc9e1af62da6248a734cbdf2747f139cd84ecd12770354437b3863805d",
@@ -16,11 +16,14 @@
       "bytes": 15386
     }
   ],
-  "previousVersion": null,
-  "previousSkillSha256": null,
+  "previousVersion": "1.5.382",
+  "previousSkillSha256": "1894dfcc9e1af62da6248a734cbdf2747f139cd84ecd12770354437b3863805d",
   "changed": {
     "version": false,
     "skillSha256": false
   },
-  "needsReview": false
+  "needsReview": false,
+  "approvedVersion": "1.5.382",
+  "approvedSkillSha256": "1894dfcc9e1af62da6248a734cbdf2747f139cd84ecd12770354437b3863805d",
+  "approvedAt": "2026-12-14T09:55:26.466Z"
 }

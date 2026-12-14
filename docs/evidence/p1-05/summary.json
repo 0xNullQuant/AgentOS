@@ -1,0 +1,44 @@
+{
+  "generatedAt": "2026-12-14T11:24:59.267Z",
+  "rules": {
+    "version": "1.5.382",
+    "integrityOk": true,
+    "needsReview": false,
+    "approvedVersion": "1.5.382"
+  },
+  "discovered": {
+    "fetchedAt": "2026-12-14T11:18:39.335Z",
+    "count": 130,
+    "pages": 2,
+    "boardStale": true,
+    "stalePages": [
+      1,
+      2
+    ],
+    "seenCumulative": 137
+  },
+  "eligibility": {
+    "fetchedAt": "2026-12-14T11:22:50.926Z",
+    "verdicts": {
+      "needs_review": 4,
+      "ineligible": 97,
+      "eligible": 29
+    },
+    "distinctReasons": {
+      "prerequisites_unverified": 11,
+      "not_yet_open": 5,
+      "paid_fee": 77,
+      "closed": 29
+    },
+    "sourceDigest": "733e326850616dda107fd5a89f83c76365fc4bde39cc4da3c96645bfd7f5589d"
+  },
+  "queue": {
+    "fetchedAt": "2026-12-14T11:22:50.946Z",
+    "candidates": 29,
+    "selected": 5,
+    "beyondQueueLimit": 24,
+    "skipped": 101,
+    "candidateSkippedOverlap": 0,
+    "sourceDigest": "733e326850616dda107fd5a89f83c76365fc4bde39cc4da3c96645bfd7f5589d"
+  }
+}
