@@ -12,7 +12,7 @@
     "start": "node scripts/dev.mjs",
     "verify:service": "node scripts/verify-p2-service.mjs",
     "build": "pnpm --filter @agentos/web build",
-    "test": "node --test tests/*.test.ts",
+    "test": "node --test --test-concurrency=1 tests/*.test.ts",
     "typecheck": "tsc --noEmit",
     "doctor": "node src/p0.ts doctor",
     "demo": "node src/p0.ts demo",

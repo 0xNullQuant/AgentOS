@@ -1,6 +1,7 @@
 export * from './types.ts'
 export * from './skills.ts'
 export * from './workflow.ts'
+export * from './routing.ts'
 export * from './invoke.ts'
 export * from './develop.ts'
 export * from './checkpoint.ts'

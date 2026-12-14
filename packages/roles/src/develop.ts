@@ -39,6 +39,14 @@ function gitShowHtml(workspace: WorkspaceInfo, commit: string): string {
   return git(workspace.repoDir, 'show', `${commit}:index.html`)
 }
 
+function existingBranchHtml(workspace: WorkspaceInfo, ref: string): string | null {
+  try {
+    return git(workspace.repoDir, 'show', `${ref}:index.html`)
+  } catch {
+    return null
+  }
+}
+
 export function developWeb(
   workspace: WorkspaceInfo,
   task: TaskSpec,
@@ -49,12 +57,16 @@ export function developWeb(
   const missing = [...new Set(task.requirements.flatMap((r) => [r.target, ...r.click]))].filter(
     (id) => !new RegExp(`\\bid=["']${id}["']`).test(html),
   )
-  const commit = commitOnRoleBranch(
-    workspace,
-    'developer',
-    [{ path: 'index.html', content: html }],
-    `Developer round ${round}`,
-  )
+  const currentHtml = existingBranchHtml(workspace, 'agent/developer')
+  const commit =
+    currentHtml === html
+      ? git(workspace.repoDir, 'rev-parse', 'agent/developer')
+      : commitOnRoleBranch(
+          workspace,
+          'developer',
+          [{ path: 'index.html', content: html }],
+          `Developer round ${round}`,
+        )
   return {
     summary: notes.summary,
     instructions: notes.instructions,

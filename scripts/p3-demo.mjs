@@ -59,6 +59,8 @@ try {
     rounds: result.rounds,
     rolesCompleted: result.rolesCompleted,
     usageTotal: result.usageTotal,
+    cost: result.cost,
+    routing: result.routing,
     artifactCommit: result.artifactCommit,
     taskId,
     model,
@@ -71,6 +73,13 @@ try {
       usage: entry.usage,
       commit: entry.commit ?? null,
       completedAt: entry.completedAt,
+    })),
+    historyEntries: result.historyEntries.map((entry) => ({
+      role: entry.role,
+      round: entry.round,
+      model: entry.model,
+      usage: entry.usage,
+      commit: entry.commit ?? null,
     })),
   }
   writeFileSync(join(evidenceDir, 'e2e-result.json'), JSON.stringify(summary, null, 2) + '\n', {

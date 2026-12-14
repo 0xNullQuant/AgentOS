@@ -5,6 +5,7 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createTask, getTask, listEvents, openDatabase } from '@agentos/db'
+import { webTask } from './p3-fixtures.ts'
 
 const WORKER = join(process.cwd(), 'apps/worker/src/worker.ts')
 
@@ -95,6 +96,43 @@ test('T14 worker 在 p3 缺少任务规格时立即失败', async () => {
     const check = openDatabase(dbPath)
     try {
       assert.equal(getTask(check, task.id)?.failureCode, 'execution_spec_missing')
+    } finally {
+      check.close()
+    }
+  } finally {
+    rmSync(base, { recursive: true, force: true })
+  }
+})
+
+test('T19 worker 在 P3 流水线未通过时不会把任务标记为 completed', async () => {
+  const { base, dbPath, workspaces } = setup()
+  try {
+    const db = openDatabase(dbPath)
+    const { task } = createTask(db, {
+      platform: 'make.fun',
+      competitionSlug: 'p3-deadline',
+      title: 'P3 Deadline',
+      maxAttempts: 2,
+      payload: {
+        type: 'p3',
+        task: webTask,
+        deadline: '2020-01-01T00:00:00.000Z',
+      },
+    })
+    db.close()
+    const result = await runWorkerOnce({
+      AGENTOS_DB_PATH: dbPath,
+      AGENTOS_WORKSPACES_DIR: workspaces,
+      AGENTOS_WORKER_ID: 'p3-worker-deadline',
+    })
+    assert.equal(result.code, 0, result.stderr)
+    const check = openDatabase(dbPath)
+    try {
+      const current = getTask(check, task.id)!
+      assert.equal(current.state, 'failed')
+      assert.equal(current.failureCode, 'deadline_passed')
+      const kinds = listEvents(check, task.id).map((e) => e.kind)
+      assert.ok(kinds.includes('p3.result'))
     } finally {
       check.close()
     }

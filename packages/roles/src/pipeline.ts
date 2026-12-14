@@ -1,21 +1,38 @@
-import { mkdirSync } from 'node:fs'
 import { randomUUID } from 'node:crypto'
+import { mkdirSync } from 'node:fs'
 import { join } from 'node:path'
 import type { WorkspaceInfo } from '@agentos/workspaces'
 import { developWeb, testWeb, type DeveloperArtifact, type TesterArtifact } from './develop.ts'
-import { invokeRole, type InvokeOptions, type InvokeResult } from './invoke.ts'
 import {
+  invokeRole,
+  isRetryableRoleError,
+  RoleArtifactError,
+  RoleExecutionError,
+  type InvokeOptions,
+  type InvokeResult,
+} from './invoke.ts'
+import {
+  appendAttempt,
   appendEntry,
+  appendRework,
   artifactFile,
   initCheckpoint,
   latestEntryFor,
   readJson,
+  reconcileCheckpoint,
+  summarizeCost,
   truncateFrom,
+  upstreamDigestOf,
   writeArtifact,
+  type CostSummary,
   type Manifest,
+  type ReconcileResult,
+  type RoleAttempt,
   type RoleRunEntry,
+  type ReworkFeedback,
 } from './checkpoint.ts'
 import { loadRole } from './skills.ts'
+import { buildRoutingPlan, type RoutingPlan } from './routing.ts'
 import { workflowForTask } from './workflow.ts'
 import {
   type Output,
@@ -31,9 +48,13 @@ export type PipelineOptions = {
   task: TaskSpec
   maxRounds?: number
   models?: RoleModelConfig
+  fallbackModels?: RoleModelConfig
   efforts?: RoleEffortConfig
+  maxAttemptsPerRole?: number
   timeoutMs?: number
   signal?: AbortSignal
+  deadline?: string
+  minRemainingMs?: number
   onEvent?: (kind: string, payload?: unknown) => void
   invoke?: (options: InvokeOptions) => Promise<InvokeResult<Role>>
 }
@@ -47,6 +68,9 @@ export type PipelineResult = {
   entries: RoleRunEntry[]
   historyEntries: RoleRunEntry[]
   usageTotal: Record<string, number>
+  cost: CostSummary
+  routing: RoutingPlan
+  reconciliation: ReconcileResult | null
   artifactCommit: string | null
 }
 
@@ -56,35 +80,120 @@ function artifactOf<T>(workspace: WorkspaceInfo, role: Role): T {
   return value
 }
 
-function sumUsage(entries: RoleRunEntry[]): Record<string, number> {
-  const total: Record<string, number> = {}
-  for (const entry of entries) {
-    for (const [key, value] of Object.entries(entry.usage ?? {})) {
-      total[key] = (total[key] ?? 0) + value
-    }
+function usageTotalFromCost(cost: CostSummary): Record<string, number> {
+  return {
+    input_tokens: cost.input_tokens,
+    cached_input_tokens: cost.cached_input_tokens,
+    cache_write_input_tokens: cost.cache_write_input_tokens,
+    output_tokens: cost.output_tokens,
+    reasoning_output_tokens: cost.reasoning_output_tokens,
   }
-  return total
+}
+
+function errorAttempt(
+  role: Role,
+  round: number,
+  attempt: number,
+  model: string,
+  effort: string | null,
+  err: unknown,
+): RoleAttempt {
+  const structured =
+    err instanceof RoleArtifactError || err instanceof RoleExecutionError ? err : null
+  return {
+    role,
+    round,
+    attempt,
+    model: structured?.model ?? model,
+    effort,
+    status: 'failed',
+    sessionId: structured?.sessionId ?? null,
+    usage: structured?.usage ?? null,
+    errorCode:
+      err instanceof RoleArtifactError
+        ? 'artifact_invalid'
+        : err instanceof RoleExecutionError
+          ? err.status === 'timeout'
+            ? 'timeout'
+            : (err.reason ?? err.status)
+          : 'error',
+    errorMessage: err instanceof Error ? err.message : String(err),
+    validationError: err instanceof RoleArtifactError ? err.validationError : null,
+    completedAt: new Date().toISOString(),
+  }
+}
+
+function deadlineIssue(options: PipelineOptions): string | null {
+  if (!options.deadline) return null
+  const deadlineMs = Date.parse(options.deadline)
+  if (!Number.isFinite(deadlineMs)) return 'deadline_invalid'
+  const remaining = deadlineMs - Date.now()
+  if (remaining <= 0) return 'deadline_passed'
+  if (remaining <= (options.minRemainingMs ?? 300_000)) return 'deadline_near'
+  return null
 }
 
 export async function runPipeline(options: PipelineOptions): Promise<PipelineResult> {
   const { workspace, task, signal, onEvent } = options
   const workflow = workflowForTask(task)
   if ((task.kind ?? 'game') === 'algorithm') {
-    throw new Error('algorithm task harness is not implemented in P3; game/web harness is supported')
+    throw new Error('algorithm task harness is not implemented in P3; routing plan is available')
   }
   const maxRounds = options.maxRounds ?? 2
   if (!Number.isInteger(maxRounds) || maxRounds < 1) throw new Error('maxRounds must be >= 1')
+  const maxAttemptsPerRole = options.maxAttemptsPerRole ?? 2
+  if (!Number.isInteger(maxAttemptsPerRole) || maxAttemptsPerRole < 1 || maxAttemptsPerRole > 5) {
+    throw new Error('maxAttemptsPerRole must be an integer between 1 and 5')
+  }
   const models = options.models ?? {}
+  const fallbackModels = options.fallbackModels ?? {}
   const efforts = options.efforts ?? {}
   const invoke = options.invoke ?? invokeRole
   const runRoot = join(workspace.dir, '.agentos', 'runs')
   mkdirSync(runRoot, { recursive: true, mode: 0o700 })
   const manifest = initCheckpoint(workspace, task, workflow, maxRounds, models, efforts)
+  const reconciliation = reconcileCheckpoint(workspace, manifest)
+  if (reconciliation.invalidatedFrom !== null) {
+    onEvent?.('pipeline.reconcile_invalidated', reconciliation)
+  }
 
-  let round = 1
+  const maxSeenRound = Math.max(
+    0,
+    ...[...manifest.entries, ...manifest.history].map((entry) => entry.round),
+  )
+  let round =
+    reconciliation.invalidatedFrom !== null
+      ? Math.max(1, maxSeenRound + 1)
+      : Math.max(1, maxSeenRound)
+
+  const buildResult = (
+    ok: boolean,
+    verdict: 'pass' | 'block' | null,
+    rounds: number,
+    reason: string | null,
+  ): PipelineResult => {
+    const cost = summarizeCost(manifest)
+    return {
+      ok,
+      verdict,
+      rounds,
+      rolesCompleted: manifest.entries.length,
+      reason,
+      entries: [...manifest.entries],
+      historyEntries: [...manifest.history],
+      usageTotal: usageTotalFromCost(cost),
+      cost,
+      routing: manifest.routing ?? buildRoutingPlan(task),
+      reconciliation,
+      artifactCommit: latestEntryFor(manifest, 'Developer')?.commit ?? null,
+    }
+  }
+
   while (true) {
     while (manifest.entries.length < workflow.length) {
       if (signal?.aborted) throw new Error('pipeline cancelled')
+      const deadlineReason = deadlineIssue(options)
+      if (deadlineReason) return buildResult(false, null, round, deadlineReason)
       const role = workflow[manifest.entries.length]
       const roleDef = loadRole(role)
       const cwd = join(workspace.tmpDir, `role-${role.toLowerCase()}-${round}-${randomUUID().slice(0, 6)}`)
@@ -92,95 +201,107 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
       const upstream: UpstreamArtifacts = Object.fromEntries(
         manifest.entries.map((e) => [e.role, artifactOf(workspace, e.role)]),
       )
-      const model = models[role] ?? process.env.AGENTOS_MODEL ?? 'gpt-6.2-sol'
+      const upstreamDigest = upstreamDigestOf(manifest.entries)
+      const primaryModel = models[role] ?? process.env.AGENTOS_MODEL ?? 'gpt-6.2-sol'
+      const fallbackModel = fallbackModels[role] ?? primaryModel
       const effort = efforts[role] ?? null
-      onEvent?.('role.started', { role, round, skillVersion: roleDef.version })
+      onEvent?.('role.started', { role, round, skillVersion: roleDef.version, model: primaryModel })
+
+      const runInvoke = async (
+        images?: string[],
+      ): Promise<{ result: InvokeResult<Role>; model: string }> => {
+        let lastError: unknown
+        for (let attempt = 1; attempt <= maxAttemptsPerRole; attempt++) {
+          const model = attempt === 1 ? primaryModel : fallbackModel
+          try {
+            const result = (await invoke({
+              root: runRoot,
+              cwd,
+              workflow,
+              task,
+              roleDef,
+              upstream,
+              model,
+              effort: effort ?? undefined,
+              timeoutMs: options.timeoutMs,
+              signal,
+              images,
+              feedback: manifest.rework.length > 0 ? manifest.rework : undefined,
+              onEvent: (type: string) => onEvent?.('role.event', { role, type, attempt, model }),
+            })) as InvokeResult<Role>
+            appendAttempt(workspace, manifest, {
+              role,
+              round,
+              attempt,
+              model,
+              effort,
+              status: 'completed',
+              sessionId: result.sessionId,
+              usage: result.usage,
+              errorCode: null,
+              errorMessage: null,
+              validationError: null,
+              completedAt: new Date().toISOString(),
+            })
+            return { result, model }
+          } catch (err) {
+            lastError = err
+            appendAttempt(workspace, manifest, errorAttempt(role, round, attempt, model, effort, err))
+            const retryable = isRetryableRoleError(err, signal?.aborted === true)
+            if (attempt >= maxAttemptsPerRole || !retryable) break
+            onEvent?.('role.retry', {
+              role,
+              round,
+              attempt: attempt + 1,
+              model: attempt === 1 ? fallbackModel : model,
+              reason: err instanceof Error ? err.message : String(err),
+            })
+          }
+        }
+        throw lastError
+      }
 
       let artifact: unknown
       let sessionId: string
       let usage: Record<string, number> | null
       let commit: string | undefined
+      let actualModel: string
 
       if (role === 'Developer') {
-        const result = (await invoke({
-          root: runRoot,
-          cwd,
-          workflow,
-          task,
-          roleDef,
-          upstream,
-          model,
-          effort: effort ?? undefined,
-          timeoutMs: options.timeoutMs,
-          signal,
-          onEvent: (type: string) => onEvent?.('role.event', { role, type }),
-        })) as InvokeResult<'Developer'>
-        const developed = developWeb(workspace, task, result.artifact, round)
+        const { result, model } = await runInvoke()
+        const developed = developWeb(workspace, task, result.artifact as Output<'Developer'>, round)
         artifact = developed
         commit = developed.commit
         sessionId = result.sessionId
         usage = result.usage
+        actualModel = model
       } else if (role === 'Tester') {
         const developer = upstream.Developer as DeveloperArtifact | undefined
         if (!developer) throw new Error('Developer artifact missing before Tester')
-        const result = (await invoke({
-          root: runRoot,
-          cwd,
-          workflow,
-          task,
-          roleDef,
-          upstream,
-          model,
-          effort: effort ?? undefined,
-          timeoutMs: options.timeoutMs,
-          signal,
-          onEvent: (type: string) => onEvent?.('role.event', { role, type }),
-        })) as InvokeResult<'Tester'>
-        const tested = await testWeb(workspace, task, developer, result.artifact, round)
+        const { result, model } = await runInvoke()
+        const tested = await testWeb(workspace, task, developer, result.artifact as Output<'Tester'>, round)
         artifact = tested
         commit = tested.commit
         sessionId = result.sessionId
         usage = result.usage
+        actualModel = model
       } else if (role === 'Reviewer') {
         const tests = upstream.Tester as TesterArtifact | undefined
         const developer = upstream.Developer as DeveloperArtifact | undefined
         if (!tests || !developer) throw new Error('Tester or Developer artifact missing before Reviewer')
         const images = tests.results.slice(0, 4).map((row) => join(workspace.outputsDir, row.shot))
-        const result = (await invoke({
-          root: runRoot,
-          cwd,
-          workflow,
-          task,
-          roleDef,
-          upstream,
-          model,
-          effort: effort ?? undefined,
-          timeoutMs: options.timeoutMs,
-          signal,
-          images,
-          onEvent: (type: string) => onEvent?.('role.event', { role, type }),
-        })) as InvokeResult<'Reviewer'>
-        artifact = { ...result.artifact, commit: developer.commit }
+        const { result, model } = await runInvoke(images)
+        artifact = { ...(result.artifact as Record<string, unknown>), commit: developer.commit }
         commit = developer.commit
         sessionId = result.sessionId
         usage = result.usage
+        actualModel = model
       } else {
-        const result = (await invoke({
-          root: runRoot,
-          cwd,
-          workflow,
-          task,
-          roleDef,
-          upstream,
-          model,
-          effort: effort ?? undefined,
-          timeoutMs: options.timeoutMs,
-          signal,
-          onEvent: (type: string) => onEvent?.('role.event', { role, type }),
-        })) as InvokeResult<Role>
+        const { result, model } = await runInvoke()
         artifact = result.artifact
         sessionId = result.sessionId
         usage = result.usage
+        actualModel = model
       }
 
       const artifactSha256 = writeArtifact(workspace, role, artifact)
@@ -188,76 +309,78 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
         role,
         round,
         sessionId,
-        model,
+        model: actualModel,
         effort,
         skillVersion: roleDef.version,
         skillSha256: roleDef.skillSha256,
         artifactSha256,
+        upstreamDigest,
         usage,
         completedAt: new Date().toISOString(),
         commit,
       }
       appendEntry(workspace, manifest, entry)
-      onEvent?.('role.completed', { role, round, commit, skillVersion: roleDef.version })
+      onEvent?.('role.completed', {
+        role,
+        round,
+        commit,
+        skillVersion: roleDef.version,
+        model: actualModel,
+      })
     }
 
     const review = artifactOf<Output<'Reviewer'>>(workspace, 'Reviewer')
-    if (review.verdict === 'pass') {
-      return {
-        ok: true,
-        verdict: 'pass',
-        rounds: round,
-        rolesCompleted: manifest.entries.length,
-        reason: null,
-        entries: [...manifest.entries],
-        historyEntries: [...manifest.history],
-        usageTotal: sumUsage([...manifest.history, ...manifest.entries]),
-        artifactCommit: latestEntryFor(manifest, 'Developer')?.commit ?? null,
-      }
+    if (review.verdict === 'pass') return buildResult(true, 'pass', round, null)
+
+    const blockers = review.issues.filter((issue) => issue.severity === 'blocker')
+    if (blockers.length === 0) {
+      return buildResult(false, 'block', round, 'review block without a blocker issue')
     }
-    const blocker = review.issues.find((issue) => issue.severity === 'blocker')
-    if (!blocker) {
-      return {
-        ok: false,
-        verdict: 'block',
-        rounds: round,
-        rolesCompleted: manifest.entries.length,
-        reason: 'review block without a blocker issue',
-        entries: [...manifest.entries],
-        historyEntries: [...manifest.history],
-        usageTotal: sumUsage([...manifest.history, ...manifest.entries]),
-        artifactCommit: latestEntryFor(manifest, 'Developer')?.commit ?? null,
-      }
+    const indexes = blockers.map((blocker) => workflow.indexOf(blocker.owner))
+    if (indexes.some((index) => index < 0)) {
+      const unknown = blockers.find((blocker) => workflow.indexOf(blocker.owner) < 0)
+      return buildResult(false, 'block', round, `blocker owner not in workflow: ${unknown?.owner}`)
     }
-    const ownerIndex = workflow.indexOf(blocker.owner)
-    if (ownerIndex < 0) {
-      return {
-        ok: false,
-        verdict: 'block',
-        rounds: round,
-        rolesCompleted: manifest.entries.length,
-        reason: `blocker owner not in workflow: ${blocker.owner}`,
-        entries: [...manifest.entries],
-        historyEntries: [...manifest.history],
-        usageTotal: sumUsage([...manifest.history, ...manifest.entries]),
-        artifactCommit: latestEntryFor(manifest, 'Developer')?.commit ?? null,
-      }
+    const ownerIndex = Math.min(...indexes)
+    const ownerRole = workflow[ownerIndex]
+    const tests = artifactOf<TesterArtifact | null>(workspace, 'Tester')
+    const feedback: ReworkFeedback = {
+      round: round + 1,
+      owner: ownerRole,
+      ownerArtifactSha256: manifest.entries[ownerIndex]?.artifactSha256 ?? null,
+      summary: review.summary,
+      blockers: blockers.map((blocker) => ({
+        owner: blocker.owner,
+        location: blocker.location,
+        evidence: blocker.evidence,
+        fix: blocker.fix,
+      })),
+      failedTests: (tests?.results ?? [])
+        .filter((row) => !row.passed)
+        .slice(0, 20)
+        .map((row) => ({ id: row.id, variant: row.variant, actual: row.actual })),
+    }
+    const previous = manifest.rework.at(-1)
+    const sameBlockerSignature =
+      previous !== undefined &&
+      previous.owner === feedback.owner &&
+      previous.ownerArtifactSha256 === feedback.ownerArtifactSha256 &&
+      JSON.stringify(previous.blockers) === JSON.stringify(feedback.blockers)
+    if (sameBlockerSignature) {
+      return buildResult(false, 'block', round, 'no_progress')
     }
     round += 1
     if (round > maxRounds) {
-      return {
-        ok: false,
-        verdict: 'block',
-        rounds: round - 1,
-        rolesCompleted: manifest.entries.length,
-        reason: 'max_rework_rounds',
-        entries: [...manifest.entries],
-        historyEntries: [...manifest.history],
-        usageTotal: sumUsage([...manifest.history, ...manifest.entries]),
-        artifactCommit: latestEntryFor(manifest, 'Developer')?.commit ?? null,
-      }
+      return buildResult(false, 'block', round - 1, 'max_rework_rounds')
     }
+    const deadlineReason = deadlineIssue(options)
+    if (deadlineReason) return buildResult(false, null, round - 1, deadlineReason)
+    appendRework(workspace, manifest, feedback)
     truncateFrom(workspace, manifest, ownerIndex)
-    onEvent?.('pipeline.rework', { round, owner: blocker.owner, issue: blocker.location })
+    onEvent?.('pipeline.rework', {
+      round,
+      owner: ownerRole,
+      blockers: blockers.map((b) => ({ owner: b.owner, location: b.location })),
+    })
   }
 }

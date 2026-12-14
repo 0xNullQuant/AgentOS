@@ -12,7 +12,7 @@ import {
   type ClaimedTask,
 } from '@agentos/db'
 import { TaskScheduler } from '@agentos/engine'
-import { runPipeline, type TaskSpec } from '@agentos/roles'
+import { loadCheckpoint, runPipeline, summarizeCost, type TaskSpec } from '@agentos/roles'
 import { PACKAGE_VERSION, SERVICE_NAME, nowIso } from '@agentos/shared'
 import { createWorkspace } from '@agentos/workspaces'
 
@@ -294,8 +294,13 @@ async function executeP3(claimed: ClaimedTask, payload: Record<string, unknown>)
       task,
       maxRounds: typeof payload.maxRounds === 'number' ? payload.maxRounds : undefined,
       models: asRoleMap(payload.models),
+      fallbackModels: asRoleMap(payload.fallbackModels),
       efforts: asRoleMap(payload.efforts),
+      maxAttemptsPerRole:
+        typeof payload.maxAttemptsPerRole === 'number' ? payload.maxAttemptsPerRole : undefined,
       timeoutMs: typeof payload.timeoutMs === 'number' ? payload.timeoutMs : undefined,
+      deadline: typeof payload.deadline === 'string' ? payload.deadline : undefined,
+      minRemainingMs: typeof payload.minRemainingMs === 'number' ? payload.minRemainingMs : undefined,
       signal: controller.signal,
       onEvent: (kind, eventPayload) => {
         try {
@@ -308,7 +313,11 @@ async function executeP3(claimed: ClaimedTask, payload: Record<string, unknown>)
       rounds: result.rounds,
       rolesCompleted: result.rolesCompleted,
       usageTotal: result.usageTotal,
+      cost: result.cost,
+      routing: result.routing,
+      reconciliation: result.reconciliation,
       artifactCommit: result.artifactCommit,
+      reason: result.reason,
       workspace: taskId,
     }
     const content = JSON.stringify(summary, null, 2) + '\n'
@@ -323,11 +332,23 @@ async function executeP3(claimed: ClaimedTask, payload: Record<string, unknown>)
       sizeBytes: Buffer.byteLength(content),
     })
     appendEvent(db, { taskId, runId, kind: 'p3.result', payload: summary })
-    scheduler.complete(claimed, summary)
+    if (result.ok) scheduler.complete(claimed, summary)
+    else {
+      scheduler.fail(claimed, {
+        failureCode: result.reason || 'pipeline_not_passed',
+        error: `pipeline finished without pass: ${result.verdict ?? 'unknown'} ${result.reason ?? ''}`.trim(),
+        runStatus: 'failed',
+      })
+    }
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err)
+    let cost = null
     try {
-      appendEvent(db, { taskId, runId, kind: 'p3.error', payload: { message } })
+      const manifest = loadCheckpoint(workspace)
+      if (manifest) cost = summarizeCost(manifest)
+    } catch {}
+    try {
+      appendEvent(db, { taskId, runId, kind: 'p3.error', payload: { message, cost } })
     } catch {}
     const taskNow = getTask(db, taskId)
     if (taskNow?.state === 'running' && taskNow.leaseOwner === workerId) {
