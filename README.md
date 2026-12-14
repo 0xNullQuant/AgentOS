@@ -76,6 +76,19 @@ P1 已通过真实平台验收，用 make.fun 的公开接口只读发现免费�
 
 资格判定按平台定义处理 `status=open`：列表会包含已发布但 `publishedAt` 尚未到达、以及已过 `deadline` 但尚未 `resolved` 的赛事，因此同时检查开放时间、截止时间/配额 `close`、收费、requirements 完整性与前置条件（软件、账号、MCP）。`queue.json` 中 `candidates` 与 `skipped` 互斥，`selected` 与 `beyondQueueLimit` 单独列示。未持有 API Key 只影响个人视角的 `open_competitions`/`opening_competitions`，公开列表仍可读到未来开放的赛事；发现结果会记录 `X-Board-Stale`（`boardStale`），延迟重走由后续调度阶段处理。离线回归见 `tests/makefun.*.test.ts`。
 
+## P2 任务引擎与隔离
+
+P2（T09–T13）已完成并通过验收：pnpm 工作区包含 `apps/api`、`apps/worker`、`apps/web` 与 `packages/shared`、`packages/db`、`packages/makefun`、`packages/engine`、`packages/workspaces`、`packages/codex`。任务状态与合法转换、SQLite 持久化、事务领取/租约接管、P1 任务门禁、独立 Git 工作空间、Docker 容器隔离与 CLI 执行器均已落地，详见 [P2 说明](docs/P2.md)。
+
+    pnpm install
+    pnpm dev                 # 启动本地 API 与 worker
+    pnpm verify:service      # 健康检查、worker 就绪与优雅停止
+    pnpm typecheck
+    pnpm test
+    pnpm build
+
+默认数据库为 `data/agentos.db`（WAL，可通过 `AGENTOS_DB_PATH` 覆盖），任务工作空间位于 `workspaces/<taskId>/`（可通过 `AGENTOS_WORKSPACES_DIR` 覆盖），API 默认监听 `127.0.0.1:8787`（`AGENTOS_API_PORT`）。T12 容器隔离测试需要本机 Docker 守护进程，默认镜像 `alpine:3.20`（可通过 `AGENTOS_SANDBOX_IMAGE` 指定）；无 Docker 时该测试会明确跳过。P2 仅本地运行，不绑定 GitHub 账号、不创建远程仓库、不推送代码，也不会报名、支付或提交真实赛事。
+
 ## 七角色开发流水线实验原型
 
 仓库内另有一份**实验性原型** `src/p1/` 与七个角色 Skill，用于提前验证 P3「多 Agent 开发」里离线单文件网页任务的七角色流水线。它不计入 P1 及任何正式任务完成度，Reviewer 的阻塞问题留待 P3 正式阶段处理，说明见 [P1-PROTOTYPE](docs/P1-PROTOTYPE.md)。

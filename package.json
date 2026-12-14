@@ -29,6 +29,7 @@
     "typescript": "5.9.3"
   },
   "dependencies": {
+    "@agentos/codex": "workspace:*",
     "@agentos/db": "workspace:*",
     "@agentos/engine": "workspace:*",
     "@agentos/makefun": "workspace:*",

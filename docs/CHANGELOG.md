@@ -1,5 +1,12 @@
 # AgentOS 变更记录
 
+## 2026-12-14-10 T13 执行器与 worker 集成，P2 完成
+
+- 新增 `packages/codex`：无 shell CLI 执行器，支持 stdin、JSONL 事件、取消、超时、进程组 SIGTERM→SIGKILL 清理与最小环境变量白名单。
+- `apps/worker` 接入 DB 调度、独立工作空间、执行器事件/产物落库、租约续期与优雅停止释放；新增真实测试夹具 `tests/fixtures/p2-exec-fixture.mjs`、`tests/p2.executor.test.ts`、`tests/p2.worker-e2e.test.ts`。
+- 新增 [P2 说明](P2.md)，更新 README 的 P2 运行与验证说明；工作簿 T13 与路线图更新为 13/40，P2 阶段完成。
+- 影响任务：T13 已完成，P2 阶段完成；总进度 13/40。兼容性：保留 P0/P1 实现与脚本，未启动 P3。
+
 ## 2026-12-14-09 T12 环境隔离
 
 - 新增 `packages/workspaces`：`paths.ts`（安全段、相对路径、符号链接与根目录越界校验）、`workspace.ts`（独立 Git 仓库、角色独占分支、指定 commit 快照、无远程确认、安全清理）、`container.ts`（Docker 探测与受限容器运行）。

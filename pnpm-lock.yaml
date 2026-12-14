@@ -8,6 +8,9 @@ importers:
 
   .:
     dependencies:
+      '@agentos/codex':
+        specifier: workspace:*
+        version: link:packages/codex
       '@agentos/db':
         specifier: workspace:*
         version: link:packages/db
@@ -88,6 +91,9 @@ importers:
 
   apps/worker:
     dependencies:
+      '@agentos/codex':
+        specifier: workspace:*
+        version: link:../../packages/codex
       '@agentos/db':
         specifier: workspace:*
         version: link:../../packages/db
@@ -97,6 +103,15 @@ importers:
       '@agentos/shared':
         specifier: workspace:*
         version: link:../../packages/shared
+      '@agentos/workspaces':
+        specifier: workspace:*
+        version: link:../../packages/workspaces
+
+  packages/codex:
+    dependencies:
+      '@agentos/shared':
+        specifier: workspace:*
+        version: link:../shared
 
   packages/db:
     dependencies:

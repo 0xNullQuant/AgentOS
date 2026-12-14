@@ -1,5 +1,21 @@
 # AgentOS 验收记录
 
+## 2026-12-14-10 T13 通过，P2 完成
+
+环境：macOS、huangjunjun、Node v22.21.1、pnpm 9.15.5、SQLite 3.51、Docker 20.10.16。
+
+|验收项|结果|实测方法及证据|
+|---|---|---|
+|stdin 与事件|真实通过|执行器向夹具传入 stdin，夹具输出 JSONL；分块写入的 JSONL 被正确解析为 `input`/`chunked`/`done` 事件，退出码 0 时为 `completed`。|
+|非零退出|真实通过|夹具以退出码 3 结束，执行结果为 `failed` 且保留退出码与事件。|
+|超时与进程树|真实通过|父子进程均忽略 SIGTERM，超时后宽限期结束触发 SIGKILL；两进程 PID 均不再存活。|
+|取消与无孤儿|真实通过|收到事件后触发 AbortSignal，父子进程均被终止；父进程先退出但遗留后台子进程时也被清理。|
+|环境隔离|真实通过|宿主秘密变量与显式传入的 `OPENAI_API_KEY` 均未出现在子进程环境；仅显式安全变量与隔离 HOME 生效。|
+|worker 端到端|真实通过|worker 领取任务、创建独立工作空间、执行 CLI、记录事件与 `outputs/execution-1.json` 产物并完成任务；超时任务标记 `executor_timeout`；缺少执行规格立即失败；SIGTERM 优雅停止将任务释放回 `queued` 且清理进程树。|
+|自动化回归|通过|新增 9 项（执行器 5 + worker 4），全量 91 项通过，见 [tests.tap](evidence/p2-13/tests.tap)、[executor.tap](evidence/p2-13/executor.tap)、[worker-e2e.tap](evidence/p2-13/worker-e2e.tap) 与 [service.json](evidence/p2-13/service.json)。|
+
+T13 满足验收标准，P2（T09–T13）整体完成。未启动 P3，未执行真实模型调用、报名、支付、提交或远程推送。
+
 ## 2026-12-14-09 T12 通过
 
 环境：macOS、huangjunjun、Node v22.21.1、pnpm 9.15.5、Git 2.50.1、Docker 20.10.16（本机 Docker Desktop，镜像 `alpine:3.20`）。

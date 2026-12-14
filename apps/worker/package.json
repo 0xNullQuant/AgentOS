@@ -7,8 +7,10 @@
     "start": "node src/worker.ts"
   },
   "dependencies": {
+    "@agentos/codex": "workspace:*",
     "@agentos/db": "workspace:*",
     "@agentos/engine": "workspace:*",
-    "@agentos/shared": "workspace:*"
+    "@agentos/shared": "workspace:*",
+    "@agentos/workspaces": "workspace:*"
   }
 }
