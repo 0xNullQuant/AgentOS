@@ -1,5 +1,11 @@
 # AgentOS 进度与交接
 
+## 2026-12-14-09 T12 环境隔离完成
+
+T12 完成：新增 `@agentos/workspaces`。每场比赛使用 `workspaces/<taskId>/` 独立目录与独立 Git 仓库（无远程、无全局 Git 配置）；`commitOnRoleBranch` 通过临时 worktree 在 `agent/<role>` 独占分支提交，`main` 保持基线不变；`materializeCommit` 将指定 commit 导出为无 `.git` 的纯文件快照。路径校验拒绝 `..`、绝对路径、`.git` 路径与任意符号链接组件；清理只删除已校验的目标工作空间。
+
+真实 Docker 容器隔离验证通过（Docker 20.10.16，`alpine:3.20`）：只挂载指定版本源码（只读）与任务输出目录；`--network none`、只读根文件系统、丢弃 capabilities、`no-new-privileges`、pids/memory/cpu 限制；容器内无法读取宿主项目、其他工作空间、Docker socket 或宿主环境变量，也无法写源码目录。项目共完成 12/40。下一步 T13：执行器与进程树清理。
+
 ## 2026-12-14-08 T11 调度与恢复完成
 
 T11 完成：新增 `@agentos/engine` 调度器与任务创建服务。SQLite 事务 `BEGIN IMMEDIATE` + 条件更新实现事务领取，租约续期、过期回收与有限重试；平台级活动任务上限可配置（默认 1），`tasks(platform, competition_slug)` 唯一约束防止同一比赛重复建任务。真实双进程并发领取只成功一次；worker 被 SIGKILL 后，新连接可回收过期租约并接管，旧运行标记 `lease_expired`；达到 `max_attempts` 后明确失败，不再重试。

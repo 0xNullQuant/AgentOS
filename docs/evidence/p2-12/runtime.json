@@ -1,0 +1,13 @@
+{
+  "runtime": {
+    "available": true,
+    "version": "20.10.16",
+    "error": null
+  },
+  "image": "alpine:3.20",
+  "ok": true,
+  "exitCode": 0,
+  "stdout": "evidence",
+  "stderr": "",
+  "cleanup": true
+}

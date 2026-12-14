@@ -1,5 +1,12 @@
 # AgentOS 变更记录
 
+## 2026-12-14-09 T12 环境隔离
+
+- 新增 `packages/workspaces`：`paths.ts`（安全段、相对路径、符号链接与根目录越界校验）、`workspace.ts`（独立 Git 仓库、角色独占分支、指定 commit 快照、无远程确认、安全清理）、`container.ts`（Docker 探测与受限容器运行）。
+- 容器的源码挂载只读、输出目录单独挂载，禁用网络并限制容器权限与资源；`dockerEnv` 仅在子进程检测本机 Docker Desktop socket，不修改全局配置。
+- 新增 `tests/p2.workspace.test.ts` 4 项测试（含真实容器隔离）；根 `package.json` 增加 `@agentos/workspaces` 依赖。
+- 影响任务：T12 已完成，总进度 12/40。兼容性：`workspaces/` 已加入 `.gitignore`，任务工作空间不纳入 AgentOS 仓库。
+
 ## 2026-12-14-08 T11 调度与恢复
 
 - 新增 `packages/engine`：`TaskScheduler`（领取、续期、回收、完成、失败、释放与状态转换）与 `createTaskForCompetition`（门禁后建任务并记录比赛）。

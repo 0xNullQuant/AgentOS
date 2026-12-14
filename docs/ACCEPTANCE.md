@@ -1,5 +1,19 @@
 # AgentOS 验收记录
 
+## 2026-12-14-09 T12 通过
+
+环境：macOS、huangjunjun、Node v22.21.1、pnpm 9.15.5、Git 2.50.1、Docker 20.10.16（本机 Docker Desktop，镜像 `alpine:3.20`）。
+
+|验收项|结果|实测方法及证据|
+|---|---|---|
+|路径与符号链接防护|真实通过|任务 ID `../escape`、绝对路径、含分隔符、相对路径 `../`、`.git` 路径、工作空间目录符号链接均被 `WorkspacePathError` 拒绝。|
+|独立仓库与角色分支|真实通过|任务 A/B 各自独立 Git 仓库且无 remote；developer 与 tester 分支提交互不包含，`main` 保持基线；指定 commit 可导出纯文件快照。|
+|真实容器隔离|真实通过|`runInContainer` 只挂载指定 commit 快照（`:ro`）与任务 `outputs/`；容器内可读自身源码、写输出，但无法读宿主项目、其他工作空间、Docker socket 或宿主环境变量，无法写源码，`wget` 无法联网。|
+|清理边界|通过|清理任务 A 后任务 B 完整保留；不存在任务返回 false；越界 ID 被拒绝。|
+|自动化回归|通过|新增 4 项测试，全量 82 项通过。证据 [tests.tap](evidence/p2-12/tests.tap)、[workspace.tap](evidence/p2-12/workspace.tap)、[runtime.json](evidence/p2-12/runtime.json)。|
+
+T12 满足验收标准；未绑定个人 GitHub 账号、未创建远程仓库、未推送代码。
+
 ## 2026-12-14-08 T11 通过
 
 环境：macOS、huangjunjun、Node v22.21.1、pnpm 9.15.5、SQLite 3.51。
