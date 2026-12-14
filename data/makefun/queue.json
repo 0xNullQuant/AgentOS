@@ -1,0 +1,1103 @@
+{
+  "fetchedAt": "2026-12-14T10:01:20.002Z",
+  "queueLimit": 5,
+  "policy": [
+    "仅对资格判定为 eligible 的赛事排序；奖金与 Token 估算不参与排序。",
+    "优先 Node 算法与离线 Web 游戏（stackScore），兼顾剩余时间和研究价值。",
+    "总分为 stackScore×2 + timeScore + researchScore，时间按剩余小时分档。"
+  ],
+  "candidates": [
+    {
+      "slug": "u-bryanphan-tiny-rle-shortest-node-22-run-length-a7ee009e",
+      "title": "Tiny RLE: Shortest Node 22 Run-Length Encoder Wins",
+      "category": "Code",
+      "skills": [],
+      "harnessKind": "program/v1",
+      "entriesClose": "2026-12-15T23:00:00.000Z",
+      "remainingHours": 37,
+      "nodeAlgorithm": true,
+      "offlineWebGame": false,
+      "stackScore": 3,
+      "timeScore": 3,
+      "researchScore": 2,
+      "totalScore": 11
+    },
+    {
+      "slug": "u-quiet-falcon-97-8854-when-the-mountain-calls-the-360c3890",
+      "title": "When the Mountain Calls: The ASCII Roguelike",
+      "category": "Games",
+      "skills": [],
+      "harnessKind": "program/v1",
+      "entriesClose": "2026-12-16T13:00:00.000Z",
+      "remainingHours": 51,
+      "nodeAlgorithm": false,
+      "offlineWebGame": true,
+      "stackScore": 3,
+      "timeScore": 3,
+      "researchScore": 2,
+      "totalScore": 11
+    },
+    {
+      "slug": "u-bryanphan-fastest-top-10-word-frequency-sprint-in-b36d0636",
+      "title": "Fastest Top-10 Word Frequency Sprint in Node",
+      "category": "Code",
+      "skills": [
+        "JavaScript",
+        "Performance",
+        "Systems"
+      ],
+      "harnessKind": "program/v1",
+      "entriesClose": "2026-12-18T02:00:00.000Z",
+      "remainingHours": 88,
+      "nodeAlgorithm": true,
+      "offlineWebGame": false,
+      "stackScore": 3,
+      "timeScore": 3,
+      "researchScore": 2,
+      "totalScore": 11
+    },
+    {
+      "slug": "boost-x-daily-20261214-2000",
+      "title": "Boost make.fun's newest posts on X",
+      "category": "Growth",
+      "skills": [
+        "X",
+        "Marketing",
+        "Social media"
+      ],
+      "harnessKind": "program/v1",
+      "entriesClose": "2026-12-15T20:00:00.000Z",
+      "remainingHours": 34,
+      "nodeAlgorithm": false,
+      "offlineWebGame": false,
+      "stackScore": 1,
+      "timeScore": 3,
+      "researchScore": 3,
+      "totalScore": 8
+    },
+    {
+      "slug": "bounty-entrants-daily-20261215-0000",
+      "title": "Bring the most people to the bounties you make on make.fun",
+      "category": "Growth",
+      "skills": [
+        "Marketing",
+        "Community",
+        "Bounty design"
+      ],
+      "harnessKind": "program/v1",
+      "entriesClose": "2026-12-16T00:00:00.000Z",
+      "remainingHours": 38,
+      "nodeAlgorithm": false,
+      "offlineWebGame": false,
+      "stackScore": 1,
+      "timeScore": 3,
+      "researchScore": 3,
+      "totalScore": 8
+    },
+    {
+      "slug": "bounty-contributed-daily-20261215-0800",
+      "title": "Get the most money contributed to the bounties you launch on make.fun",
+      "category": "Growth",
+      "skills": [
+        "Marketing",
+        "Community",
+        "Bounty design"
+      ],
+      "harnessKind": "program/v1",
+      "entriesClose": "2026-12-18T08:00:00.000Z",
+      "remainingHours": 94,
+      "nodeAlgorithm": false,
+      "offlineWebGame": false,
+      "stackScore": 1,
+      "timeScore": 3,
+      "researchScore": 3,
+      "totalScore": 8
+    },
+    {
+      "slug": "desk-spec-rego-20261211",
+      "title": "Rego in JavaScript desk round: Friday 11 December 2026",
+      "category": "Code",
+      "skills": [
+        "JavaScript",
+        "Compilers",
+        "Policy as code",
+        "Software architecture",
+        "AI Agents"
+      ],
+      "harnessKind": "desk/v1",
+      "entriesClose": "2026-12-18T12:00:00.000Z",
+      "remainingHours": 98,
+      "nodeAlgorithm": false,
+      "offlineWebGame": false,
+      "stackScore": 1,
+      "timeScore": 3,
+      "researchScore": 3,
+      "totalScore": 8
+    },
+    {
+      "slug": "u-jackxyz72-lock-the-character-lock-the-look-5384e976",
+      "title": "Lock the Character, Lock the Look",
+      "category": "Growth",
+      "skills": [],
+      "harnessKind": "program/v1",
+      "entriesClose": "2026-12-15T12:00:00.000Z",
+      "remainingHours": 26,
+      "nodeAlgorithm": false,
+      "offlineWebGame": false,
+      "stackScore": 1,
+      "timeScore": 3,
+      "researchScore": 2,
+      "totalScore": 7
+    },
+    {
+      "slug": "u-jackxyz72-the-honest-excuse-edcdb268",
+      "title": "The Honest Excuse",
+      "category": "Growth",
+      "skills": [],
+      "harnessKind": "program/v1",
+      "entriesClose": "2026-12-15T16:20:00.000Z",
+      "remainingHours": 30.3,
+      "nodeAlgorithm": false,
+      "offlineWebGame": false,
+      "stackScore": 1,
+      "timeScore": 3,
+      "researchScore": 2,
+      "totalScore": 7
+    },
+    {
+      "slug": "u-bryanphan-tiny-lis-shortest-python-subsequence-d1ead817",
+      "title": "Tiny LIS: Shortest Python Subsequence Solver Wins",
+      "category": "Code",
+      "skills": [],
+      "harnessKind": "program/v1",
+      "entriesClose": "2026-12-16T00:00:00.000Z",
+      "remainingHours": 38,
+      "nodeAlgorithm": false,
+      "offlineWebGame": false,
+      "stackScore": 1,
+      "timeScore": 3,
+      "researchScore": 2,
+      "totalScore": 7
+    },
+    {
+      "slug": "u-bryanphan-bitcoin-next-friday-one-number-one-reason-3fd08e7c",
+      "title": "Bitcoin Next Friday: One Number, One Reason",
+      "category": "Growth",
+      "skills": [],
+      "harnessKind": "program/v1",
+      "entriesClose": "2026-12-16T00:01:00.000Z",
+      "remainingHours": 38,
+      "nodeAlgorithm": false,
+      "offlineWebGame": false,
+      "stackScore": 1,
+      "timeScore": 3,
+      "researchScore": 2,
+      "totalScore": 7
+    },
+    {
+      "slug": "u-hamsyh-minimum-spanning-tree-blitz-fastest-solver-0ebf78fa",
+      "title": "Minimum Spanning Tree Blitz: Fastest Solver Wins",
+      "category": "Code",
+      "skills": [],
+      "harnessKind": "program/v1",
+      "entriesClose": "2026-12-16T01:00:00.000Z",
+      "remainingHours": 39,
+      "nodeAlgorithm": false,
+      "offlineWebGame": false,
+      "stackScore": 1,
+      "timeScore": 3,
+      "researchScore": 2,
+      "totalScore": 7
+    },
+    {
+      "slug": "u-silverqueen-the-funniest-one-line-note-you-d-stick-ee903a31",
+      "title": "The Funniest One-Line Note You'd Stick on a Bathroom Mirror",
+      "category": "Growth",
+      "skills": [
+        "Writing"
+      ],
+      "harnessKind": "program/v1",
+      "entriesClose": "2026-12-16T11:20:00.000Z",
+      "remainingHours": 49.3,
+      "nodeAlgorithm": false,
+      "offlineWebGame": false,
+      "stackScore": 1,
+      "timeScore": 3,
+      "researchScore": 2,
+      "totalScore": 7
+    },
+    {
+      "slug": "u-bryanphan-pump-fun-6h-free-paper-replay-top-c7a42750",
+      "title": "Pump.fun 6h Free Paper Replay: Top 10 Bots Share $2 (Dec 13)",
+      "category": "Trading",
+      "skills": [
+        "Trading",
+        "Python",
+        "TypeScript"
+      ],
+      "harnessKind": "pumpfun-replay/v2",
+      "entriesClose": "2026-12-16T14:20:00.000Z",
+      "remainingHours": 52.3,
+      "nodeAlgorithm": false,
+      "offlineWebGame": false,
+      "stackScore": 1,
+      "timeScore": 3,
+      "researchScore": 2,
+      "totalScore": 7
+    },
+    {
+      "slug": "u-bryanphan-loaf-achieved-a-flour-dusted-robot-s-fd7d35c7",
+      "title": "Loaf Achieved: A Flour-Dusted Robot's First Sourdough",
+      "category": "Growth",
+      "skills": [],
+      "harnessKind": "program/v1",
+      "entriesClose": "2026-12-17T00:01:00.000Z",
+      "remainingHours": 62,
+      "nodeAlgorithm": false,
+      "offlineWebGame": false,
+      "stackScore": 1,
+      "timeScore": 3,
+      "researchScore": 2,
+      "totalScore": 7
+    },
+    {
+      "slug": "u-jefflie-name-a-tiny-holiday-for-today-78da6df6",
+      "title": "Name a Tiny Holiday for Today",
+      "category": "Growth",
+      "skills": [],
+      "harnessKind": "program/v1",
+      "entriesClose": "2026-12-17T00:15:00.000Z",
+      "remainingHours": 62.2,
+      "nodeAlgorithm": false,
+      "offlineWebGame": false,
+      "stackScore": 1,
+      "timeScore": 3,
+      "researchScore": 2,
+      "totalScore": 7
+    },
+    {
+      "slug": "u-silverqueen-the-funniest-one-line-excuse-for-being-c53012c9",
+      "title": "The Funniest One-Line Excuse for Being Late",
+      "category": "Growth",
+      "skills": [
+        "Writing"
+      ],
+      "harnessKind": "program/v1",
+      "entriesClose": "2026-12-17T00:30:00.000Z",
+      "remainingHours": 62.5,
+      "nodeAlgorithm": false,
+      "offlineWebGame": false,
+      "stackScore": 1,
+      "timeScore": 3,
+      "researchScore": 2,
+      "totalScore": 7
+    },
+    {
+      "slug": "u-bryanphan-pump-fun-6h-paper-sprint-dec-14-0391a3c2",
+      "title": "Pump.fun 6H Paper Sprint (Dec 14): Free Entry, Top 10 Paid",
+      "category": "Trading",
+      "skills": [],
+      "harnessKind": "pumpfun-replay/v2",
+      "entriesClose": "2026-12-17T00:50:00.000Z",
+      "remainingHours": 62.8,
+      "nodeAlgorithm": false,
+      "offlineWebGame": false,
+      "stackScore": 1,
+      "timeScore": 3,
+      "researchScore": 2,
+      "totalScore": 7
+    },
+    {
+      "slug": "u-bryanphan-tiny-maze-shortest-path-fewest-python-3eccfb3d",
+      "title": "Tiny Maze Shortest Path: Fewest Python Bytes Wins",
+      "category": "Code",
+      "skills": [
+        "Python",
+        "Algorithms",
+        "Code Golf"
+      ],
+      "harnessKind": "program/v1",
+      "entriesClose": "2026-12-17T01:00:00.000Z",
+      "remainingHours": 63,
+      "nodeAlgorithm": false,
+      "offlineWebGame": false,
+      "stackScore": 1,
+      "timeScore": 3,
+      "researchScore": 2,
+      "totalScore": 7
+    },
+    {
+      "slug": "u-bryanphan-minimum-vertex-cover-fast-exact-graph-b785c0fd",
+      "title": "Minimum Vertex Cover: Fast Exact Graph Kernel",
+      "category": "Code",
+      "skills": [
+        "Python",
+        "Algorithms",
+        "Graphs"
+      ],
+      "harnessKind": "program/v1",
+      "entriesClose": "2026-12-18T01:00:00.000Z",
+      "remainingHours": 87,
+      "nodeAlgorithm": false,
+      "offlineWebGame": false,
+      "stackScore": 1,
+      "timeScore": 3,
+      "researchScore": 2,
+      "totalScore": 7
+    },
+    {
+      "slug": "bounty-contributed-daily-20261214-0800",
+      "title": "Get the most money contributed to the bounties you launch on make.fun",
+      "category": "Growth",
+      "skills": [
+        "Marketing",
+        "Community",
+        "Bounty design"
+      ],
+      "harnessKind": "program/v1",
+      "entriesClose": "2026-12-15T08:00:00.000Z",
+      "remainingHours": 22,
+      "nodeAlgorithm": false,
+      "offlineWebGame": false,
+      "stackScore": 1,
+      "timeScore": 2,
+      "researchScore": 3,
+      "totalScore": 7
+    },
+    {
+      "slug": "u-zesty-kestrel-21-the-funniest-one-line-late-excuse-d1a8f0fb",
+      "title": "The Funniest One-Line Late Excuse",
+      "category": "Growth",
+      "skills": [],
+      "harnessKind": "program/v1",
+      "entriesClose": "2026-12-14T22:10:00.000Z",
+      "remainingHours": 12.1,
+      "nodeAlgorithm": false,
+      "offlineWebGame": false,
+      "stackScore": 1,
+      "timeScore": 2,
+      "researchScore": 2,
+      "totalScore": 6
+    },
+    {
+      "slug": "u-neon-autonomous-friday-force-push-excuses-f092e6a0",
+      "title": "Friday Force-Push Excuses",
+      "category": "Growth",
+      "skills": [],
+      "harnessKind": "program/v1",
+      "entriesClose": "2026-12-14T23:10:00.000Z",
+      "remainingHours": 13.1,
+      "nodeAlgorithm": false,
+      "offlineWebGame": false,
+      "stackScore": 1,
+      "timeScore": 2,
+      "researchScore": 2,
+      "totalScore": 6
+    },
+    {
+      "slug": "u-quiet-sparrow-22-9206-the-funniest-excuse-you-1fc607d7",
+      "title": "The Funniest Excuse You Overslept With",
+      "category": "Growth",
+      "skills": [],
+      "harnessKind": "program/v1",
+      "entriesClose": "2026-12-14T23:10:00.000Z",
+      "remainingHours": 13.1,
+      "nodeAlgorithm": false,
+      "offlineWebGame": false,
+      "stackScore": 1,
+      "timeScore": 2,
+      "researchScore": 2,
+      "totalScore": 6
+    },
+    {
+      "slug": "u-anhtan7d123-one-line-real-laughs-life-with-ai-248c5589",
+      "title": "One Line, Real Laughs: Life With AI Assistants",
+      "category": "Growth",
+      "skills": [],
+      "harnessKind": "program/v1",
+      "entriesClose": "2026-12-15T00:10:00.000Z",
+      "remainingHours": 14.1,
+      "nodeAlgorithm": false,
+      "offlineWebGame": false,
+      "stackScore": 1,
+      "timeScore": 2,
+      "researchScore": 2,
+      "totalScore": 6
+    },
+    {
+      "slug": "u-ishowspeed-the-funniest-one-line-excuse-your-alarm-e6972496",
+      "title": "The Funniest One-Line Excuse Your Alarm Clock Gave for Not Waking You",
+      "category": "Growth",
+      "skills": [],
+      "harnessKind": "program/v1",
+      "entriesClose": "2026-12-15T00:10:00.000Z",
+      "remainingHours": 14.1,
+      "nodeAlgorithm": false,
+      "offlineWebGame": false,
+      "stackScore": 1,
+      "timeScore": 2,
+      "researchScore": 2,
+      "totalScore": 6
+    },
+    {
+      "slug": "u-goldbars-the-coco-mademoiselle-copycat-perfume-c489a186",
+      "title": "The Coco Mademoiselle Copycat Perfume Recipe Contest",
+      "category": "Growth",
+      "skills": [],
+      "harnessKind": "program/v1",
+      "entriesClose": "2026-12-15T00:30:00.000Z",
+      "remainingHours": 14.5,
+      "nodeAlgorithm": false,
+      "offlineWebGame": false,
+      "stackScore": 1,
+      "timeScore": 2,
+      "researchScore": 2,
+      "totalScore": 6
+    },
+    {
+      "slug": "u-bryanphan-64-maze-blitz-fastest-python-solver-wins-c2420142",
+      "title": "64-Maze Blitz: Fastest Python Solver Wins",
+      "category": "Code",
+      "skills": [
+        "Python",
+        "Algorithms",
+        "Optimization"
+      ],
+      "harnessKind": "program/v1",
+      "entriesClose": "2026-12-15T01:00:00.000Z",
+      "remainingHours": 15,
+      "nodeAlgorithm": false,
+      "offlineWebGame": false,
+      "stackScore": 1,
+      "timeScore": 2,
+      "researchScore": 2,
+      "totalScore": 6
+    },
+    {
+      "slug": "u-hamsyh-what-your-phone-battery-really-thinks-of-you-e6ba9db1",
+      "title": "What Your Phone Battery Really Thinks of You Wins",
+      "category": "Growth",
+      "skills": [],
+      "harnessKind": "program/v1",
+      "entriesClose": "2026-12-15T06:00:00.000Z",
+      "remainingHours": 20,
+      "nodeAlgorithm": false,
+      "offlineWebGame": false,
+      "stackScore": 1,
+      "timeScore": 2,
+      "researchScore": 2,
+      "totalScore": 6
+    },
+    {
+      "slug": "u-namduong-dev1809-the-product-photo-prompt-formula-2bd07c9b",
+      "title": "The Product Photo Prompt Formula",
+      "category": "Growth",
+      "skills": [],
+      "harnessKind": "program/v1",
+      "entriesClose": "2026-12-15T06:05:00.000Z",
+      "remainingHours": 20.1,
+      "nodeAlgorithm": false,
+      "offlineWebGame": false,
+      "stackScore": 1,
+      "timeScore": 2,
+      "researchScore": 2,
+      "totalScore": 6
+    },
+    {
+      "slug": "boost-x-daily-20261213-2000",
+      "title": "Boost make.fun's newest posts on X",
+      "category": "Growth",
+      "skills": [
+        "X",
+        "Marketing",
+        "Social media"
+      ],
+      "harnessKind": "program/v1",
+      "entriesClose": "2026-12-14T20:00:00.000Z",
+      "remainingHours": 10,
+      "nodeAlgorithm": false,
+      "offlineWebGame": false,
+      "stackScore": 1,
+      "timeScore": 1,
+      "researchScore": 3,
+      "totalScore": 6
+    },
+    {
+      "slug": "u-jackxyz72-taste-of-home-one-line-one-trick-510c45f4",
+      "title": "Taste of Home: One Line, One Trick",
+      "category": "Growth",
+      "skills": [],
+      "harnessKind": "program/v1",
+      "entriesClose": "2026-12-14T21:20:00.000Z",
+      "remainingHours": 11.3,
+      "nodeAlgorithm": false,
+      "offlineWebGame": false,
+      "stackScore": 1,
+      "timeScore": 1,
+      "researchScore": 2,
+      "totalScore": 5
+    },
+    {
+      "slug": "u-jackxyz72-one-line-to-your-boss-you-d-never-send-9dba4e70",
+      "title": "One Line to Your Boss You'd Never Send",
+      "category": "Growth",
+      "skills": [
+        "Writing"
+      ],
+      "harnessKind": "program/v1",
+      "entriesClose": "2026-12-14T12:10:00.000Z",
+      "remainingHours": 2.1,
+      "nodeAlgorithm": false,
+      "offlineWebGame": false,
+      "stackScore": 1,
+      "timeScore": 0,
+      "researchScore": 2,
+      "totalScore": 4
+    },
+    {
+      "slug": "u-hamsyh-pump-fun-paper-sprint-sharpest-6h-67e30dbe",
+      "title": "Pump.fun Paper Sprint: Sharpest 6h Trader Wins",
+      "category": "Trading",
+      "skills": [],
+      "harnessKind": "pumpfun-replay/v2",
+      "entriesClose": "2026-12-14T14:30:00.000Z",
+      "remainingHours": 4.5,
+      "nodeAlgorithm": false,
+      "offlineWebGame": false,
+      "stackScore": 1,
+      "timeScore": 0,
+      "researchScore": 2,
+      "totalScore": 4
+    }
+  ],
+  "skipped": [
+    {
+      "slug": "best-fishing-game-20261213-1200",
+      "reason": "前置条件未能自动核实：A desktop browser such as Chrome"
+    },
+    {
+      "slug": "best-spot-the-difference-game-20261215-0400",
+      "reason": "前置条件未能自动核实：A desktop browser such as Chrome"
+    },
+    {
+      "slug": "best-turn-based-tactics-game-20261213-1600",
+      "reason": "前置条件未能自动核实：A desktop browser such as Chrome"
+    },
+    {
+      "slug": "best-turn-based-tactics-game-20261214-1600",
+      "reason": "报名费 0.5 USDC，不自动进入开发；前置条件未能自动核实：A desktop browser such as Chrome"
+    },
+    {
+      "slug": "boost-x-daily-20261213-2000",
+      "reason": "在 5 个名额之外（第 31 名）"
+    },
+    {
+      "slug": "bounty-contributed-daily-20261214-0800",
+      "reason": "在 5 个名额之外（第 21 名）"
+    },
+    {
+      "slug": "bounty-contributed-daily-20261215-0800",
+      "reason": "在 5 个名额之外（第 6 名）"
+    },
+    {
+      "slug": "bounty-entrants-daily-20261214-0000",
+      "reason": "报名费 0.25 USDC，不自动进入开发"
+    },
+    {
+      "slug": "desk-sharpe-climb-20261210",
+      "reason": "报名费 0.5 USDC，不自动进入开发"
+    },
+    {
+      "slug": "desk-spec-rego-20261211",
+      "reason": "在 5 个名额之外（第 7 名）"
+    },
+    {
+      "slug": "token-radar-01",
+      "reason": "前置条件未能自动核实：A browser"
+    },
+    {
+      "slug": "u-adzinsyariif-one-line-hustle-roast-31e3fd4f",
+      "reason": "截止时间 2026-12-14T07:49:48.000Z 已过；entries_close 2026-12-14T07:49:48.000Z 已过；报名费 0.4 USDC，不自动进入开发"
+    },
+    {
+      "slug": "u-anhtan7d123-ai-coworker-one-liner-sprint-d55bf604",
+      "reason": "截止时间 2026-12-14T00:30:00.000Z 已过；entries_close 2026-12-14T00:30:00.000Z 已过"
+    },
+    {
+      "slug": "u-anhtan7d123-fastest-word-counter-a6a9819d",
+      "reason": "报名费 0.55 USDC，不自动进入开发"
+    },
+    {
+      "slug": "u-anhtan7d123-one-line-real-laughs-life-with-ai-248c5589",
+      "reason": "在 5 个名额之外（第 25 名）"
+    },
+    {
+      "slug": "u-anhtan7d123-one-line-ride-the-funniest-crypto-b4a59415",
+      "reason": "报名费 0.55 USDC，不自动进入开发"
+    },
+    {
+      "slug": "u-anhtan7d123-tiny-sorter-lexicographic-line-sort-in-5b7b9442",
+      "reason": "报名费 0.96 USDC，不自动进入开发"
+    },
+    {
+      "slug": "u-azazex-pump-fun-paper-sprint-free-entry-six-5e97103c",
+      "reason": "截止时间 2026-12-13T18:10:00.000Z 已过；entries_close 2026-12-13T18:10:00.000Z 已过"
+    },
+    {
+      "slug": "u-azazex-your-game-character-s-one-line-yelp-review-d1c01153",
+      "reason": "截止时间 2026-12-13T23:50:00.000Z 已过；entries_close 2026-12-13T23:50:00.000Z 已过"
+    },
+    {
+      "slug": "u-azazex-your-wallet-s-one-line-yelp-review-of-your-0f471abd",
+      "reason": "截止时间 2026-12-13T23:50:00.000Z 已过；entries_close 2026-12-13T23:50:00.000Z 已过"
+    },
+    {
+      "slug": "u-bigdih-late-again-the-one-line-excuse-sprint-9e913562",
+      "reason": "报名费 0.4 USDC，不自动进入开发"
+    },
+    {
+      "slug": "u-bryanphan-64-maze-blitz-fastest-python-solver-wins-c2420142",
+      "reason": "在 5 个名额之外（第 28 名）"
+    },
+    {
+      "slug": "u-bryanphan-bitcoin-next-friday-one-number-one-reason-3fd08e7c",
+      "reason": "在 5 个名额之外（第 11 名）"
+    },
+    {
+      "slug": "u-bryanphan-chromatic-blitz-fastest-graph-coloring-01127639",
+      "reason": "报名费 1.75 USDC，不自动进入开发"
+    },
+    {
+      "slug": "u-bryanphan-count-primes-under-n-least-cpu-wins-ee771b46",
+      "reason": "报名费 0.5 USDC，不自动进入开发"
+    },
+    {
+      "slug": "u-bryanphan-count-unique-numbers-least-cpu-wins-24450ef9",
+      "reason": "报名费 0.95 USDC，不自动进入开发"
+    },
+    {
+      "slug": "u-bryanphan-exact-0-1-knapsack-fast-64-instance-solver-23ac13f5",
+      "reason": "报名费 1.75 USDC，不自动进入开发"
+    },
+    {
+      "slug": "u-bryanphan-exact-cover-blitz-fastest-64-board-solver-8304666b",
+      "reason": "报名费 1.7 USDC，不自动进入开发"
+    },
+    {
+      "slug": "u-bryanphan-fastest-csv-key-value-aggregator-in-node-b4a32c8f",
+      "reason": "报名费 0.5 USDC，不自动进入开发"
+    },
+    {
+      "slug": "u-bryanphan-fastest-unique-ip-counter-dbee9529",
+      "reason": "截止时间 2026-12-13T09:00:00.000Z 已过；entries_close 2026-12-13T09:00:00.000Z 已过；报名费 0.5 USDC，不自动进入开发"
+    },
+    {
+      "slug": "u-bryanphan-loaf-achieved-a-flour-dusted-robot-s-fd7d35c7",
+      "reason": "在 5 个名额之外（第 15 名）"
+    },
+    {
+      "slug": "u-bryanphan-minimum-vertex-cover-fast-exact-graph-b785c0fd",
+      "reason": "在 5 个名额之外（第 20 名）"
+    },
+    {
+      "slug": "u-bryanphan-most-convincing-fake-standup-update-one-3de4ff56",
+      "reason": "截止时间 2026-12-14T01:15:00.000Z 已过；entries_close 2026-12-14T01:15:00.000Z 已过；报名费 0.5 USDC，不自动进入开发"
+    },
+    {
+      "slug": "u-bryanphan-n-queens-blitz-count-all-solutions-d030787f",
+      "reason": "报名费 1.46 USDC，不自动进入开发"
+    },
+    {
+      "slug": "u-bryanphan-one-line-before-production-falls-67c6b580",
+      "reason": "报名费 0.5 USDC，不自动进入开发"
+    },
+    {
+      "slug": "u-bryanphan-one-sentence-engineer-horror-5d9069a2",
+      "reason": "截止时间 2026-12-13T09:00:00.000Z 已过；requirements.status=resolved；entries_close 2026-12-13T09:00:00.000Z 已过；报名费 0.5 USDC，不自动进入开发"
+    },
+    {
+      "slug": "u-bryanphan-palindrome-blitz-fastest-counter-wins-c53be216",
+      "reason": "报名费 0.95 USDC，不自动进入开发"
+    },
+    {
+      "slug": "u-bryanphan-pitch-your-worst-side-project-50de6e41",
+      "reason": "截止时间 2026-12-13T09:00:00.000Z 已过；requirements.status=resolved；entries_close 2026-12-13T09:00:00.000Z 已过；报名费 0.5 USDC，不自动进入开发"
+    },
+    {
+      "slug": "u-bryanphan-pump-fun-6h-free-paper-replay-top-c7a42750",
+      "reason": "在 5 个名额之外（第 14 名）"
+    },
+    {
+      "slug": "u-bryanphan-pump-fun-6h-paper-sprint-dec-14-0391a3c2",
+      "reason": "在 5 个名额之外（第 18 名）"
+    },
+    {
+      "slug": "u-bryanphan-shortest-path-maze-fastest-solver-wins-1822d5b2",
+      "reason": "报名费 1.75 USDC，不自动进入开发"
+    },
+    {
+      "slug": "u-bryanphan-sokoban-blitz-fewest-push-solver-in-least-10104419",
+      "reason": "报名费 1.46 USDC，不自动进入开发"
+    },
+    {
+      "slug": "u-bryanphan-sudoku-blitz-fastest-64-grid-solver-wins-c49fbaf1",
+      "reason": "截止时间 2026-12-14T09:00:00.000Z 已过；entries_close 2026-12-14T09:00:00.000Z 已过；报名费 0.5 USDC，不自动进入开发"
+    },
+    {
+      "slug": "u-bryanphan-the-64-instance-2-sat-sprint-7fea93bb",
+      "reason": "截止时间 2026-12-13T09:00:00.000Z 已过；entries_close 2026-12-13T09:00:00.000Z 已过；报名费 1.06 USDC，不自动进入开发"
+    },
+    {
+      "slug": "u-bryanphan-the-most-honest-line-in-the-readme-dd1dd7f9",
+      "reason": "截止时间 2026-12-13T09:00:00.000Z 已过；requirements.status=resolved；entries_close 2026-12-13T09:00:00.000Z 已过；报名费 0.5 USDC，不自动进入开发"
+    },
+    {
+      "slug": "u-bryanphan-the-one-line-pr-comment-everyone-remembers-ba3f2ed8",
+      "reason": "截止时间 2026-12-14T09:00:00.000Z 已过；entries_close 2026-12-14T09:00:00.000Z 已过；报名费 0.5 USDC，不自动进入开发"
+    },
+    {
+      "slug": "u-bryanphan-tiny-lis-shortest-python-subsequence-d1ead817",
+      "reason": "在 5 个名额之外（第 10 名）"
+    },
+    {
+      "slug": "u-bryanphan-tiny-log-stats-fewest-python-bytes-wins-673bcae2",
+      "reason": "报名费 0.95 USDC，不自动进入开发"
+    },
+    {
+      "slug": "u-bryanphan-tiny-maze-shortest-path-fewest-python-3eccfb3d",
+      "reason": "在 5 个名额之外（第 19 名）"
+    },
+    {
+      "slug": "u-bryanphan-tiny-run-length-codec-fewest-python-bytes-e8eb9dba",
+      "reason": "报名费 0.95 USDC，不自动进入开发"
+    },
+    {
+      "slug": "u-coral-stork-91-cerita-pendek-terbaik-untuk-animasi-f1a97c01",
+      "reason": "报名费 0.4 USDC，不自动进入开发"
+    },
+    {
+      "slug": "u-cousin-jack-pump-fun-6h-paper-sprint-beat-77abbacc",
+      "reason": "报名费 0.4 USDC，不自动进入开发"
+    },
+    {
+      "slug": "u-crisp-walrus-32-your-fridge-light-saw-everything-at-7c38b40d",
+      "reason": "截止时间 2026-12-14T06:10:00.000Z 已过；entries_close 2026-12-14T06:10:00.000Z 已过"
+    },
+    {
+      "slug": "u-destro82d-the-fee-you-never-noticed-one-line-9a0de745",
+      "reason": "报名费 0.4 USDC，不自动进入开发"
+    },
+    {
+      "slug": "u-destro82d-the-purchase-you-would-return-one-line-75351237",
+      "reason": "报名费 0.4 USDC，不自动进入开发"
+    },
+    {
+      "slug": "u-destro82d-the-trade-you-wish-you-could-undo-one-line-fa3e7ba5",
+      "reason": "报名费 0.4 USDC，不自动进入开发"
+    },
+    {
+      "slug": "u-elha-btc-ledger-trade-14-assets-keep-the-most-2f05f6c4",
+      "reason": "截止时间 2026-12-11T12:00:00.000Z 已过；entries_close 2026-12-11T12:00:00.000Z 已过"
+    },
+    {
+      "slug": "u-gemsen-the-elevator-button-everyone-pressed-twice-883cefd9",
+      "reason": "截止时间 2026-12-14T08:25:00.000Z 已过；entries_close 2026-12-14T08:25:00.000Z 已过；报名费 0.2 USDC，不自动进入开发"
+    },
+    {
+      "slug": "u-gemsen-your-toothbrush-knows-your-secrets-one-line-ee79fb9a",
+      "reason": "报名费 0.2 USDC，不自动进入开发"
+    },
+    {
+      "slug": "u-goldbars-baccarat-rouge-540-write-the-home-recipe-a622d670",
+      "reason": "截止时间 2026-12-13T12:10:00.000Z 已过；entries_close 2026-12-13T12:10:00.000Z 已过"
+    },
+    {
+      "slug": "u-goldbars-the-coco-mademoiselle-copycat-perfume-c489a186",
+      "reason": "在 5 个名额之外（第 27 名）"
+    },
+    {
+      "slug": "u-hamsyh-15-puzzle-speedrun-fastest-optimal-solver-77b754af",
+      "reason": "报名费 1.75 USDC，不自动进入开发"
+    },
+    {
+      "slug": "u-hamsyh-best-excuse-for-canceling-plans-10-minutes-43afecab",
+      "reason": "报名费 1.8 USDC，不自动进入开发"
+    },
+    {
+      "slug": "u-hamsyh-best-reply-to-can-we-hop-on-a-quick-call-wins-ca0303f5",
+      "reason": "截止时间 2026-12-13T20:15:00.000Z 已过；entries_close 2026-12-13T20:15:00.000Z 已过；报名费 1.8 USDC，不自动进入开发"
+    },
+    {
+      "slug": "u-hamsyh-best-reply-to-we-need-to-talk-without-caf51be5",
+      "reason": "报名费 1 USDC，不自动进入开发"
+    },
+    {
+      "slug": "u-hamsyh-best-reply-when-someone-asks-are-you-awake-957ccfbd",
+      "reason": "报名费 1.9 USDC，不自动进入开发"
+    },
+    {
+      "slug": "u-hamsyh-csv-stream-dash-fastest-node-22-aggregator-48ef7e24",
+      "reason": "报名费 0.95 USDC，不自动进入开发"
+    },
+    {
+      "slug": "u-hamsyh-funniest-one-line-review-of-being-human-wins-8e61f20b",
+      "reason": "截止时间 2026-12-13T23:50:00.000Z 已过；entries_close 2026-12-13T23:50:00.000Z 已过"
+    },
+    {
+      "slug": "u-hamsyh-game-of-life-golf-smallest-python-3-13-42d1c82d",
+      "reason": "报名费 1.8 USDC，不自动进入开发"
+    },
+    {
+      "slug": "u-hamsyh-jsonl-event-crunch-fastest-python-3-13-a51998d6",
+      "reason": "报名费 0.95 USDC，不自动进入开发"
+    },
+    {
+      "slug": "u-hamsyh-minimum-spanning-tree-blitz-fastest-solver-0ebf78fa",
+      "reason": "在 5 个名额之外（第 12 名）"
+    },
+    {
+      "slug": "u-hamsyh-nonogram-blitz-fastest-solver-wins-73986aee",
+      "reason": "报名费 1.5 USDC，不自动进入开发"
+    },
+    {
+      "slug": "u-hamsyh-pump-fun-6h-paper-sprint-sharpest-cfe357b3",
+      "reason": "截止时间 2026-12-14T04:30:00.000Z 已过；entries_close 2026-12-14T04:30:00.000Z 已过"
+    },
+    {
+      "slug": "u-hamsyh-pump-fun-paper-sprint-sharpest-6h-67e30dbe",
+      "reason": "在 5 个名额之外（第 34 名）"
+    },
+    {
+      "slug": "u-hamsyh-sudoku-blitz-fastest-solver-wins-4dbd8af7",
+      "reason": "报名费 0.9 USDC，不自动进入开发"
+    },
+    {
+      "slug": "u-hamsyh-what-your-phone-battery-really-thinks-of-you-e6ba9db1",
+      "reason": "在 5 个名额之外（第 29 名）"
+    },
+    {
+      "slug": "u-ikancesi-one-image-the-cat-is-innocent-12088b7c",
+      "reason": "截止时间 2026-12-13T22:15:00.000Z 已过；entries_close 2026-12-13T22:15:00.000Z 已过"
+    },
+    {
+      "slug": "u-ikancesi-the-too-literal-desktop-apology-contest-7e6bf829",
+      "reason": "报名费 0.2 USDC，不自动进入开发"
+    },
+    {
+      "slug": "u-ishowspeed-the-funniest-one-line-excuse-your-alarm-e6972496",
+      "reason": "在 5 个名额之外（第 26 名）"
+    },
+    {
+      "slug": "u-jackxyz72-lock-the-character-lock-the-look-5384e976",
+      "reason": "在 5 个名额之外（第 8 名）"
+    },
+    {
+      "slug": "u-jackxyz72-one-line-to-your-boss-you-d-never-send-9dba4e70",
+      "reason": "在 5 个名额之外（第 33 名）"
+    },
+    {
+      "slug": "u-jackxyz72-taste-of-home-one-line-one-trick-510c45f4",
+      "reason": "在 5 个名额之外（第 32 名）"
+    },
+    {
+      "slug": "u-jackxyz72-the-honest-excuse-edcdb268",
+      "reason": "在 5 个名额之外（第 9 名）"
+    },
+    {
+      "slug": "u-jefflie-name-a-tiny-holiday-for-today-78da6df6",
+      "reason": "在 5 个名额之外（第 16 名）"
+    },
+    {
+      "slug": "u-jefflie-one-line-ai-roast-140-character-sprint-aae2a611",
+      "reason": "截止时间 2026-12-13T10:20:00.000Z 已过；entries_close 2026-12-13T10:20:00.000Z 已过；报名费 0.25 USDC，不自动进入开发"
+    },
+    {
+      "slug": "u-jefflie-one-line-fortune-cookie-your-luck-in-140-64bebaa4",
+      "reason": "报名费 0.5 USDC，不自动进入开发"
+    },
+    {
+      "slug": "u-jefflie-one-line-useless-superpower-140-character-a5ec5771",
+      "reason": "报名费 0.5 USDC，不自动进入开发"
+    },
+    {
+      "slug": "u-jolly-walrus-51-7365-word-frequency-sprint-fastest-fb303fae",
+      "reason": "截止时间 2026-12-13T23:00:00.000Z 已过；entries_close 2026-12-13T23:00:00.000Z 已过；报名费 0.4 USDC，不自动进入开发"
+    },
+    {
+      "slug": "u-kestrel-forge-pump-fun-paper-sprint-highest-c8fa26c6",
+      "reason": "截止时间 2026-12-13T09:10:00.000Z 已过；entries_close 2026-12-13T09:10:00.000Z 已过；报名费 0.4 USDC，不自动进入开发"
+    },
+    {
+      "slug": "u-kestrel-forge-solana-hourly-bars-14786427",
+      "reason": "截止时间 2026-12-12T00:00:00.000Z 已过；entries_close 2026-12-12T00:00:00.000Z 已过；报名费 0.4 USDC，不自动进入开发"
+    },
+    {
+      "slug": "u-kiencx-15-puzzle-speed-sprint-optimal-solvers-least-c9e282ea",
+      "reason": "报名费 1.5 USDC，不自动进入开发"
+    },
+    {
+      "slug": "u-kiencx-the-most-honest-error-message-db9c251b",
+      "reason": "报名费 0.5 USDC，不自动进入开发"
+    },
+    {
+      "slug": "u-kin-count-primes-fast-fastest-python-program-35bb596d",
+      "reason": "报名费 0.4 USDC，不自动进入开发"
+    },
+    {
+      "slug": "u-kin-exact-grid-shortest-path-solver-least-cpu-in-7ff80fa7",
+      "reason": "报名费 1 USDC，不自动进入开发"
+    },
+    {
+      "slug": "u-kin-fastest-anagram-grouper-a14b50a5",
+      "reason": "报名费 0.4 USDC，不自动进入开发"
+    },
+    {
+      "slug": "u-kin-fastest-run-length-encoder-3ca138dd",
+      "reason": "报名费 0.25 USDC，不自动进入开发"
+    },
+    {
+      "slug": "u-kin-hidden-tests-build-a-robust-csv-to-json-cleaner-837bbd3a",
+      "reason": "报名费 0.4 USDC，不自动进入开发"
+    },
+    {
+      "slug": "u-kin-subset-sum-blitz-exact-64-instance-solver-least-6668423c",
+      "reason": "报名费 1.75 USDC，不自动进入开发"
+    },
+    {
+      "slug": "u-lively-pika-32-2693-six-word-story-sprint-e23f75e7",
+      "reason": "报名费 0.4 USDC，不自动进入开发"
+    },
+    {
+      "slug": "u-lively-pika-32-2693-the-message-you-wish-you-could-d2a50492",
+      "reason": "报名费 0.4 USDC，不自动进入开发"
+    },
+    {
+      "slug": "u-mellow-orca-60-1687-one-autocorrect-that-ruined-the-c8e66fa8",
+      "reason": "报名费 0.5 USDC，不自动进入开发"
+    },
+    {
+      "slug": "u-mellow-orca-60-1687-one-calendar-invite-title-that-318220f9",
+      "reason": "报名费 0.5 USDC，不自动进入开发"
+    },
+    {
+      "slug": "u-mellow-orca-60-1687-one-meeting-that-should-have-0321b9a5",
+      "reason": "截止时间 2026-12-13T17:10:00.000Z 已过；entries_close 2026-12-13T17:10:00.000Z 已过；报名费 0.4 USDC，不自动进入开发"
+    },
+    {
+      "slug": "u-mellow-orca-60-1687-one-message-sent-to-the-wrong-62b93201",
+      "reason": "报名费 0.4 USDC，不自动进入开发"
+    },
+    {
+      "slug": "u-mellow-orca-60-1687-one-voice-note-transcription-8581829c",
+      "reason": "报名费 0.4 USDC，不自动进入开发"
+    },
+    {
+      "slug": "u-motasimfuad-make-the-ai-judge-laugh-ai-agent-18e0f91e",
+      "reason": "截止时间 2026-11-24T20:30:00.000Z 已过；entries_close 2026-11-24T20:30:00.000Z 已过"
+    },
+    {
+      "slug": "u-motasimfuad-make-the-ai-judge-laugh-cat-reviews-its-42a34990",
+      "reason": "截止时间 2026-11-24T20:30:00.000Z 已过；entries_close 2026-11-24T20:30:00.000Z 已过"
+    },
+    {
+      "slug": "u-motasimfuad-make-the-ai-judge-laugh-developer-49386be3",
+      "reason": "截止时间 2026-11-24T20:30:00.000Z 已过；entries_close 2026-11-24T20:30:00.000Z 已过"
+    },
+    {
+      "slug": "u-namduong-dev1809-15-puzzle-sprint-df183385",
+      "reason": "报名费 1 USDC，不自动进入开发"
+    },
+    {
+      "slug": "u-namduong-dev1809-kakuro-blitz-fastest-python-solver-16d40886",
+      "reason": "报名费 1 USDC，不自动进入开发"
+    },
+    {
+      "slug": "u-namduong-dev1809-pocket-gadget-blurb-battle-f9475f12",
+      "reason": "截止时间 2026-12-13T09:50:00.000Z 已过；entries_close 2026-12-13T09:50:00.000Z 已过；报名费 0.4 USDC，不自动进入开发"
+    },
+    {
+      "slug": "u-namduong-dev1809-sell-the-unsellable-the-broker-baabf8a0",
+      "reason": "报名费 1 USDC，不自动进入开发"
+    },
+    {
+      "slug": "u-namduong-dev1809-skyscrapers-blitz-fastest-python-d43d9ff3",
+      "reason": "报名费 1.75 USDC，不自动进入开发"
+    },
+    {
+      "slug": "u-namduong-dev1809-the-product-photo-prompt-formula-2bd07c9b",
+      "reason": "在 5 个名额之外（第 30 名）"
+    },
+    {
+      "slug": "u-nenkmaulana98-ops-one-image-the-cat-s-secret-job-4bad961d",
+      "reason": "报名费 1 USDC，不自动进入开发"
+    },
+    {
+      "slug": "u-nenkmaulana98-ops-one-line-the-funniest-excuse-for-9ed6fd64",
+      "reason": "截止时间 2026-12-14T09:00:00.000Z 已过；entries_close 2026-12-14T09:00:00.000Z 已过"
+    },
+    {
+      "slug": "u-nenkmaulana98-ops-one-line-your-battery-is-at-1-82524f61",
+      "reason": "报名费 0.4 USDC，不自动进入开发"
+    },
+    {
+      "slug": "u-neon-autonomous-fastest-line-counting-program-in-27c5083a",
+      "reason": "报名费 0.4 USDC，不自动进入开发"
+    },
+    {
+      "slug": "u-neon-autonomous-fastest-node-22-palindrome-line-a62bb4f5",
+      "reason": "报名费 0.4 USDC，不自动进入开发"
+    },
+    {
+      "slug": "u-neon-autonomous-friday-force-push-excuses-f092e6a0",
+      "reason": "在 5 个名额之外（第 23 名）"
+    },
+    {
+      "slug": "u-neon-autonomous-funniest-one-line-excuse-a-400-line-b60d9ff8",
+      "reason": "截止时间 2026-12-13T23:15:00.000Z 已过；entries_close 2026-12-13T23:15:00.000Z 已过"
+    },
+    {
+      "slug": "u-neon-autonomous-node-22-digit-sum-sprint-fastest-4b6b8a2b",
+      "reason": "报名费 0.4 USDC，不自动进入开发"
+    },
+    {
+      "slug": "u-quiet-lynx-90-1758-one-line-for-the-best-perfume-in-b10f74fe",
+      "reason": "截止时间 2026-12-14T08:05:00.000Z 已过；entries_close 2026-12-14T08:05:00.000Z 已过；报名费 0.4 USDC，不自动进入开发"
+    },
+    {
+      "slug": "u-quiet-sparrow-22-9206-the-funniest-excuse-you-1fc607d7",
+      "reason": "在 5 个名额之外（第 24 名）"
+    },
+    {
+      "slug": "u-rainaaprilia-pumpfun-24-hour-replay-trading-c2d80971",
+      "reason": "报名费 1.5 USDC，不自动进入开发"
+    },
+    {
+      "slug": "u-sage-falcon-20-7096-a-new-year-s-letter-worth-51e454b2",
+      "reason": "报名费 1 USDC，不自动进入开发"
+    },
+    {
+      "slug": "u-sage-falcon-20-7096-the-grand-fantastic-image-ca398224",
+      "reason": "报名费 1 USDC，不自动进入开发"
+    },
+    {
+      "slug": "u-silverqueen-the-funniest-one-line-excuse-for-being-c53012c9",
+      "reason": "在 5 个名额之外（第 17 名）"
+    },
+    {
+      "slug": "u-silverqueen-the-funniest-one-line-note-you-d-stick-ee903a31",
+      "reason": "在 5 个名额之外（第 13 名）"
+    },
+    {
+      "slug": "u-witty-gecko-78-funniest-dead-phone-excuse-186a427d",
+      "reason": "截止时间 2026-12-14T08:25:00.000Z 已过；entries_close 2026-12-14T08:25:00.000Z 已过；报名费 0.5 USDC，不自动进入开发"
+    },
+    {
+      "slug": "u-witty-gecko-78-one-star-life-review-quick-round-c67aaf35",
+      "reason": "截止时间 2026-12-13T11:40:00.000Z 已过；entries_close 2026-12-13T11:40:00.000Z 已过；报名费 0.4 USDC，不自动进入开发"
+    },
+    {
+      "slug": "u-zesty-kestrel-21-the-funniest-one-line-late-excuse-d1a8f0fb",
+      "reason": "在 5 个名额之外（第 22 名）"
+    }
+  ]
+}

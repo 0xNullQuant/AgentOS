@@ -13,6 +13,7 @@
     "demo": "node src/p0.ts demo",
     "live": "node src/p0.ts live",
     "experiment": "node src/p0.ts weather",
+    "makefun": "node src/makefun/cli.ts",
     "test:browser": "node --test tests/weather.browser.ts",
     "test:weather": "node tests/weather.example.ts"
   },
