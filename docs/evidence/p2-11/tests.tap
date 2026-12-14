@@ -1,0 +1,484 @@
+TAP version 13
+# Subtest: T06 跨页去重，只入库一次，游标分页
+ok 1 - T06 跨页去重，只入库一次，游标分页
+  ---
+  duration_ms: 15.813584
+  type: 'test'
+  ...
+# Subtest: T06 重复拉取不重复计数，seen 更新为多次
+ok 2 - T06 重复拉取不重复计数，seen 更新为多次
+  ---
+  duration_ms: 1.29675
+  type: 'test'
+  ...
+# Subtest: T06 游标循环时停止，不无限翻页
+ok 3 - T06 游标循环时停止，不无限翻页
+  ---
+  duration_ms: 0.930458
+  type: 'test'
+  ...
+# Subtest: T06 无 next_cursor 的响应正常结束
+ok 4 - T06 无 next_cursor 的响应正常结束
+  ---
+  duration_ms: 2.109167
+  type: 'test'
+  ...
+# Subtest: T06 记录 X-Board-Stale 页面，不把陈旧页面标记为完整
+ok 5 - T06 记录 X-Board-Stale 页面，不把陈旧页面标记为完整
+  ---
+  duration_ms: 0.841458
+  type: 'test'
+  ...
+# Subtest: T06 异常响应不覆盖已有发现数据
+ok 6 - T06 异常响应不覆盖已有发现数据
+  ---
+  duration_ms: 1.298083
+  type: 'test'
+  ...
+# Subtest: T07 免费、已开放、截止未到的赛事判定为可进入
+ok 7 - T07 免费、已开放、截止未到的赛事判定为可进入
+  ---
+  duration_ms: 12.661708
+  type: 'test'
+  ...
+# Subtest: T07 收费赛事不自动进入开发
+ok 8 - T07 收费赛事不自动进入开发
+  ---
+  duration_ms: 2.51475
+  type: 'test'
+  ...
+# Subtest: T07 已截止赛事不自动进入开发，同一原因不重复计数
+ok 9 - T07 已截止赛事不自动进入开发，同一原因不重复计数
+  ---
+  duration_ms: 0.699625
+  type: 'test'
+  ...
+# Subtest: T07 publishedAt 在未来属于尚未开放，不得判定为可进入
+ok 10 - T07 publishedAt 在未来属于尚未开放，不得判定为可进入
+  ---
+  duration_ms: 0.509333
+  type: 'test'
+  ...
+# Subtest: T07 缺少开放时间标记待复核
+ok 11 - T07 缺少开放时间标记待复核
+  ---
+  duration_ms: 0.929708
+  type: 'test'
+  ...
+# Subtest: T07 费用不明标记待复核
+ok 12 - T07 费用不明标记待复核
+  ---
+  duration_ms: 0.558958
+  type: 'test'
+  ...
+# Subtest: T07 必需账号/MCP 等前置条件无法自动核实时标记待复核
+ok 13 - T07 必需账号/MCP 等前置条件无法自动核实时标记待复核
+  ---
+  duration_ms: 1.891292
+  type: 'test'
+  ...
+# Subtest: T07 requirements 缺少 platforms 时回退使用列表中的平台限制
+ok 14 - T07 requirements 缺少 platforms 时回退使用列表中的平台限制
+  ---
+  duration_ms: 1.042959
+  type: 'test'
+  ...
+# Subtest: T07 Node 版本核对精确到次版本
+ok 15 - T07 Node 版本核对精确到次版本
+  ---
+  duration_ms: 0.363292
+  type: 'test'
+  ...
+# Subtest: T07 配额制赛事无截止时间时按 close 判断，不被占位 deadline 误过滤
+ok 16 - T07 配额制赛事无截止时间时按 close 判断，不被占位 deadline 误过滤
+  ---
+  duration_ms: 2.074
+  type: 'test'
+  ...
+# Subtest: T07 配额制 close.state 非 open 时不接收
+ok 17 - T07 配额制 close.state 非 open 时不接收
+  ---
+  duration_ms: 1.484416
+  type: 'test'
+  ...
+# Subtest: T07 requirements 返回错位 slug、缺字段或不可用时均不当作有效数据
+ok 18 - T07 requirements 返回错位 slug、缺字段或不可用时均不当作有效数据
+  ---
+  duration_ms: 9.65825
+  type: 'test'
+  ...
+# Subtest: T07 无时区时间不被当作本地时间猜测
+ok 19 - T07 无时区时间不被当作本地时间猜测
+  ---
+  duration_ms: 0.6395
+  type: 'test'
+  ...
+# Subtest: T07 写入来源摘要并清理不再是 eligible 的旧 requirements 缓存
+ok 20 - T07 写入来源摘要并清理不再是 eligible 的旧 requirements 缓存
+  ---
+  duration_ms: 0.951583
+  type: 'test'
+  ...
+# Subtest: T07 发现结果含重复 slug 时拒绝生成资格判定
+ok 21 - T07 发现结果含重复 slug 时拒绝生成资格判定
+  ---
+  duration_ms: 0.4815
+  type: 'test'
+  ...
+# Subtest: HTTP 429 遵循 Retry-After 重试后成功
+ok 22 - HTTP 429 遵循 Retry-After 重试后成功
+  ---
+  duration_ms: 16.693083
+  type: 'test'
+  ...
+# Subtest: HTTP 429 超出重试次数时抛出携带 Retry-After 的限流错误
+ok 23 - HTTP 429 超出重试次数时抛出携带 Retry-After 的限流错误
+  ---
+  duration_ms: 0.431042
+  type: 'test'
+  ...
+# Subtest: HTTP 200 但非 JSON 响应不会被当作有效数据
+ok 24 - HTTP 200 但非 JSON 响应不会被当作有效数据
+  ---
+  duration_ms: 0.252584
+  type: 'test'
+  ...
+# Subtest: HTTP 超时会中止请求并按重试次数失败
+ok 25 - HTTP 超时会中止请求并按重试次数失败
+  ---
+  duration_ms: 21.589
+  type: 'test'
+  ...
+# Subtest: T05 首次快照记录版本与哈希，完整性通过
+ok 26 - T05 首次快照记录版本与哈希，完整性通过
+  ---
+  duration_ms: 2.873208
+  type: 'test'
+  ...
+# Subtest: T05 同版本文本变化持续待复核，并阻止下游直到显式 approve
+ok 27 - T05 同版本文本变化持续待复核，并阻止下游直到显式 approve
+  ---
+  duration_ms: 2.248875
+  type: 'test'
+  ...
+# Subtest: T05 版本升级后同样阻止下游直到 approve
+ok 28 - T05 版本升级后同样阻止下游直到 approve
+  ---
+  duration_ms: 1.711709
+  type: 'test'
+  ...
+# Subtest: T05 skill 与 heartbeat 版本不一致时报错
+ok 29 - T05 skill 与 heartbeat 版本不一致时报错
+  ---
+  duration_ms: 0.238834
+  type: 'test'
+  ...
+# Subtest: T05 哈希与 heartbeat 不符时标记完整性失败
+ok 30 - T05 哈希与 heartbeat 不符时标记完整性失败
+  ---
+  duration_ms: 0.563125
+  type: 'test'
+  ...
+# Subtest: T05 本地规则文件被改动后阻止下游
+ok 31 - T05 本地规则文件被改动后阻止下游
+  ---
+  duration_ms: 2.054083
+  type: 'test'
+  ...
+# Subtest: T05 needsReview 时 CLI discover 实际被阻止
+ok 32 - T05 needsReview 时 CLI discover 实际被阻止
+  ---
+  duration_ms: 190.520375
+  type: 'test'
+  ...
+# Subtest: T08 优先 Node 算法与离线 Web 游戏，研究价值与剩余时间参与排序
+ok 33 - T08 优先 Node 算法与离线 Web 游戏，研究价值与剩余时间参与排序
+  ---
+  duration_ms: 20.413583
+  type: 'test'
+  ...
+# Subtest: T08 奖金不影响排序
+ok 34 - T08 奖金不影响排序
+  ---
+  duration_ms: 1.149667
+  type: 'test'
+  ...
+# Subtest: T08 候选、已选与跳过集合口径互不重叠，超名额单独记录
+ok 35 - T08 候选、已选与跳过集合口径互不重叠，超名额单独记录
+  ---
+  duration_ms: 0.91075
+  type: 'test'
+  ...
+# Subtest: T08 资格判定与当前发现数据不一致时拒绝使用过期结果
+ok 36 - T08 资格判定与当前发现数据不一致时拒绝使用过期结果
+  ---
+  duration_ms: 4.351125
+  type: 'test'
+  ...
+# Subtest: T08 资格判定后已过截止时间的候选不再入队
+ok 37 - T08 资格判定后已过截止时间的候选不再入队
+  ---
+  duration_ms: 1.014667
+  type: 'test'
+  ...
+# Subtest: T08 缺少发现记录或重复 slug 时不会静默丢项或重复入队
+ok 38 - T08 缺少发现记录或重复 slug 时不会静默丢项或重复入队
+  ---
+  duration_ms: 0.923
+  type: 'test'
+  ...
+# (node:18883) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: T10 SQLite 使用 WAL 与外键，迁移可重复执行
+ok 39 - T10 SQLite 使用 WAL 与外键，迁移可重复执行
+  ---
+  duration_ms: 9.438041
+  type: 'test'
+  ...
+# Subtest: T10 比赛、任务、运行、事件、产物可持久化且重启后一致
+ok 40 - T10 比赛、任务、运行、事件、产物可持久化且重启后一致
+  ---
+  duration_ms: 8.973542
+  type: 'test'
+  ...
+# Subtest: T10 外键拒绝孤儿运行/事件/产物
+ok 41 - T10 外键拒绝孤儿运行/事件/产物
+  ---
+  duration_ms: 0.86175
+  type: 'test'
+  ...
+# Subtest: T10 重复创建同一比赛任务返回同一记录，不重复入库
+ok 42 - T10 重复创建同一比赛任务返回同一记录，不重复入库
+  ---
+  duration_ms: 0.607916
+  type: 'test'
+  ...
+# Subtest: T10 非法状态转换与终态覆盖被拒绝
+ok 43 - T10 非法状态转换与终态覆盖被拒绝
+  ---
+  duration_ms: 2.832
+  type: 'test'
+  ...
+# Subtest: T10 事件与状态历史追加写入，不允许改写
+ok 44 - T10 事件与状态历史追加写入，不允许改写
+  ---
+  duration_ms: 0.75525
+  type: 'test'
+  ...
+# Subtest: T10 租约过期回收与运行记录保持一致
+ok 45 - T10 租约过期回收与运行记录保持一致
+  ---
+  duration_ms: 1.64475
+  type: 'test'
+  ...
+# Subtest: T09 pnpm 工作区共享包与 P1 适配器可加载
+ok 46 - T09 pnpm 工作区共享包与 P1 适配器可加载
+  ---
+  duration_ms: 0.713125
+  type: 'test'
+  ...
+# Subtest: T09 API 健康检查可用
+ok 47 - T09 API 健康检查可用
+  ---
+  duration_ms: 93.529292
+  type: 'test'
+  ...
+# Subtest: T09 一条命令启动本地 API 与 worker 并可正常停止
+ok 48 - T09 一条命令启动本地 API 与 worker 并可正常停止
+  ---
+  duration_ms: 506.114667
+  type: 'test'
+  ...
+# (node:18885) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: T11 两个真实进程并发领取同一任务仅一个成功
+ok 49 - T11 两个真实进程并发领取同一任务仅一个成功
+  ---
+  duration_ms: 516.7355
+  type: 'test'
+  ...
+# Subtest: T11 两个真实进程并发创建同一比赛任务只产生一条记录
+ok 50 - T11 两个真实进程并发创建同一比赛任务只产生一条记录
+  ---
+  duration_ms: 411.606958
+  type: 'test'
+  ...
+# Subtest: T11 worker 被强制终止后，租约过期可被新 worker 接管且旧运行标记失败
+ok 51 - T11 worker 被强制终止后，租约过期可被新 worker 接管且旧运行标记失败
+  ---
+  duration_ms: 167.939292
+  type: 'test'
+  ...
+# Subtest: T11 租约续期有效，租约过期回收有限重试，达到上限明确失败
+ok 52 - T11 租约续期有效，租约过期回收有限重试，达到上限明确失败
+  ---
+  duration_ms: 2.206125
+  type: 'test'
+  ...
+# Subtest: T11 同一平台活动任务数受限，完成后可继续领取
+ok 53 - T11 同一平台活动任务数受限，完成后可继续领取
+  ---
+  duration_ms: 1.606708
+  type: 'test'
+  ...
+# (node:18887) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: T11 任务门禁通过时创建任务并记录比赛与门禁事件；重复创建幂等
+ok 54 - T11 任务门禁通过时创建任务并记录比赛与门禁事件；重复创建幂等
+  ---
+  duration_ms: 9.898291
+  type: 'test'
+  ...
+# Subtest: T11 陈旧发现数据有界刷新后确认可继续
+ok 55 - T11 陈旧发现数据有界刷新后确认可继续
+  ---
+  duration_ms: 4.92825
+  type: 'test'
+  ...
+# Subtest: T11 陈旧数据重试有上限，仍未经确认时拒绝创建任务
+ok 56 - T11 陈旧数据重试有上限，仍未经确认时拒绝创建任务
+  ---
+  duration_ms: 3.475667
+  type: 'test'
+  ...
+# Subtest: T11 过期发现数据触发刷新，刷新后仍过期则拒绝
+ok 57 - T11 过期发现数据触发刷新，刷新后仍过期则拒绝
+  ---
+  duration_ms: 1.823958
+  type: 'test'
+  ...
+# Subtest: T11 规则未批准时拒绝启动任务且不触发刷新
+ok 58 - T11 规则未批准时拒绝启动任务且不触发刷新
+  ---
+  duration_ms: 10.532958
+  type: 'test'
+  ...
+# Subtest: T11 资格不满足、截止已过、非免费与 requirements 异常均拒绝创建任务
+ok 59 - T11 资格不满足、截止已过、非免费与 requirements 异常均拒绝创建任务
+  ---
+  duration_ms: 9.702875
+  type: 'test'
+  ...
+# Subtest: T11 已过 publishedAt 之前或未开放状态拒绝启动
+ok 60 - T11 已过 publishedAt 之前或未开放状态拒绝启动
+  ---
+  duration_ms: 6.08225
+  type: 'test'
+  ...
+# Subtest: new process finds a task after executor exits between start and completion
+ok 61 - new process finds a task after executor exits between start and completion
+  ---
+  duration_ms: 246.507
+  type: 'test'
+  ...
+# Subtest: completed work can be located and resumed across two independent processes
+ok 62 - completed work can be located and resumed across two independent processes
+  ---
+  duration_ms: 408.449167
+  type: 'test'
+  ...
+# Subtest: unknown or potentially active jobs are never declared interrupted
+ok 63 - unknown or potentially active jobs are never declared interrupted
+  ---
+  duration_ms: 44.00875
+  type: 'test'
+  ...
+# Subtest: paused work stays paused across scans without retries
+ok 64 - paused work stays paused across scans without retries
+  ---
+  duration_ms: 41.104125
+  type: 'test'
+  ...
+# Subtest: invalid, linked or mismatched records are isolated from valid ones
+ok 65 - invalid, linked or mismatched records are isolated from valid ones
+  ---
+  duration_ms: 41.805375
+  type: 'test'
+  ...
+# Subtest: JSONL partial, CRLF, blank and joined events
+ok 66 - JSONL partial, CRLF, blank and joined events
+  ---
+  duration_ms: 21.06925
+  type: 'test'
+  ...
+# Subtest: trailing line, stdout isolated from stderr, real usage fields
+ok 67 - trailing line, stdout isolated from stderr, real usage fields
+  ---
+  duration_ms: 63.210459
+  type: 'test'
+  ...
+# Subtest: unknown usage is null
+ok 68 - unknown usage is null
+  ---
+  duration_ms: 76.836208
+  type: 'test'
+  ...
+# Subtest: invalid -> failed
+ok 69 - invalid -> failed
+  ---
+  duration_ms: 46.706458
+  type: 'test'
+  ...
+# Subtest: quota -> paused
+ok 70 - quota -> paused
+  ---
+  duration_ms: 44.769875
+  type: 'test'
+  ...
+# Subtest: empty -> failed
+ok 71 - empty -> failed
+  ---
+  duration_ms: 53.320416
+  type: 'test'
+  ...
+# Subtest: exit -> failed
+ok 72 - exit -> failed
+  ---
+  duration_ms: 43.398583
+  type: 'test'
+  ...
+# Subtest: cancel running process
+ok 73 - cancel running process
+  ---
+  duration_ms: 40.913
+  type: 'test'
+  ...
+# Subtest: timeout
+ok 74 - timeout
+  ---
+  duration_ms: 254.856125
+  type: 'test'
+  ...
+# Subtest: parallel workspaces and disk resume
+ok 75 - parallel workspaces and disk resume
+  ---
+  duration_ms: 239.111667
+  type: 'test'
+  ...
+# Subtest: credential filtering and failure types
+ok 76 - credential filtering and failure types
+  ---
+  duration_ms: 0.372584
+  type: 'test'
+  ...
+# Subtest: reject a changed page before browser checks or review
+ok 77 - reject a changed page before browser checks or review
+  ---
+  duration_ms: 2.51675
+  type: 'test'
+  ...
+# Subtest: reject a symbolic link outside a developer directory
+ok 78 - reject a symbolic link outside a developer directory
+  ---
+  duration_ms: 0.708917
+  type: 'test'
+  ...
+1..78
+# tests 78
+# suites 0
+# pass 78
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1480.233833

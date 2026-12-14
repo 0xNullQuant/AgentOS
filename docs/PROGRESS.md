@@ -1,5 +1,11 @@
 # AgentOS 进度与交接
 
+## 2026-12-14-08 T11 调度与恢复完成
+
+T11 完成：新增 `@agentos/engine` 调度器与任务创建服务。SQLite 事务 `BEGIN IMMEDIATE` + 条件更新实现事务领取，租约续期、过期回收与有限重试；平台级活动任务上限可配置（默认 1），`tasks(platform, competition_slug)` 唯一约束防止同一比赛重复建任务。真实双进程并发领取只成功一次；worker 被 SIGKILL 后，新连接可回收过期租约并接管，旧运行标记 `lease_expired`；达到 `max_attempts` 后明确失败，不再重试。
+
+P1 门禁接入任务创建：启动前重新检查规则批准状态、资格判定、`publishedAt`、截止时间/配额 `close`、免费与 requirements 快照；对 `X-Board-Stale` 或超过 15 分钟的数据执行有界刷新（默认 3 次、延迟可配），仍未确认时拒绝创建任务。项目共完成 11/40。下一步 T12：工作空间隔离与容器测试。
+
 ## 2026-12-14-07 T10 持久化完成
 
 T10 完成：新增 `@agentos/db`，使用 Node 内置 SQLite，启用 WAL、外键与 `busy_timeout`；版本化迁移可重复执行；建立 `competitions`、`rules`、`tasks`、`task_transitions`、`runs`、`events`、`artifacts`、`worker_heartbeats` 表及索引。任务状态机覆盖 `queued/running/paused/completed/failed/cancelled`，数据库触发器禁止终态任务被改写，事件与状态历史追加写入。数据库测试覆盖迁移幂等、重启一致、外键、重复任务、非法转换、终态保护与租约回收，全部通过。

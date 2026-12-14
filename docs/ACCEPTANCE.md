@@ -1,5 +1,20 @@
 # AgentOS 验收记录
 
+## 2026-12-14-08 T11 通过
+
+环境：macOS、huangjunjun、Node v22.21.1、pnpm 9.15.5、SQLite 3.51。
+
+|验收项|结果|实测方法及证据|
+|---|---|---|
+|事务领取与并发|真实通过|两个独立 Node 进程在预约时刻同时调用调度器领取同一任务，只有一个成功；SQLite 中任务 `running`、`attempt_count=1`、仅 1 条运行记录。|
+|异常退出与接管|真实通过|worker 子进程领取任务后被 SIGKILL；重新打开数据库连接后回收过期租约，任务回到 `queued`，新 worker 以第 2 次尝试领取并完成；旧运行标记 `lease_expired`，状态历史 5 条。|
+|重试上限与续期|通过|租约续期后旧到期时间不回收；两次尝试均过期后任务转 `failed`、`failure_code=max_attempts`，后续领取返回空，无无限重试。|
+|平台并发限制|通过|同一平台 `maxActivePerPlatform=1` 时第二任务无法被同时领取，首个完成后可继续领取。|
+|P1 任务门禁|通过|规则未批准、资格不满足、截止已过、收费、requirements 错误均拒绝创建；`publishedAt` 未到拒绝；陈旧数据 2 次刷新后确认可建任务，持续陈旧 3 次后返回 `STALE_PLATFORM_DATA` 且任务表为空。|
+|自动化回归|通过|新增 12 项测试（调度 5 + 门禁 7），全量 78 项通过，见 [tests.tap](evidence/p2-11/tests.tap)、[scheduler.tap](evidence/p2-11/scheduler.tap)、[task-gate.tap](evidence/p2-11/task-gate.tap)。|
+
+T11 满足验收标准；未执行真实报名、支付或提交。
+
 ## 2026-12-14-07 T10 通过
 
 环境：macOS、huangjunjun、Node v22.21.1、pnpm 9.15.5、SQLite 3.51（Node 内置 `node:sqlite`）。

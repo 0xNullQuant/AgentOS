@@ -1,0 +1,54 @@
+TAP version 13
+# (node:18934) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: T11 任务门禁通过时创建任务并记录比赛与门禁事件；重复创建幂等
+ok 1 - T11 任务门禁通过时创建任务并记录比赛与门禁事件；重复创建幂等
+  ---
+  duration_ms: 6.599709
+  type: 'test'
+  ...
+# Subtest: T11 陈旧发现数据有界刷新后确认可继续
+ok 2 - T11 陈旧发现数据有界刷新后确认可继续
+  ---
+  duration_ms: 3.5255
+  type: 'test'
+  ...
+# Subtest: T11 陈旧数据重试有上限，仍未经确认时拒绝创建任务
+ok 3 - T11 陈旧数据重试有上限，仍未经确认时拒绝创建任务
+  ---
+  duration_ms: 3.944041
+  type: 'test'
+  ...
+# Subtest: T11 过期发现数据触发刷新，刷新后仍过期则拒绝
+ok 4 - T11 过期发现数据触发刷新，刷新后仍过期则拒绝
+  ---
+  duration_ms: 1.528375
+  type: 'test'
+  ...
+# Subtest: T11 规则未批准时拒绝启动任务且不触发刷新
+ok 5 - T11 规则未批准时拒绝启动任务且不触发刷新
+  ---
+  duration_ms: 1.278958
+  type: 'test'
+  ...
+# Subtest: T11 资格不满足、截止已过、非免费与 requirements 异常均拒绝创建任务
+ok 6 - T11 资格不满足、截止已过、非免费与 requirements 异常均拒绝创建任务
+  ---
+  duration_ms: 4.770542
+  type: 'test'
+  ...
+# Subtest: T11 已过 publishedAt 之前或未开放状态拒绝启动
+ok 7 - T11 已过 publishedAt 之前或未开放状态拒绝启动
+  ---
+  duration_ms: 1.58125
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 143.934292

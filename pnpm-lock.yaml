@@ -11,6 +11,9 @@ importers:
       '@agentos/db':
         specifier: workspace:*
         version: link:packages/db
+      '@agentos/engine':
+        specifier: workspace:*
+        version: link:packages/engine
       '@agentos/makefun':
         specifier: workspace:*
         version: link:packages/makefun
@@ -82,12 +85,30 @@ importers:
 
   apps/worker:
     dependencies:
+      '@agentos/db':
+        specifier: workspace:*
+        version: link:../../packages/db
+      '@agentos/engine':
+        specifier: workspace:*
+        version: link:../../packages/engine
       '@agentos/shared':
         specifier: workspace:*
         version: link:../../packages/shared
 
   packages/db:
     dependencies:
+      '@agentos/shared':
+        specifier: workspace:*
+        version: link:../shared
+
+  packages/engine:
+    dependencies:
+      '@agentos/db':
+        specifier: workspace:*
+        version: link:../db
+      '@agentos/makefun':
+        specifier: workspace:*
+        version: link:../makefun
       '@agentos/shared':
         specifier: workspace:*
         version: link:../shared

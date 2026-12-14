@@ -7,6 +7,8 @@
     "start": "node src/worker.ts"
   },
   "dependencies": {
+    "@agentos/db": "workspace:*",
+    "@agentos/engine": "workspace:*",
     "@agentos/shared": "workspace:*"
   }
 }

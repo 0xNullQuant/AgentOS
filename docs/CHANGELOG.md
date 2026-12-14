@@ -1,5 +1,13 @@
 # AgentOS 变更记录
 
+## 2026-12-14-08 T11 调度与恢复
+
+- 新增 `packages/engine`：`TaskScheduler`（领取、续期、回收、完成、失败、释放与状态转换）与 `createTaskForCompetition`（门禁后建任务并记录比赛）。
+- `@agentos/makefun` 新增 `task-gate.ts`：规则批准、新鲜度/摘要、资格、开放/截止、免费、requirements 复核；陈旧数据有界刷新，失败返回 `STALE_PLATFORM_DATA`。
+- `apps/worker` 改为打开 SQLite、写 worker 心跳并周期回收过期租约；支持 `--once` 与优雅退出。
+- 新增 `tests/p2.scheduler.test.ts`、`tests/p2.task-gate.test.ts` 及真实子进程夹具 `tests/fixtures/p2-worker-child.mjs`。
+- 影响任务：T11 已完成，总进度 11/40。兼容性：未修改 T08 排序策略；未执行外部写操作。
+
 ## 2026-12-14-07 T10 SQLite 持久化
 
 - 新增 `packages/db`：`database.ts`（WAL、外键、busy_timeout、事务封装）、`migrations.ts`（版本化幂等迁移与触发器）、`repo.ts`（比赛、任务、运行、事件、产物、租约与心跳仓储）。

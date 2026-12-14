@@ -1,0 +1,42 @@
+TAP version 13
+# (node:18924) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: T11 两个真实进程并发领取同一任务仅一个成功
+ok 1 - T11 两个真实进程并发领取同一任务仅一个成功
+  ---
+  duration_ms: 542.423459
+  type: 'test'
+  ...
+# Subtest: T11 两个真实进程并发创建同一比赛任务只产生一条记录
+ok 2 - T11 两个真实进程并发创建同一比赛任务只产生一条记录
+  ---
+  duration_ms: 437.486709
+  type: 'test'
+  ...
+# Subtest: T11 worker 被强制终止后，租约过期可被新 worker 接管且旧运行标记失败
+ok 3 - T11 worker 被强制终止后，租约过期可被新 worker 接管且旧运行标记失败
+  ---
+  duration_ms: 181.77325
+  type: 'test'
+  ...
+# Subtest: T11 租约续期有效，租约过期回收有限重试，达到上限明确失败
+ok 4 - T11 租约续期有效，租约过期回收有限重试，达到上限明确失败
+  ---
+  duration_ms: 2.269584
+  type: 'test'
+  ...
+# Subtest: T11 同一平台活动任务数受限，完成后可继续领取
+ok 5 - T11 同一平台活动任务数受限，完成后可继续领取
+  ---
+  duration_ms: 1.536833
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1282.860167
