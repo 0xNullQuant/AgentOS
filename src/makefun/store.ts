@@ -1,7 +1,9 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 
-export const dataRoot = resolve(import.meta.dirname, '../../data/makefun')
+export const dataRoot = resolve(
+  process.env.AGENTOS_MAKEFUN_DATA || resolve(import.meta.dirname, '../../data/makefun'),
+)
 
 export function ensureDir(dir: string): void {
   mkdirSync(dir, { recursive: true, mode: 0o700 })

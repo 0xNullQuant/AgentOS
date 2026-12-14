@@ -1,5 +1,5 @@
 import { join } from 'node:path'
-import { getJson, HttpError, isRateLimited, sleep } from './http.ts'
+import { getJsonWithHeaders, sleep } from './http.ts'
 import { competitionListSchema, type CompetitionItem, type CompetitionRecord } from './types.ts'
 import { dataRoot, readJson, writeJson } from './store.ts'
 
@@ -14,6 +14,8 @@ export type DiscoverResult = {
   seen: number
   newSeen: number
   nextCursor: string | null
+  boardStale: boolean
+  stalePages: number[]
   competitions: CompetitionRecord[]
 }
 
@@ -42,6 +44,7 @@ function normalize(item: CompetitionItem): CompetitionRecord {
     paidPlaces: item.paidPlaces,
     description: snippet(item.summary || item.description),
     prerequisites: item.prerequisites ?? null,
+    close: item.close ?? null,
     resolution: {
       method: item.resolution?.method,
       summary: snippet(item.resolution?.summary),
@@ -58,6 +61,21 @@ export type DiscoverOptions = {
   fetchPage?: (cursor: string | null) => Promise<unknown>
 }
 
+type PageResult = { body: unknown; stale: boolean }
+
+function asPageResult(raw: unknown): PageResult {
+  if (
+    raw &&
+    typeof raw === 'object' &&
+    'body' in raw &&
+    'stale' in raw &&
+    typeof (raw as { stale?: unknown }).stale === 'boolean'
+  ) {
+    return raw as PageResult
+  }
+  return { body: raw, stale: false }
+}
+
 export async function discoverCompetitions(options: DiscoverOptions = {}): Promise<DiscoverResult> {
   const dir = options.dir ?? dataRoot
   const status = options.status ?? 'open'
@@ -68,7 +86,8 @@ export async function discoverCompetitions(options: DiscoverOptions = {}): Promi
     (async (cursor: string | null) => {
       const query = new URLSearchParams({ status, limit: String(limit) })
       if (cursor) query.set('cursor', cursor)
-      return getJson(`/api/competitions?${query.toString()}`)
+      const { data, headers } = await getJsonWithHeaders(`/api/competitions?${query.toString()}`)
+      return { body: data, stale: headers.get('x-board-stale') === '1' }
     })
 
   const bySlug = new Map<string, CompetitionRecord>()
@@ -77,23 +96,15 @@ export async function discoverCompetitions(options: DiscoverOptions = {}): Promi
   let cursor: string | null = null
   let pages = 0
   const visited = new Set<string>()
+  const stalePages: number[] = []
 
   while (pages < MAX_PAGES) {
-    let raw: unknown
-    try {
-      raw = await fetchPage(cursor)
-    } catch (err) {
-      if (isRateLimited(err)) {
-        // 限流已由 http 层按 Retry-After 重试；此处再次尝试一次后中止
-        raw = await fetchPage(cursor).catch(() => {
-          throw new HttpError(429, 'rate limit persisted after retry', '', err.retryAfterMs)
-        })
-      } else {
-        throw err
-      }
-    }
-    const page = competitionListSchema.parse(raw)
+    // http 层已按 Retry-After 重试；仍失败则直接抛出，保留已有数据不覆盖
+    const raw = await fetchPage(cursor)
+    const pageResult = asPageResult(raw)
     pages += 1
+    if (pageResult.stale) stalePages.push(pages)
+    const page = competitionListSchema.parse(pageResult.body)
     for (const item of page.items) {
       if (!bySlug.has(item.slug)) bySlug.set(item.slug, normalize(item))
       if (seen[item.slug]) {
@@ -128,6 +139,8 @@ export async function discoverCompetitions(options: DiscoverOptions = {}): Promi
     seen: Object.keys(seen).length,
     newSeen: competitions.filter((c) => !previousSlugs.has(c.slug)).length,
     nextCursor: cursor,
+    boardStale: stalePages.length > 0,
+    stalePages,
     competitions,
   }
   writeJson(join(dir, 'discovered.json'), result)

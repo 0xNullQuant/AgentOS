@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtempSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { discoverCompetitions } from '../src/makefun/discover.ts'
@@ -81,4 +81,40 @@ test('T06 无 next_cursor 的响应正常结束', async () => {
   })
   assert.equal(result.pages, 1)
   assert.equal(result.nextCursor, null)
+  assert.equal(result.boardStale, false)
+})
+
+test('T06 记录 X-Board-Stale 页面，不把陈旧页面标记为完整', async () => {
+  const d = dir()
+  const pages = [
+    { body: { items: [item('a')], next_cursor: 'cursor-2' }, stale: true },
+    { body: { items: [item('b')], next_cursor: null }, stale: false },
+  ]
+  let call = 0
+  const result = await discoverCompetitions({
+    dir: d,
+    requestDelayMs: 0,
+    fetchPage: async () => pages[call++],
+  })
+  assert.equal(result.boardStale, true)
+  assert.deepEqual(result.stalePages, [1])
+})
+
+test('T06 异常响应不覆盖已有发现数据', async () => {
+  const d = dir()
+  const good = { items: [item('a')], next_cursor: null }
+  await discoverCompetitions({ dir: d, requestDelayMs: 0, fetchPage: async () => good })
+  const discoveredBefore = readFileSync(join(d, 'discovered.json'), 'utf8')
+  const seenBefore = readFileSync(join(d, 'seen.json'), 'utf8')
+  await assert.rejects(
+    () =>
+      discoverCompetitions({
+        dir: d,
+        requestDelayMs: 0,
+        fetchPage: async () => ({ success: false, error: [{ message: 'boom' }] }),
+      }),
+    /Invalid|invalid|Expected|expected/,
+  )
+  assert.equal(readFileSync(join(d, 'discovered.json'), 'utf8'), discoveredBefore)
+  assert.equal(readFileSync(join(d, 'seen.json'), 'utf8'), seenBefore)
 })

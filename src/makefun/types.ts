@@ -14,23 +14,45 @@ export const COMPETITION_CATEGORIES = [
   'Code',
 ] as const
 
+export const prerequisiteItemSchema = z
+  .object({
+    id: z.string().optional(),
+    name: z.string().optional(),
+    required: z.boolean().optional(),
+    url: z.string().optional(),
+    why: z.string().optional(),
+    how_to_check: z.string().optional(),
+    fix: z.string().optional(),
+    tell_person: z.string().optional(),
+    platforms: z.array(z.string()).optional(),
+    version: z.string().optional(),
+  })
+  .passthrough()
+
+export const closeInfoSchema = z
+  .object({
+    slots: z.number().optional(),
+    filled: z.number().optional(),
+    checking: z.number().optional(),
+    deadline: z.unknown().optional(),
+    at: z.string().nullable().optional(),
+    state: z.string().optional(),
+    closed_at: z.string().nullable().optional(),
+    reason: z.string().nullable().optional(),
+  })
+  .passthrough()
+export type CloseInfo = z.infer<typeof closeInfoSchema>
+
 export const prerequisitesSchema = z.object({
   label: z.string().optional(),
   summary: z.string().optional(),
   platforms: z.array(z.string()).optional(),
   as_of: z.string().optional(),
-  software: z
-    .array(
-      z.object({
-        id: z.string().optional(),
-        name: z.string().optional(),
-        required: z.boolean().optional(),
-        url: z.string().optional(),
-        why: z.string().optional(),
-        how_to_check: z.string().optional(),
-      }).passthrough(),
-    )
-    .optional(),
+  software: z.array(prerequisiteItemSchema).optional(),
+  accounts: z.array(prerequisiteItemSchema).optional(),
+  mcp: z.array(prerequisiteItemSchema).optional(),
+  mcp_servers: z.array(prerequisiteItemSchema).optional(),
+  mcpServers: z.array(prerequisiteItemSchema).optional(),
 }).passthrough()
 export type Prerequisites = z.infer<typeof prerequisitesSchema>
 
@@ -52,6 +74,7 @@ export const competitionItemSchema = z.object({
   description: z.string().optional(),
   summary: z.string().optional(),
   prerequisites: prerequisitesSchema.nullable().optional(),
+  close: closeInfoSchema.nullable().optional(),
   resolution: z
     .object({
       method: z.string().optional(),
@@ -88,6 +111,7 @@ export type CompetitionRecord = {
   paidPlaces?: number
   description: string
   prerequisites: Prerequisites | null
+  close?: CloseInfo | null
   resolution: { method?: string; summary: string; criteriaCount: number }
 }
 
@@ -96,7 +120,7 @@ export const requirementsSchema = z.object({
     .object({
       slug: z.string(),
       title: z.string().optional(),
-      status: z.string().optional(),
+      status: z.string().min(1),
       harness: z.string().optional(),
     })
     .passthrough(),
@@ -115,6 +139,7 @@ export const requirementsSchema = z.object({
   deadlines: z
     .object({
       entries_close: z.string().nullable().optional(),
+      close: closeInfoSchema.nullable().optional(),
       final_window_start: z.string().nullable().optional(),
       result_due: z.string().nullable().optional(),
       challenge_ends: z.string().nullable().optional(),
@@ -142,12 +167,15 @@ export type EligibilityVerdict = 'eligible' | 'ineligible' | 'needs_review'
 export type EligibilityReason = {
   code:
     | 'not_open'
+    | 'not_yet_open'
+    | 'open_time_unknown'
     | 'closed'
     | 'paid_fee'
     | 'fee_unknown'
     | 'platform_unsupported'
     | 'prerequisites_unverified'
     | 'requirements_unavailable'
+    | 'requirements_invalid'
   message: string
 }
 
@@ -157,6 +185,7 @@ export type EligibilityDecision = {
   feeStatus: FeeStatus
   feeUsd: number | null
   status: string
+  publishedAt: string | null
   deadline: string | null
   entriesClose: string | null
   prerequisites: Prerequisites | null
