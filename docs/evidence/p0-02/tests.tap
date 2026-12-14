@@ -1,0 +1,118 @@
+TAP version 13
+# Subtest: new process finds a task after executor exits between start and completion
+ok 1 - new process finds a task after executor exits between start and completion
+  ---
+  duration_ms: 174.877459
+  type: 'test'
+  ...
+# Subtest: completed work can be located and resumed across two independent processes
+ok 2 - completed work can be located and resumed across two independent processes
+  ---
+  duration_ms: 379.141666
+  type: 'test'
+  ...
+# Subtest: unknown or potentially active jobs are never declared interrupted
+ok 3 - unknown or potentially active jobs are never declared interrupted
+  ---
+  duration_ms: 43.989708
+  type: 'test'
+  ...
+# Subtest: paused work stays paused across scans without retries
+ok 4 - paused work stays paused across scans without retries
+  ---
+  duration_ms: 41.087958
+  type: 'test'
+  ...
+# Subtest: invalid, linked or mismatched records are isolated from valid ones
+ok 5 - invalid, linked or mismatched records are isolated from valid ones
+  ---
+  duration_ms: 42.768958
+  type: 'test'
+  ...
+# Subtest: JSONL partial, CRLF, blank and joined events
+ok 6 - JSONL partial, CRLF, blank and joined events
+  ---
+  duration_ms: 1.161083
+  type: 'test'
+  ...
+# Subtest: trailing line, stdout isolated from stderr, real usage fields
+ok 7 - trailing line, stdout isolated from stderr, real usage fields
+  ---
+  duration_ms: 46.359541
+  type: 'test'
+  ...
+# Subtest: unknown usage is null
+ok 8 - unknown usage is null
+  ---
+  duration_ms: 41.056666
+  type: 'test'
+  ...
+# Subtest: invalid -> failed
+ok 9 - invalid -> failed
+  ---
+  duration_ms: 40.208041
+  type: 'test'
+  ...
+# Subtest: quota -> paused
+ok 10 - quota -> paused
+  ---
+  duration_ms: 41.076625
+  type: 'test'
+  ...
+# Subtest: empty -> failed
+ok 11 - empty -> failed
+  ---
+  duration_ms: 47.923334
+  type: 'test'
+  ...
+# Subtest: exit -> failed
+ok 12 - exit -> failed
+  ---
+  duration_ms: 39.726583
+  type: 'test'
+  ...
+# Subtest: cancel running process
+ok 13 - cancel running process
+  ---
+  duration_ms: 41.440708
+  type: 'test'
+  ...
+# Subtest: timeout
+ok 14 - timeout
+  ---
+  duration_ms: 254.11175
+  type: 'test'
+  ...
+# Subtest: parallel workspaces and disk resume
+ok 15 - parallel workspaces and disk resume
+  ---
+  duration_ms: 243.955916
+  type: 'test'
+  ...
+# Subtest: credential filtering and failure types
+ok 16 - credential filtering and failure types
+  ---
+  duration_ms: 0.401458
+  type: 'test'
+  ...
+# Subtest: reject a changed page before browser checks or review
+ok 17 - reject a changed page before browser checks or review
+  ---
+  duration_ms: 3.541959
+  type: 'test'
+  ...
+# Subtest: reject a symbolic link outside a developer directory
+ok 18 - reject a symbolic link outside a developer directory
+  ---
+  duration_ms: 0.792042
+  type: 'test'
+  ...
+1..18
+# tests 18
+# suites 0
+# pass 18
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 892.810959

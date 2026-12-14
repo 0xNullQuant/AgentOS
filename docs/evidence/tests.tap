@@ -1,0 +1,88 @@
+TAP version 13
+# Subtest: JSONL partial, CRLF, blank and joined events
+ok 1 - JSONL partial, CRLF, blank and joined events
+  ---
+  duration_ms: 1.384417
+  type: 'test'
+  ...
+# Subtest: trailing line, stdout isolated from stderr, real usage fields
+ok 2 - trailing line, stdout isolated from stderr, real usage fields
+  ---
+  duration_ms: 44.201583
+  type: 'test'
+  ...
+# Subtest: unknown usage is null
+ok 3 - unknown usage is null
+  ---
+  duration_ms: 41.613791
+  type: 'test'
+  ...
+# Subtest: invalid -> failed
+ok 4 - invalid -> failed
+  ---
+  duration_ms: 41.096083
+  type: 'test'
+  ...
+# Subtest: quota -> paused
+ok 5 - quota -> paused
+  ---
+  duration_ms: 42.003542
+  type: 'test'
+  ...
+# Subtest: empty -> failed
+ok 6 - empty -> failed
+  ---
+  duration_ms: 41.257
+  type: 'test'
+  ...
+# Subtest: exit -> failed
+ok 7 - exit -> failed
+  ---
+  duration_ms: 40.124667
+  type: 'test'
+  ...
+# Subtest: cancel running process
+ok 8 - cancel running process
+  ---
+  duration_ms: 39.087958
+  type: 'test'
+  ...
+# Subtest: timeout
+ok 9 - timeout
+  ---
+  duration_ms: 255.216334
+  type: 'test'
+  ...
+# Subtest: parallel workspaces and disk resume
+ok 10 - parallel workspaces and disk resume
+  ---
+  duration_ms: 250.579041
+  type: 'test'
+  ...
+# Subtest: credential filtering and failure types
+ok 11 - credential filtering and failure types
+  ---
+  duration_ms: 0.470125
+  type: 'test'
+  ...
+# Subtest: reject a changed page before browser checks or review
+ok 12 - reject a changed page before browser checks or review
+  ---
+  duration_ms: 4.452583
+  type: 'test'
+  ...
+# Subtest: reject a symbolic link outside a developer directory
+ok 13 - reject a symbolic link outside a developer directory
+  ---
+  duration_ms: 0.8745
+  type: 'test'
+  ...
+1..13
+# tests 13
+# suites 0
+# pass 13
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 890.598166

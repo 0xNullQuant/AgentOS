@@ -1,0 +1,735 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>夜航气象 · 城市天气</title>
+  <style>
+    :root {
+      font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+      color: #edf2fa;
+      color-scheme: dark;
+      background: #0a101b;
+      font-synthesis: none;
+      --number-font: "Avenir Next", "Segoe UI", system-ui, sans-serif;
+      --muted: #9daac0;
+      --line: #283449;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-width: 0;
+      background:
+        radial-gradient(ellipse at 79% -22%, #22304c 0%, transparent 54%),
+        radial-gradient(ellipse at 0% 74%, #141e32 0%, transparent 53%),
+        #0a101b;
+      --accent: #ffd0a2;
+      --accent-bg: #332b31;
+      --land-light: #48435b;
+      --land-rim: #eaa88a;
+    }
+    body[data-condition="rain"] {
+      --accent: #a7d8fd;
+      --accent-bg: #213448;
+      --land-light: #304d68;
+      --land-rim: #9abadf;
+    }
+    body[data-condition="cloud"] {
+      --accent: #d3c7ff;
+      --accent-bg: #302c48;
+      --land-light: #464878;
+      --land-rim: #b1a5e5;
+    }
+
+    button { font: inherit; }
+    svg { display: block; }
+    h1, h2, p, ol, dl, dd { margin: 0; }
+    .shell { width: min(1120px, calc(100% - 80px)); margin-inline: auto; }
+    .masthead {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 90px;
+      gap: 12px;
+      border-bottom: 1px solid var(--line);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 40px;
+      height: 40px;
+      flex: none;
+      color: #ffd0a2;
+      background: #282630;
+      border: 1px solid #4a3c40;
+      border-radius: 12px;
+    }
+    .brand-name { font-size: 17px; font-weight: 650; letter-spacing: .13em; }
+    .sample {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 11px;
+      border: 1px solid #39455a;
+      border-radius: 99px;
+      color: #c9d1df;
+      background: #151f30;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    .sample::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #fdc795;
+      box-shadow: 0 0 9px #fdc79570;
+    }
+    .location-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 16px;
+      margin: 27px 0 20px;
+    }
+    h1 { font-size: clamp(26px, 3.2vw, 38px); line-height: 1.18; font-weight: 650; letter-spacing: .035em; }
+    .observed-at { margin-top: 8px; color: var(--muted); font-size: 13px; letter-spacing: .045em; }
+    .observed-at time { font-family: var(--number-font); font-variant-numeric: tabular-nums; }
+    .city-picker {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      width: 288px;
+      padding: 4px;
+      gap: 4px;
+      background: #101827;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+    }
+    .city-picker button {
+      padding: 8px 6px;
+      min-width: 0;
+      cursor: pointer;
+      border: 1px solid transparent;
+      border-radius: 9px;
+      background: transparent;
+      color: #b4bfd0;
+      font-size: 14px;
+      line-height: 1.4;
+      white-space: nowrap;
+    }
+    .city-picker button:hover { background: #202a3c; color: #fff; }
+    .city-picker button[aria-pressed="true"] {
+      color: var(--accent);
+      background: var(--accent-bg);
+      border-color: color-mix(in srgb, var(--accent), transparent 72%);
+      font-weight: 650;
+    }
+    .city-picker button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    .overview { display: grid; grid-template-columns: minmax(0, 2.12fr) minmax(0, 1fr); gap: 18px; }
+    .panel {
+      min-width: 0;
+      border: 1px solid var(--line);
+      border-radius: 19px;
+      background: linear-gradient(145deg, #172235, #101928 76%);
+    }
+    .current {
+      position: relative;
+      isolation: isolate;
+      display: flex;
+      min-height: 330px;
+      overflow: hidden;
+      background: linear-gradient(125deg, #182336 3%, #101a2b 58%, #17243b);
+    }
+    .weather-art { position: absolute; inset: 0 0 0 15%; z-index: -2; overflow: hidden; }
+    .weather-art > svg { width: 100%; height: 100%; }
+    .current::after {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      inset: 0;
+      background: linear-gradient(90deg, #151f32 5%, #151f32f0 23%, #151f3250 48%, transparent 70%);
+      pointer-events: none;
+    }
+    .current-info { display: flex; flex-direction: column; align-items: flex-start; padding: 31px 0 28px 33px; }
+    .location {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      color: #d6deed;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: .095em;
+    }
+    .location svg { color: var(--accent); flex: none; }
+    .temperature {
+      display: flex;
+      align-items: flex-start;
+      margin: 17px 0 2px -4px;
+      color: #f5f7fd;
+      font: 500 110px/.95 var(--number-font);
+      letter-spacing: -.072em;
+      font-variant-numeric: tabular-nums;
+    }
+    .temperature .degree { margin: .08em 0 0 .16em; font-size: .53em; letter-spacing: 0; }
+    .condition { font-size: 23px; font-weight: 650; letter-spacing: .064em; }
+    .temperature-detail { display: flex; flex-wrap: wrap; gap: 4px 17px; margin-top: auto; color: #c3cdde; font-size: 13px; }
+    .temperature-detail strong { color: #f1f4fc; font-weight: 550; font-family: var(--number-font); }
+
+    .sky-scene { display: none; }
+    [data-weather="clear"] .clear-scene,
+    [data-weather="rain"] .rain-scene,
+    [data-weather="cloud"] .cloud-scene { display: inline; }
+    [data-weather="rain"] .stars { opacity: .13; }
+    [data-weather="cloud"] .stars { opacity: .55; }
+    .sunlight { transform-origin: 411px 137px; animation: sunlight 7s ease-in-out infinite alternate; }
+    .twinkle { animation: twinkle 4s ease-in-out infinite alternate; }
+    .rain-streaks { animation: rain-fall 1.4s linear infinite; }
+    .rain-streaks.delayed { animation-delay: -.64s; animation-duration: 1.8s; }
+    .cloud-front { animation: drift 9s ease-in-out infinite alternate; }
+    .cloud-back { animation: drift 13s ease-in-out infinite alternate-reverse; }
+    @keyframes sunlight { from { transform: scale(.96); opacity: .72; } to { transform: scale(1.09); opacity: 1; } }
+    @keyframes twinkle { from { opacity: .35; } to { opacity: .95; } }
+    @keyframes rain-fall {
+      from { transform: translate(10px, -32px); opacity: 0; }
+      25%, 70% { opacity: .86; }
+      to { transform: translate(-16px, 46px); opacity: 0; }
+    }
+    @keyframes drift { from { transform: translate(-11px, 1px); } to { transform: translate(13px, -4px); } }
+    @media (prefers-reduced-motion: reduce) {
+      .sunlight, .twinkle, .rain-streaks, .cloud-front, .cloud-back { animation: none; }
+    }
+
+    .metrics { padding: 23px 23px 15px; }
+    .panel-title { font-size: 17px; line-height: 1.45; font-weight: 650; letter-spacing: .055em; }
+    .metric-list { margin-top: 12px; }
+    .metric {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 10px;
+      min-height: 60px;
+      border-top: 1px solid var(--line);
+    }
+    .metric:first-child { border-top: 0; }
+    .metric-icon {
+      display: grid;
+      place-items: center;
+      width: 33px;
+      height: 33px;
+      border: 1px solid #394457;
+      border-radius: 9px;
+      background: #202b3e;
+      color: var(--accent);
+    }
+    .metric dt { display: flex; align-items: center; gap: 10px; color: #c2cee0; font-size: 13px; min-width: 0; }
+    .metric-icon { flex: none; }
+    .metric dd { display: flex; align-items: baseline; gap: 5px; white-space: nowrap; }
+    .metric strong { font: 600 20px/1 var(--number-font); font-variant-numeric: tabular-nums; }
+    .metric-unit { color: var(--muted); font: 13px/1 var(--number-font); }
+
+    .trend { margin-top: 18px; padding: 21px 24px 19px; }
+    .trend-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .trend-caption { margin-top: 4px; color: var(--muted); font-size: 12px; }
+    .trend-change {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--accent);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    .trend-change svg { flex: none; }
+    .trend-change strong { font: 650 16px/1 var(--number-font); }
+    .chart {
+      --plot-height: 119px;
+      position: relative;
+      margin-top: 13px;
+    }
+    .chart-svg { position: absolute; top: 0; width: 100%; height: var(--plot-height); overflow: visible; }
+    .guide { stroke: #304058; stroke-width: 1; vector-effect: non-scaling-stroke; }
+    .curve {
+      stroke: var(--accent);
+      stroke-width: 2;
+      stroke-linecap: round;
+      vector-effect: non-scaling-stroke;
+      fill: none;
+    }
+    .chart-points {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      padding: 0;
+      list-style: none;
+    }
+    .chart-point { position: relative; height: calc(var(--plot-height) + 27px); text-align: center; }
+    .chart-value {
+      position: absolute;
+      top: calc(var(--plot-height) * var(--point-ratio));
+      left: 50%;
+      transform: translate(-50%, calc(-100% - 7px));
+      color: #eaedf7;
+      font: 650 15px/1 var(--number-font);
+      white-space: nowrap;
+    }
+    .chart-value::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: calc(100% + 7px);
+      width: 7px;
+      height: 7px;
+      border: 1.5px solid var(--accent);
+      border-radius: 50%;
+      background: #172236;
+      transform: translate(-50%, -50%);
+    }
+    .chart-point time {
+      position: absolute;
+      inset: auto 0 0;
+      color: var(--muted);
+      font: 500 13px/20px var(--number-font);
+      font-variant-numeric: tabular-nums;
+    }
+    .chart-point:first-child time, .chart-point:first-child .chart-value { color: var(--accent); }
+    .chart-point:first-child .chart-value::after { background: var(--accent); }
+
+    .footnote { margin: 15px 0 20px; color: var(--muted); font-size: 12px; letter-spacing: .025em; }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    @media (max-width: 760px) {
+      .shell { width: calc(100% - 36px); }
+      .masthead { min-height: 68px; }
+      .brand-mark { width: 34px; height: 34px; border-radius: 10px; }
+      .brand-mark svg { width: 21px; height: 21px; }
+      .brand { gap: 9px; }
+      .brand-name { font-size: 15px; }
+      .location-bar { margin: 17px 0 13px; align-items: stretch; flex-direction: column; gap: 13px; }
+      .observed-at { margin-top: 4px; font-size: 12px; }
+      .city-picker { width: 100%; }
+      .city-picker button { min-height: 34px; padding-block: 6px; font-size: 13px; }
+      .overview { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+      .panel { border-radius: 15px; }
+      .current { min-height: 220px; }
+      .current-info { padding: 20px 0 17px 19px; }
+      .location { font-size: 13px; }
+      .temperature { font-size: 80px; margin-top: 11px; }
+      .condition { font-size: 19px; }
+      .weather-art { left: 14%; }
+      .current::after { background: linear-gradient(90deg, #151f32 3%, #151f32ec 15%, #151f3266 37%, transparent 64%); }
+      .temperature-detail { font-size: 12px; gap: 3px 11px; }
+      .metrics { padding: 12px 13px 8px; }
+      .panel-title { font-size: 15px; }
+      .metric-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 6px; column-gap: 13px; }
+      .metric { min-height: 42px; gap: 5px; }
+      .metric:nth-child(2) { border-top: 0; }
+      .metric-icon { width: 26px; height: 26px; border-radius: 7px; }
+      .metric-icon svg { width: 15px; height: 15px; }
+      .metric dt { gap: 5px; font-size: 12px; }
+      .metric dd { gap: 3px; }
+      .metric strong { font-size: 15px; }
+      .metric-unit { font-size: 10px; }
+      .trend { margin-top: 12px; padding: 13px 12px 11px; }
+      .trend-change strong { font-size: 14px; }
+      .chart { --plot-height: 82px; margin-top: 8px; }
+      .chart-value { font-size: 13px; }
+      .chart-point time { font-size: 11px; }
+      .chart-point { height: calc(var(--plot-height) + 22px); }
+      .footnote { margin: 11px 0 15px; font-size: 11px; }
+    }
+    @media (max-width: 355px) {
+      .shell { width: calc(100% - 24px); }
+      .metric-list { column-gap: 8px; }
+      .metric dt { gap: 3px; font-size: 11px; }
+      .metric { gap: 3px; }
+    }
+    .chart { margin-left: 32px; }
+    .scale { position: absolute; left: -32px; height: var(--plot-height); font: 12px/1 var(--number-font); color: var(--muted); }
+    .scale span { position:absolute; transform:translateY(-50%); }
+    .scale span:nth-child(1) { top: 25%; }
+    .scale span:nth-child(2) { top: 54.1667%; }
+    .scale span:nth-child(3) { top: 83.3333%; }
+    .chart-point { height: calc(var(--plot-height) + 43px); }
+    .chart-point time { bottom: 18px; white-space: nowrap; }
+    .chart-point time::after { content: attr(data-tag); position:absolute; left:0; right:0; top:100%; font-size:12px; }
+    .chart-point time span:last-child { display:none; }
+    @media (max-width: 760px) {
+      .chart { --plot-height: 110px; margin-left: 26px; }
+      .scale { left:-26px; }
+      .metric-unit, .footnote, .chart-point time { font-size:12px; }
+      .trend-change { gap:4px; }
+      .trend-caption { line-height:1.6; }
+    }
+    @media (max-width: 455px) {
+      .chart-point time span:first-child { display:none; }
+      .chart-point time span:last-child { display:inline; }
+      .trend-change svg { display:none; }
+    }
+    @media (max-width: 365px) {
+      .metric-icon { display:none; }
+      .trend-caption { font-size:11px; }
+    }
+  </style>
+</head>
+<body data-condition="clear">
+  <div class="shell">
+    <header class="masthead">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="25" height="25" viewBox="0 0 28 28" fill="none">
+            <circle cx="14" cy="14" r="9.1" stroke="currentColor" stroke-width="1.2" opacity=".55"/>
+            <path d="M3 14h4m14 0h4M14 3v4m0 14v4m0-11 4.6-5.6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+            <circle cx="14" cy="14" r="2.3" fill="currentColor"/>
+            <circle cx="20.5" cy="7.7" r="1.3" fill="currentColor"/>
+          </svg>
+        </span>
+        <span class="brand-name">夜航气象</span>
+      </div>
+      <span class="sample">固定模拟数据</span>
+    </header>
+
+    <main>
+      <div class="location-bar">
+        <div>
+          <h1>城市天气</h1>
+          <p class="observed-at"><time datetime="09-18">09 月 18 日</time> · <time datetime="18:00">18:00</time> 观测</p>
+        </div>
+        <div class="city-picker" role="group" aria-label="选择观测城市">
+          <button type="button" data-city="北京" aria-pressed="true">北京</button>
+          <button type="button" data-city="上海" aria-pressed="false">上海</button>
+          <button type="button" data-city="广州" aria-pressed="false">广州</button>
+        </div>
+      </div>
+
+      <div class="overview">
+        <section class="panel current" aria-labelledby="current-city">
+          <div class="weather-art" data-weather="clear" role="img" aria-label="晴天，低垂的太阳照亮山脊">
+            <svg viewBox="0 0 600 330" preserveAspectRatio="xMaxYMid slice" aria-hidden="true" focusable="false">
+              <defs>
+                <linearGradient id="clear-sky" x1="0" x2=".86" y1="0" y2="1" gradientUnits="objectBoundingBox">
+                  <stop stop-color="#121e34"/><stop offset=".6" stop-color="#292f4c"/><stop offset="1" stop-color="#63495b"/>
+                </linearGradient>
+                <linearGradient id="rain-sky" x1="0" x2=".87" y1="0" y2="1" gradientUnits="objectBoundingBox">
+                  <stop stop-color="#131e35"/><stop offset=".55" stop-color="#23374f"/><stop offset="1" stop-color="#385a70"/>
+                </linearGradient>
+                <linearGradient id="cloud-sky" x1="0" x2=".93" y1="0" y2="1" gradientUnits="objectBoundingBox">
+                  <stop stop-color="#131d35"/><stop offset=".62" stop-color="#30385b"/><stop offset="1" stop-color="#635e87"/>
+                </linearGradient>
+                <radialGradient id="sun-glow">
+                  <stop stop-color="#ffbd8e" stop-opacity=".72"/>
+                  <stop offset=".38" stop-color="#f2a282" stop-opacity=".4"/>
+                  <stop offset=".73" stop-color="#cb7c82" stop-opacity=".13"/>
+                  <stop offset="1" stop-color="#c47b87" stop-opacity="0"/>
+                </radialGradient>
+                <radialGradient id="rain-glow">
+                  <stop stop-color="#a2e2fb" stop-opacity=".47"/>
+                  <stop offset=".56" stop-color="#81badb" stop-opacity=".2"/>
+                  <stop offset="1" stop-color="#78b4de" stop-opacity="0"/>
+                </radialGradient>
+                <radialGradient id="cloud-glow">
+                  <stop stop-color="#d4c5ff" stop-opacity=".59"/>
+                  <stop offset=".5" stop-color="#a99cdc" stop-opacity=".26"/>
+                  <stop offset="1" stop-color="#a99cdc" stop-opacity="0"/>
+                </radialGradient>
+                <linearGradient id="sun-disc" x1=".3" x2=".66" y1="0" y2="1" gradientUnits="objectBoundingBox">
+                  <stop stop-color="#fff0cb"/><stop offset=".55" stop-color="#ffd0a1"/><stop offset="1" stop-color="#fa9e83"/>
+                </linearGradient>
+                <linearGradient id="rain-cloud" x1=".44" x2=".54" y1="0" y2="1" gradientUnits="objectBoundingBox">
+                  <stop stop-color="#a9c7dd"/><stop offset=".53" stop-color="#7299b6"/><stop offset="1" stop-color="#44637f"/>
+                </linearGradient>
+                <linearGradient id="cloud-lavender" x1=".4" x2=".59" y1="0" y2="1" gradientUnits="objectBoundingBox">
+                  <stop stop-color="#dbd6f5"/><stop offset=".49" stop-color="#a6a6d0"/><stop offset="1" stop-color="#6c729d"/>
+                </linearGradient>
+                <linearGradient id="cloud-dusk" x1="0" x2=".7" y1="0" y2="1" gradientUnits="objectBoundingBox">
+                  <stop stop-color="#ada6d4"/><stop offset="1" stop-color="#656a97"/>
+                </linearGradient>
+                <linearGradient id="distant-land" x1="0" x2="0" y1="0" y2="1" gradientUnits="objectBoundingBox">
+                  <stop stop-color="var(--land-light)"/><stop offset="1" stop-color="#192437"/>
+                </linearGradient>
+                <linearGradient id="near-land" x1="0" x2=".2" y1="0" y2="1" gradientUnits="objectBoundingBox">
+                  <stop stop-color="#28324a"/><stop offset="1" stop-color="#10182a"/>
+                </linearGradient>
+                <pattern id="sky-grid" width="31" height="31" patternUnits="userSpaceOnUse">
+                  <path d="M31 0H0V31" fill="none" stroke="#bdcbea" stroke-width=".7" opacity=".13"/>
+                </pattern>
+              </defs>
+
+              <rect class="sky-scene clear-scene" width="600" height="330" fill="url(#clear-sky)"/>
+              <rect class="sky-scene rain-scene" width="600" height="330" fill="url(#rain-sky)"/>
+              <rect class="sky-scene cloud-scene" width="600" height="330" fill="url(#cloud-sky)"/>
+              <rect x="155" width="445" height="330" fill="url(#sky-grid)"/>
+              <g class="stars" fill="#e9edff" opacity=".68">
+                <circle cx="274" cy="58" r="1.05"/><circle cx="315" cy="88" r=".65"/>
+                <circle cx="352" cy="33" r=".8"/><circle cx="447" cy="52" r=".65"/>
+                <circle cx="497" cy="34" r="1.15"/><circle cx="546" cy="76" r="1.1"/>
+                <circle cx="572" cy="47" r=".7"/><circle cx="523" cy="109" r=".7"/>
+                <circle cx="552" cy="165" r=".85"/><circle cx="301" cy="163" r=".9"/>
+                <circle cx="234" cy="115" r=".65"/><circle cx="586" cy="139" r=".8"/>
+                <path class="twinkle" d="M317 33l1 4 4 1-4 1-1 4-1-4-4-1 4-1zm228 82 .7 2.8 2.8.7-2.8.7-.7 2.8-.7-2.8-2.8-.7 2.8-.7z"/>
+              </g>
+              <g fill="none" stroke="#d6def4" stroke-width=".7">
+                <circle cx="411" cy="137" r="82" opacity=".22"/>
+                <circle cx="411" cy="137" r="103" opacity=".28" stroke-dasharray="1 5"/>
+                <circle cx="411" cy="137" r="124" opacity=".14"/>
+                <path d="M411 9v16m0 224v16m-129-128h16m226 0h16" opacity=".42"/>
+                <path d="M277 137h-29m331 0h-34M411 274v18" opacity=".17"/>
+                <path d="M564 24h13v13m-13 174h13v-13" opacity=".46"/>
+              </g>
+
+              <g class="sky-scene clear-scene">
+                <ellipse class="sunlight" cx="411" cy="137" rx="180" ry="149" fill="url(#sun-glow)"/>
+                <ellipse cx="420" cy="215" rx="234" ry="47" fill="url(#sun-glow)" opacity=".67"/>
+                <circle cx="411" cy="137" r="59" fill="url(#sun-disc)" stroke="#ffe5bf" stroke-opacity=".55"/>
+                <path d="M355 154h112m-102 17h92m-77 15h62" stroke="#fff1dc" stroke-opacity=".27" fill="none" stroke-linecap="round"/>
+                <path d="M265 199h88m120-4h91m-42 13h58m-186 5h100" stroke="#ffc6a9" stroke-opacity=".2" stroke-width=".75" stroke-linecap="round"/>
+              </g>
+
+              <g class="sky-scene rain-scene">
+                <ellipse cx="421" cy="155" rx="184" ry="145" fill="url(#rain-glow)"/>
+                <path d="M325 151c-20 0-25-25-8-34 6-3 13-3 18-1 7-23 35-32 53-19 11-7 29-4 39 5 14-15 41-14 53 2 19-4 36 9 35 25 0 13-10 22-23 22z" fill="#6e92ae" opacity=".47"/>
+                <path d="M345 161c-20 0-34-12-33-29 1-17 17-28 33-25 9-25 41-41 67-25 9 5 16 12 20 22 13-7 29-3 37 10 23-5 41 9 39 26-1 14-11 21-29 21z" fill="url(#rain-cloud)" stroke="#b9dcf2" stroke-opacity=".44"/>
+                <path d="M340 147c19 7 44 5 62 3 31-4 56 4 81-3" fill="none" stroke="#c2e4f3" stroke-opacity=".28" stroke-linecap="round"/>
+                <g fill="none" stroke="#bbecff" stroke-width="1.65" stroke-linecap="round">
+                  <path class="rain-streaks" d="m348 177-6 17m33-23-8 23m34-15-7 19m33-29-8 24m36-19-6 18m33-20-5 14"/>
+                  <path class="rain-streaks delayed" opacity=".56" d="m361 192-5 14m34-18-8 21m35-15-6 17m34-24-7 21m36-18-6 17"/>
+                </g>
+              </g>
+
+              <g class="sky-scene cloud-scene">
+                <ellipse cx="420" cy="151" rx="182" ry="143" fill="url(#cloud-glow)"/>
+                <circle cx="439" cy="116" r="49" fill="url(#sun-disc)" opacity=".84"/>
+                <g class="cloud-back">
+                  <path d="M396 150c-18 0-25-15-17-26 5-8 15-11 23-8 5-12 17-20 30-19 15 0 24 7 29 18 13-5 22-1 28 7 19-4 31 5 30 15-1 9-10 13-22 13z" fill="url(#cloud-dusk)" stroke="#d3c8ef" stroke-opacity=".42"/>
+                  <path d="M481 169h58m-71 7h46" stroke="#c8c1e9" stroke-opacity=".33" stroke-linecap="round"/>
+                </g>
+                <g class="cloud-front">
+                  <path d="M323 187c-18 0-31-11-29-24 2-14 16-24 31-21 5-14 17-25 33-26 19-2 35 7 42 21 13-5 27 1 33 11 21-4 37 6 37 19 0 12-12 20-29 20z" fill="url(#cloud-lavender)" stroke="#e0d9fb" stroke-opacity=".66"/>
+                  <path d="M320 175c30 5 48-1 76 0 14 0 27 2 47 0" fill="none" stroke="#eee8ff" stroke-opacity=".38" stroke-linecap="round"/>
+                  <path d="M311 198h87m-56 8h82" stroke="#d6cef0" stroke-opacity=".25" stroke-linecap="round"/>
+                </g>
+              </g>
+
+              <path d="M0 259l68-16 56 2 65-19 37 5 36 15 59-20 31 6 56-14 27 1 49 21 45-12 45 8 26-11v105H0z" fill="url(#distant-land)"/>
+              <path d="m189 226 37 5 36 15 59-20 31 6 56-14 27 1 49 21 45-12 45 8 26-11" fill="none" stroke="var(--land-rim)" stroke-opacity=".35" stroke-width=".8"/>
+              <path d="m166 287 72-17 58-5 53-21 29 2 39 16 24 2 40-10 43-7 38 12 38-7v78H166z" fill="url(#near-land)"/>
+              <path d="m296 265 53-21 29 2 39 16 24 2 40-10 43-7 38 12 38-7" fill="none" stroke="#a2a5c4" stroke-opacity=".24" stroke-width=".8"/>
+              <path d="m184 311 88-11 44-10 55 4 50-14 62 3 56-12 61 8v51H184z" fill="#121b2d" opacity=".92"/>
+              <path d="m316 290 55 4 50-14 62 3 56-12 61 8" fill="none" stroke="#7785a5" stroke-opacity=".25" stroke-width=".8"/>
+            </svg>
+          </div>
+
+          <div class="current-info">
+            <h2 class="location" id="current-city">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                <path d="M19 10c0 5-7 10-7 10s-7-5-7-10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.25"/>
+              </svg>
+              <span id="city-name">北京</span>
+            </h2>
+            <p class="temperature" data-temp><span id="temperature-number">26</span><span class="degree">°</span></p>
+            <p class="condition" id="condition-name">晴</p>
+            <p class="temperature-detail">
+              <span>体感 <strong id="feels-like">26°</strong></span>
+              <span>最高 <strong id="daily-high">28°</strong></span>
+              <span>最低 <strong id="daily-low">18°</strong></span>
+            </p>
+          </div>
+        </section>
+
+        <section class="panel metrics" aria-labelledby="metrics-title">
+          <h2 class="panel-title" id="metrics-title">观测指标</h2>
+          <dl class="metric-list">
+            <div class="metric">
+              <dt><span class="metric-icon" aria-hidden="true">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round">
+                  <path d="M12 3c1.6 3.4 6 7.2 6 11a6 6 0 0 1-12 0c0-3.8 4.4-7.6 6-11Z"/><path d="M9 14a3 3 0 0 0 2 2.8"/>
+                </svg>
+              </span>相对湿度</dt>
+              <dd><strong id="humidity">38</strong><span class="metric-unit">%</span></dd>
+            </div>
+            <div class="metric">
+              <dt><span class="metric-icon" aria-hidden="true">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round">
+                  <path d="M3 9h12a2.5 2.5 0 1 0-2.5-2.5M3 13h16a2 2 0 1 0-2-2M3 17h10a2.25 2.25 0 1 1-2.25 2.25"/>
+                </svg>
+              </span>风速</dt>
+              <dd><strong id="wind">11</strong><span class="metric-unit">km/h</span></dd>
+            </div>
+            <div class="metric">
+              <dt><span class="metric-icon" aria-hidden="true">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linejoin="round">
+                  <path d="M2.8 12S6 6.5 12 6.5s9.2 5.5 9.2 5.5-3.2 5.5-9.2 5.5S2.8 12 2.8 12Z"/><circle cx="12" cy="12" r="2.5"/>
+                </svg>
+              </span>能见度</dt>
+              <dd><strong id="visibility">20</strong><span class="metric-unit">km</span></dd>
+            </div>
+            <div class="metric">
+              <dt><span class="metric-icon" aria-hidden="true">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M5 18a8 8 0 1 1 14 0H5Zm7-8v1m-4.5 1.2.7.6m3.8 2.7 3.7-3.9"/>
+                </svg>
+              </span>气压</dt>
+              <dd><strong id="pressure">1017</strong><span class="metric-unit">hPa</span></dd>
+            </div>
+          </dl>
+        </section>
+      </div>
+
+      <section class="panel trend" data-trend aria-labelledby="trend-title">
+        <div class="trend-header">
+          <div>
+            <h2 class="panel-title" id="trend-title">逐小时温度</h2>
+            <p class="trend-caption">当前观测与未来 7 小时 · °C</p>
+          </div>
+          <p class="trend-change">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m2 4 4 4 3-2 5 6m-4 0h4V8"/>
+            </svg>
+            至次日 01:00 <strong id="trend-change">−7°</strong>
+          </p>
+        </div>
+        <div class="chart">
+          <div class="scale" aria-hidden="true"><span>30°</span><span>25°</span><span>20°</span></div>
+          <svg class="chart-svg" viewBox="0 0 800 120" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+            <defs>
+              <linearGradient id="chart-fill" x1="0" x2="0" y1="0" y2="1" gradientUnits="objectBoundingBox">
+                <stop stop-color="var(--accent)" stop-opacity=".25"/><stop offset="1" stop-color="var(--accent)" stop-opacity=".015"/>
+              </linearGradient>
+            </defs>
+            <path class="guide" d="M0 30H800M0 65H800M0 100H800" stroke-dasharray="2 5"/>
+            <path class="guide" d="M0 120H800"/>
+            <path id="curve-area" fill="url(#chart-fill)"/>
+            <path id="curve-line" class="curve"/>
+          </svg>
+          <ol class="chart-points" id="chart-points" role="list"></ol>
+        </div>
+      </section>
+      <p class="footnote">观测与预报时间均为北京时间（UTC+8）</p>
+      <p class="sr-only" id="city-announcement" role="status"></p>
+    </main>
+  </div>
+
+  <script>
+    const cities = {
+      北京: {
+        condition: "clear", description: "晴", artwork: "晴天，低垂的太阳照亮山脊",
+        temperature: 26, feelsLike: 26, high: 28, low: 18,
+        humidity: 38, wind: 11, visibility: 20, pressure: 1017,
+        hourly: [26, 25, 23, 22, 21, 20, 19, 19]
+      },
+      上海: {
+        condition: "rain", description: "雨", artwork: "雨云低垂，雨丝落向远山",
+        temperature: 21, feelsLike: 20, high: 24, low: 19,
+        humidity: 91, wind: 17, visibility: 6, pressure: 1009,
+        hourly: [21, 20, 20, 21, 22, 21, 20, 20]
+      },
+      广州: {
+        condition: "cloud", description: "多云", artwork: "层云缓缓飘过，在夕阳前交叠",
+        temperature: 30, feelsLike: 34, high: 32, low: 26,
+        humidity: 73, wind: 9, visibility: 14, pressure: 1011,
+        hourly: [30, 30, 29, 28, 28, 27, 28, 27]
+      }
+    };
+
+    const hours = ["18:00", "19:00", "20:00", "21:00", "22:00", "23:00", "00:00", "01:00"];
+    const cityButtons = document.querySelectorAll("button[data-city]");
+    const weather = document.querySelector("[data-weather]");
+    const byId = (id) => document.getElementById(id);
+    const degrees = (value) => value + "°";
+
+    const chartPoints = hours.map((hour) => {
+      const item = document.createElement("li");
+      const time = document.createElement("time");
+      const value = document.createElement("span");
+      item.className = "chart-point";
+      time.dateTime = hour;
+      const tag = hour === "18:00" ? "观测" : hour < "18:00" ? "次日" : "";
+      time.setAttribute("aria-label", tag + hour);
+      time.dataset.tag = tag;
+      const full = document.createElement("span");
+      full.textContent = hour;
+      const compact = document.createElement("span");
+      compact.textContent = hour.slice(0,2) + "时";
+      time.append(full,compact);
+      value.className = "chart-value";
+      item.append(time, " ", value);
+      byId("chart-points").append(item);
+      return { item, value };
+    });
+
+    function renderTrend(temperatures) {
+      // Fixed grid across cities: 30, 25 and 20 °C align with y=30, 65 and 100.
+      const step = 800 / hours.length;
+
+      const points = temperatures.map((temperature, index) => {
+        const x = step * (index + .5);
+        const y = 30 + (30 - temperature) * 7;
+        chartPoints[index].value.textContent = degrees(temperature);
+        chartPoints[index].item.style.setProperty("--point-ratio", y / 120);
+        return { x, y };
+      });
+
+      const first = points[0];
+      const last = points.at(-1);
+      let curve = "M" + first.x + " " + first.y;
+      for (let index = 1; index < points.length; index += 1) {
+        const previous = points[index - 1];
+        const current = points[index];
+        const middle = (previous.x + current.x) / 2;
+        curve += " C" + middle + " " + previous.y + " " + middle + " " + current.y + " " + current.x + " " + current.y;
+      }
+      byId("curve-line").setAttribute("d", curve);
+      byId("curve-area").setAttribute("d", curve + " L" + last.x + " 120 H" + first.x + " Z");
+
+      const change = temperatures.at(-1) - temperatures[0];
+      const sign = change < 0 ? "−" : change > 0 ? "+" : "";
+      byId("trend-change").textContent = sign + degrees(Math.abs(change));
+    }
+
+    function selectCity(city, announce = false) {
+      const data = cities[city];
+      document.body.dataset.condition = data.condition;
+      weather.dataset.weather = data.condition;
+      weather.setAttribute("aria-label", data.artwork);
+      byId("city-name").textContent = city;
+      byId("temperature-number").textContent = data.temperature;
+      byId("condition-name").textContent = data.description;
+      byId("feels-like").textContent = degrees(data.feelsLike);
+      byId("daily-high").textContent = degrees(data.high);
+      byId("daily-low").textContent = degrees(data.low);
+      byId("humidity").textContent = data.humidity;
+      byId("wind").textContent = data.wind;
+      byId("visibility").textContent = data.visibility;
+      byId("pressure").textContent = data.pressure;
+      cityButtons.forEach((button) => {
+        button.setAttribute("aria-pressed", String(button.dataset.city === city));
+      });
+      renderTrend(data.hourly);
+      if (announce) {
+        byId("city-announcement").textContent = city + "，" + data.description + "，" + data.temperature + " 摄氏度。逐小时温度已更新。";
+      }
+    }
+
+    cityButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        if (button.getAttribute("aria-pressed") !== "true") {
+          selectCity(button.dataset.city, true);
+        }
+      });
+    });
+    selectCity("北京");
+  </script>
+</body>
+</html>

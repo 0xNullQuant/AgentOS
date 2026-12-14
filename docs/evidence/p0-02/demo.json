@@ -1,0 +1,12 @@
+{
+  "cmd": "demo",
+  "ok": true,
+  "result": {
+    "pair": [
+      "80771eef-11fa-49ce-948d-496cf26ef4e7",
+      "7c69e3e0-beb9-4ce2-a8fe-4640847b8549"
+    ],
+    "resumed": "194130d3-131b-45be-b30f-d81d2d5fc7c3",
+    "cancelled": "72f6dc58-c760-423d-bc3d-495000ed4fe3"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "records": [
+    {
+      "batch": "p0-2IUS6D",
+      "id": "17e9b704-4912-4e77-bf7f-ed30a28d4235",
+      "role": "A",
+      "mode": "live",
+      "workspace": "A",
+      "workspaceAvailable": true,
+      "status": "completed",
+      "observed": "completed",
+      "hasSession": true,
+      "started": 1797237941561,
+      "ended": 1797237960650
+    }
+  ],
+  "unreadable": []
+}

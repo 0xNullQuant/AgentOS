@@ -1,0 +1,81 @@
+[
+  {
+    "batch": "p0-2IUS6D",
+    "id": "ff455a65-1e99-4eca-8563-a9116f8b6d4d",
+    "role": "cancel",
+    "mode": "live",
+    "workspace": "cancel",
+    "workspaceAvailable": true,
+    "status": "cancelled",
+    "observed": "cancelled",
+    "hasSession": true,
+    "started": 1797237968732,
+    "ended": 1797237969994
+  },
+  {
+    "batch": "p0-2IUS6D",
+    "id": "4c6911de-4794-49ad-b5b7-66f1d5ed25ef",
+    "role": "A",
+    "mode": "live",
+    "workspace": "A",
+    "workspaceAvailable": true,
+    "status": "completed",
+    "observed": "completed",
+    "hasSession": true,
+    "parent": "17e9b704-4912-4e77-bf7f-ed30a28d4235",
+    "started": 1797237960651,
+    "ended": 1797237968702
+  },
+  {
+    "batch": "p0-2IUS6D",
+    "id": "0351fa0c-5517-4a4b-9a4f-8051cd3f2ced",
+    "role": "B",
+    "mode": "live",
+    "workspace": "B",
+    "workspaceAvailable": true,
+    "status": "completed",
+    "observed": "completed",
+    "hasSession": true,
+    "started": 1797237941599,
+    "ended": 1797237959968
+  },
+  {
+    "batch": "p0-2IUS6D",
+    "id": "17e9b704-4912-4e77-bf7f-ed30a28d4235",
+    "role": "A",
+    "mode": "live",
+    "workspace": "A",
+    "workspaceAvailable": true,
+    "status": "completed",
+    "observed": "completed",
+    "hasSession": true,
+    "started": 1797237941561,
+    "ended": 1797237960650
+  },
+  {
+    "batch": "p0-2IUS6D",
+    "id": "75b68db3-21df-4224-918d-54eb28f9a12d",
+    "role": "login",
+    "mode": "live",
+    "workspace": "check2",
+    "workspaceAvailable": true,
+    "status": "completed",
+    "observed": "completed",
+    "hasSession": true,
+    "started": 1797237922510,
+    "ended": 1797237941519
+  },
+  {
+    "batch": "p0-2IUS6D",
+    "id": "101bf719-66bf-4b74-9c39-eaeb7d5480dc",
+    "role": "login",
+    "mode": "live",
+    "workspace": "check1",
+    "workspaceAvailable": true,
+    "status": "completed",
+    "observed": "completed",
+    "hasSession": true,
+    "started": 1797237899909,
+    "ended": 1797237922473
+  }
+]

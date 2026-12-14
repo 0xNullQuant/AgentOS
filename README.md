@@ -1,0 +1,68 @@
+# AgentOS · P0
+
+目标是通过可复用的七角色工作流，完成 make.fun 免费编程比赛的自动发现、开发、测试、评审、提交和结果跟踪。P0 仅验证执行器，不接入平台，不发布仓库，不交易。
+
+开发、运行、测试和验收统一使用本机账户 `huangjunjun`。接手项目先读 [AGENTS.md](AGENTS.md)，每次开发结束必须同步[进度](docs/PROGRESS.md)、[任务状态](docs/TASKS.md)、[变更记录](docs/CHANGELOG.md)和[验收结果](docs/ACCEPTANCE.md)。更新后运行 `python3 scripts/handoff.py --write` 并用 `python3 scripts/handoff.py` 复核。
+
+[当前工作簿](AgentOS_V1.1_P0.xlsx)记录需求、任务依赖、技术架构和验收标准。AgentOS_V1.xlsx 为旧版计划。详见 [P0 实测](docs/P0.md)。交接时保留 docs、src、tests 和 examples，排除 .runs、node_modules 及本地凭据。
+
+## 选择运行环境与定位任务
+
+P0 已通过[本机验收](docs/ACCEPTANCE.md)。直接使用系统默认 Node 可能选中旧版本。以下入口优先使用 .nvmrc 指定的本机 NVM 版本，只调整本次进程的 PATH。
+
+    bash scripts/agentos.sh environment
+    bash scripts/agentos.sh doctor
+    bash scripts/agentos.sh recover
+    bash scripts/agentos.sh recover 17e9b704-4912-4e77-bf7f-ed30a28d4235
+
+`environment` 在 macOS 上比较带伪终端的交互式登录 zsh 和脱离终端的后台登录 zsh。报告只列出工具路径、版本、PATH 顺序差异和代理变量名，不列出代理值。两端需选中相同工具和 .nvmrc 版本，并支持 --no-daemon。
+
+`recover` 只读扫描本机 `.runs/p0-*/<任务 ID>/state.json`。可从不带参数的输出中选择本机任务 ID，示例 ID 仅适用于保留该批数据的机器。查询不创建任务、不调用模型、不重试。指定 ID 未唯一命中或有不可读记录时返回非零退出码。
+
+- `status` 是上次写入磁盘的状态，`observed` 是本次查询的判断。原状态为 running 且执行器和子进程 PID 均已不存在时，显示 interrupted。缺少 PID 或进程仍可能存活时显示 unverified，不能据此直接重跑。
+- `workspaceAvailable` 表示工作区目录存在，`hasSession` 表示保存了会话标识。查询不输出模型正文及会话标识。仅已完成任务可用执行器 API 显式续接，暂停或中断不会自动接管。
+
+## 在本机复测
+
+使用 Node.js 22.18+（优先 22.21.1）、Git 和已通过 ChatGPT 登录的 Codex CLI。不要复制其他用户的凭据。请在可写的项目文件夹和正常登录的独立终端运行。检查脚本使用当前用户的 ChatGPT 额度，不需要 npm install。
+ 
+    bash check-p0.command
+
+顺序为环境检查、18 项离线测试、模拟流程、真实模型。遇到非零退出即停。若系统无目标模型，先核对 /model 列表，再以 AGENTOS_MODEL 环境变量指定可用模型。默认 gpt-6.2-sol，不自动换用 API Key。脚本不安装依赖、不修改全局配置、不执行外部提交。
+ 
+可单独运行（使用 Node 22.18+）：
+
+    node src/p0.ts doctor
+    node --test tests/*.test.ts
+    node src/p0.ts demo
+    node src/p0.ts live
+
+真实模式依次检查两次只读应答、两个并行独立 Git 工作区写入标记、按会话 ID 续接和启动后取消。只有 live PASS 才说明本次真实执行验证成功。模拟配额暂停，不主动耗尽订阅。中间证据在每次命令打印的 Evidence 路径下，含 doctor.json、按 ID 分目录的 state.json 和 events.jsonl、汇总 summary.json。事件仅保留类型与时间，不能替代平台要求的原始会话。
+
+## 天气仪表盘实验
+
+直接打开[修订版](examples/weather/index.html)即可使用。安装开发依赖后，运行 `npm run test:weather` 可离线复测该页面，包含 320 像素窄屏。详见[评审与测试记录](docs/P0.md)。
+
+使用 Node 22.18+、本机 Chrome 和项目锁定的 playwright-core。可用 CHROME_PATH 指定 Chrome 可执行文件。完整实验会调用两次 Developer 和一次 Reviewer，使用当前 ChatGPT 额度。只运行可信任务。
+
+    npm ci --ignore-scripts
+    npm run typecheck
+    npm run test:browser
+    npm run experiment
+
+也可分步运行。将下方 p0-xxxxxx 替换为第一条命令打印的 Evidence 目录名。
+
+    node src/p0.ts weather-build
+    node src/p0.ts weather-check p0-xxxxxx
+    node src/p0.ts weather-review p0-xxxxxx
+
+- weather-build 并行生成 A 和 B，保存两份 index.html、任务 ID 与文件 SHA-256。
+- weather-check 复用已生成的文件，在离线浏览器中测试桌面点击和手机触摸。不会请求模型。test:browser 用独立样例验证测试程序能检出未更新的趋势。
+- weather-review 校验原文件、重跑浏览器检查，全部通过后才向只读 Reviewer 提供四张截图、源码与测试结果。评审结论需要单独查看，命令成功表示流程执行完成。
+- 每次执行创建独立的 .runs/p0-* 目录。查看 tests.json、各城市截图、review.md 及 summary.json。测试失败时保留已有证据，修改后的页面需作为新版本单独记录。
+
+## 七角色开发流水线实验原型
+
+仓库内另有一份**实验性原型** `src/p1/` 与七个角色 Skill，用于提前验证 P3「多 Agent 开发」里离线单文件网页任务的七角色流水线。它不计入 P1 及任何正式任务完成度，Reviewer 的阻塞问题留待 P3 正式阶段处理，说明见 [P1-PROTOTYPE](docs/P1-PROTOTYPE.md)。
+
+src/runner.ts 负责进程执行，src/p0.ts 编排流程，src/weather.ts 管理开发要求和文件校验，src/weather-check.ts 负责浏览器交互验证。基础检查脚本仍只使用 Node 内置模块。

@@ -1,0 +1,43 @@
+# AgentOS 验收记录
+
+## 2026-12-14-03 基线提交与原型登记
+
+环境：macOS、huangjunjun、Node v22.21.1、Git 2.50.1。
+
+|检查|结果|方法及证据|
+|---|---|---|
+|Git 初始化|通过|根目录 `git init` 成功，未创建远程、未推送。|
+|敏感文件扫描|通过|`rg` 扫描仓库（排除 .git、node_modules、.runs）未发现 API Key、私钥、keypair 或恢复短语；无 `.env` 文件。|
+|忽略规则|通过|`.gitignore` 覆盖依赖、运行缓存、凭证与编辑器目录，见文件本身。|
+|交接一致性|通过|`python3 scripts/handoff.py --write` 后 `python3 scripts/handoff.py` 复核一致，任务仍为 4/40。|
+|回归测试|通过|`npm run typecheck` 通过；`node --test tests/*.test.ts` 18 项通过。|
+|原型保留|通过|`src/p1/`、`skills/`、`examples/p1/task.json` 与 `.runs/p1-Cxhk2R` 原样保留，未修改。|
+
+本轮为接管与准备，无正式任务验收变化；P1（T05–T08）验收将在后续批次补齐。
+
+## 2026-12-14-02 T01 和 T04 通过
+
+运行环境为 macOS、huangjunjun、Node 22.21.1、Git 2.50.1、Codex CLI 0.177.4。真实调用使用现有 ChatGPT 登录与 gpt-6.2-sol。
+
+|验收项|复测方法及结果|
+|---|---|
+|T01 环境|运行 `bash scripts/agentos.sh environment`。[前后对比](evidence/p0-02/environment.json)显示交互与后台默认 Node 不一致，经项目入口均为 22.21.1。三种工具路径和版本相同，代理变量名相同。两端均识别 --no-daemon。|
+|离线回归|`npm run typecheck` 通过。`bash check-p0.command` 退出码为 0，[18 项离线测试](evidence/p0-02/tests.tap)及[模拟流程](evidence/p0-02/demo.json)通过。|
+|真实执行|同一检查脚本以 --no-daemon 发起[真实调用](evidence/p0-02/live.json)。连续两次只读请求通过，A、B 写入各自的标记，重叠 18.369 秒。按原会话续接成功，取消任务状态正确。|
+|T04 重启定位|执行器退出后运行 `bash scripts/agentos.sh recover`，核对[本批 6 条记录](evidence/p0-02/records.json)，5 条完成、1 条取消。按 A 的任务 ID [查询](evidence/p0-02/lookup.json)得到唯一匹配，续接记录指向原任务。|
+|中断与限额|离线测试中，真实 Node 执行进程在模拟 CLI 启动会话后中途退出。另一进程从磁盘定位并判定中断。模拟配额事件保持暂停，两次查询均未重试。未主动耗尽真实额度。|
+
+本次覆盖进程重启，未重启电脑，也未测试 launchd 托管或执行中任务的自动接管。代理只比较变量名，不验证代理地址与网络连通性。
+
+## 2026-12-14-01 CR-002 账户与交接
+
+环境为 macOS 本机账户 `huangjunjun`，Node.js 22.21.1。验收要求为账户统一、任务状态可追溯、四份交接记录一致、已有离线测试继续通过。
+
+|检查|结果|复核方法及证据|
+|---|---|---|
+|账户与工作簿|通过|用 `whoami` 和项目文件扫描核对。两份工作簿的路线图、T01、技术架构均为当前账户。|
+|进度汇总|通过|V1.1 共 40 项，P0 已完成 2/4，全部任务已完成 2/40。临时将 T04 设为已完成后，P0 从 50% 变为 75%，恢复后回到 50%。|
+|交接一致性|通过|运行 `python3 scripts/handoff.py`，核对[任务清单](TASKS.md)与批次。|
+|回归测试|通过|`npm run typecheck` 通过，`node --test tests/*.test.ts` 通过 13 项。见 [TAP 输出](evidence/tests.tap)。|
+
+本轮未重新调用真实模型和浏览器。T02、T03 的结论沿用同日本机[执行器与天气验收](P0.md)，包括[真实调用](evidence/live.json)、[模拟调用](evidence/demo.json)和[天气页面测试](evidence/weather/revised/tests.json)。[首次权限失败](evidence/initial/live.json)保留作历史对照。T01 的后台环境对比和 T04 的重启定位仍未完成。

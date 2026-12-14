@@ -1,0 +1,14 @@
+node_modules/
+.runs/
+.env*
+*.key
+*keypair*.json
+*.log
+.DS_Store
+.codex/
+.agents/
+.aws/
+coverage/
+*.tsbuildinfo
+.idea/
+.vscode/

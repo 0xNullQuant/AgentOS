@@ -1,0 +1,645 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>风物气象 · 今日天气</title>
+<style>
+  :root {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+    color: #213a31;
+    background: #f8f7f1;
+    font-synthesis: none;
+    --muted: #56675c;
+    --line: #dcded3;
+    --serif: "Songti SC", "Noto Serif CJK SC", SimSun, Georgia, serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; }
+  button { font: inherit; }
+  svg { display: block; }
+  .shell { width: min(1160px, calc(100% - 96px)); margin-inline: auto; }
+  .masthead {
+    min-height: 73px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border-bottom: 1px solid var(--line);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: .15em; }
+  .brand svg { width: 33px; height: 33px; flex: none; }
+  .sample {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 10px;
+    border: 1px solid #dedbc9;
+    border-radius: 99px;
+    background: #f4f0e4;
+    color: #594e37;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .sample::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #936b30; }
+  main { padding-bottom: 32px; }
+  .intro {
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+    gap: 20px;
+    padding-block: 28px 23px;
+  }
+  h1, h2, p, dl, dd { margin: 0; }
+  h1 {
+    font-family: var(--serif);
+    font-size: 52px;
+    font-weight: 700;
+    line-height: 1.12;
+    letter-spacing: .035em;
+  }
+  .date { color: var(--muted); font-size: 13px; margin-top: 9px; letter-spacing: .05em; }
+  .date span { margin-inline: 5px; color: #7b8271; }
+  .cities {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+    padding: 4px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: #f0f0e8;
+  }
+  .cities button {
+    min-width: 78px;
+    min-height: 38px;
+    padding: 4px 12px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: transparent;
+    color: #43584d;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .cities button:hover { background: #e5e9dd; color: #213a31; }
+  .cities button[aria-pressed="true"] { background: #244b3d; color: #fffdf6; }
+  .cities button:focus-visible { outline: 2px solid #805e2a; outline-offset: 2px; }
+
+  .hero {
+    display: grid;
+    grid-template-columns: 315px minmax(0, 1fr);
+    min-height: 358px;
+    overflow: hidden;
+    border: 1px solid #d9ded1;
+    border-radius: 14px;
+    background: #fcfbf5;
+  }
+  .reading {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 27px 29px;
+    min-width: 0;
+  }
+  .location { display: flex; align-items: center; gap: 7px; font-size: 21px; font-weight: 650; letter-spacing: .08em; }
+  .location svg { width: 15px; height: 17px; color: #64766a; flex: none; }
+  .reading-main { margin-top: 5px; }
+  [data-temp] {
+    display: block;
+    width: max-content;
+    color: #1f392e;
+    font: 400 106px/.99 Georgia, "Times New Roman", serif;
+    letter-spacing: -.075em;
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+  .degree { display: inline-block; vertical-align: top; margin: .065em 0 0 .16em; font-size: .57em; letter-spacing: 0; }
+  .condition { margin-top: 10px; font-size: 18px; font-weight: 700; }
+  .range { margin-top: 5px; font-size: 13px; color: var(--muted); white-space: nowrap; }
+  .range span + span { margin-inline-start: 10px; }
+  .details {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.15fr;
+    gap: 8px;
+    margin-top: 24px;
+    padding-top: 17px;
+    border-top: 1px solid var(--line);
+  }
+  .details dt { color: var(--muted); font-size: 12px; margin-bottom: 4px; }
+  .details dd { font-size: 14px; font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .details small { margin-inline-start: 3px; font-size: 10px; font-weight: 500; }
+
+  .scene {
+    position: relative;
+    overflow: hidden;
+    background: var(--sky-low);
+    --sky-high: #f8e7b9;
+    --sky-low: #e8e9d5;
+    --far: #b1bba7;
+    --far-line: #e2e0c8;
+    --ridge: #729081;
+    --ridge-line: #abc1a6;
+    --slope: #4c7565;
+    --slope-line: #7b9c7c;
+    --shore: #2e5e50;
+    --pine: #254f43;
+    --front: #20483d;
+    --front-line: #5c8469;
+    --water-light: #b5c9a9;
+    --water-deep: #66948a;
+    --water-line: #e6ebc9;
+    --mist: #f9efcf;
+  }
+  .scene[data-kind="rain"] {
+    --sky-high: #9aacb8;
+    --sky-low: #d5dcda;
+    --far: #a4b4b7;
+    --far-line: #d1d9d8;
+    --ridge: #718991;
+    --ridge-line: #a4b9bc;
+    --slope: #496d75;
+    --slope-line: #779aa0;
+    --shore: #355b65;
+    --pine: #2b4c55;
+    --front: #26444e;
+    --front-line: #5e8185;
+    --water-light: #b4c8cd;
+    --water-deep: #658d9b;
+    --water-line: #deeaed;
+    --mist: #e5ebee;
+  }
+  .scene[data-kind="cloudy"] {
+    --sky-high: #b9d8d3;
+    --sky-low: #e2ecda;
+    --far: #adbeaa;
+    --far-line: #d2e2ce;
+    --ridge: #749889;
+    --ridge-line: #a8c8ab;
+    --slope: #487b6a;
+    --slope-line: #76a28c;
+    --shore: #2a6356;
+    --pine: #244f46;
+    --front: #194d43;
+    --front-line: #58907a;
+    --water-light: #bae0c4;
+    --water-deep: #619f99;
+    --water-line: #ecf2d9;
+    --mist: #eff6e1;
+  }
+  .scene > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .scene [data-layer] { display: none; }
+  .scene[data-kind="sunny"] [data-layer="sunny"],
+  .scene[data-kind="rain"] [data-layer="rain"],
+  .scene[data-kind="cloudy"] [data-layer="cloudy"] { display: inline; }
+  .sun-aura {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: breathe 5.6s ease-in-out infinite;
+  }
+  .drifting-cloud { animation: drift 8s ease-in-out infinite alternate; }
+  .distant-cloud { animation: drift-back 11s ease-in-out infinite alternate; }
+  .rainfall { animation: rainfall 1.15s linear infinite; }
+  .rainfall-offset { animation-delay: -.56s; }
+  @keyframes breathe {
+    0%, 100% { transform: scale(.92); opacity: .54; }
+    50% { transform: scale(1.19); opacity: 1; }
+  }
+  @keyframes drift { from { transform: translateX(-11px); } to { transform: translateX(28px); } }
+  @keyframes drift-back { from { transform: translateX(10px); } to { transform: translateX(-16px); } }
+  @keyframes rainfall {
+    0% { transform: translate(10px, -20px); opacity: .22; }
+    35% { opacity: .76; }
+    100% { transform: translate(-16px, 32px); opacity: .36; }
+  }
+
+  .trend {
+    margin-top: 20px;
+    padding: 19px 25px 16px;
+    border: 1px solid var(--line);
+    border-radius: 13px;
+    background: #fcfbf6;
+    --plot-height: 108px;
+    --chart-ink: #42735b;
+    --chart-dot: #28604a;
+  }
+  .trend[data-kind="rain"] { --chart-ink: #557f93; --chart-dot: #345e73; }
+  .trend[data-kind="cloudy"] { --chart-ink: #50877a; --chart-dot: #2b675a; }
+  .trend-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .trend h2 { font-family: var(--serif); font-size: 23px; line-height: 1.25; letter-spacing: .06em; }
+  .trend-meta { color: var(--muted); font-size: 12px; margin-top: 4px; }
+  .legend { display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--muted); white-space: nowrap; }
+  .legend svg { width: 21px; height: 8px; color: var(--chart-ink); }
+  .plot { position: relative; margin-top: 9px; }
+  .plot > svg { width: 100%; height: var(--plot-height); position: absolute; inset: 0 0 auto; }
+  .plot ol {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+  .hour { display: grid; grid-template-rows: var(--plot-height) auto; min-width: 0; text-align: center; }
+  .measure { position: relative; }
+  .value {
+    position: absolute;
+    left: 50%;
+    top: var(--point-y);
+    transform: translate(-50%, calc(-100% - 8px));
+    color: #243d33;
+    font-size: 15px;
+    line-height: 1.15;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+  }
+  .dot {
+    position: absolute;
+    top: var(--point-y);
+    left: 50%;
+    width: 9px;
+    height: 9px;
+    transform: translate(-50%, -50%);
+    border: 2px solid var(--chart-dot);
+    border-radius: 50%;
+    background: #fcfbf6;
+  }
+  .hour[aria-current="time"] .dot { background: var(--chart-dot); box-shadow: 0 0 0 3px #fcfbf6; }
+  .hour time {
+    display: block;
+    justify-self: center;
+    padding: 3px 5px;
+    border-radius: 4px;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.25;
+    font-variant-numeric: tabular-nums;
+  }
+  .hour[aria-current="time"] time { color: #254b3d; font-weight: 700; background: #e8eee3; }
+
+  @media (max-width: 760px) {
+    .shell { width: calc(100% - 36px); }
+    .masthead { min-height: 57px; }
+    .brand { gap: 7px; font-size: 14px; }
+    .brand svg { width: 28px; height: 28px; }
+    main { padding-bottom: 20px; }
+    .intro { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding-block: 18px 13px; }
+    h1 { font-size: 39px; }
+    .date { margin-top: 5px; font-size: 12px; }
+    .cities button { min-width: 0; min-height: 36px; }
+    .hero { grid-template-columns: minmax(0, 1fr); min-height: 0; border-radius: 11px; }
+    .reading { padding: 13px 17px 12px; }
+    .location { font-size: 17px; }
+    .reading-main { display: flex; align-items: center; column-gap: 23px; margin-top: 2px; }
+    [data-temp] { font-size: 73px; }
+    .condition { margin-top: 0; font-size: 17px; }
+    .range { font-size: 12px; }
+    .range span + span { margin-inline-start: 6px; }
+    .details { margin-top: 10px; padding-top: 8px; }
+    .details dt { margin-bottom: 2px; font-size: 11px; }
+    .details dd { font-size: 13px; }
+    .scene { min-height: 167px; aspect-ratio: 2 / 1; }
+    .trend { margin-top: 13px; padding: 13px 11px 10px; border-radius: 11px; --plot-height: 94px; }
+    .trend-head { padding-inline: 3px; }
+    .trend h2 { font-size: 20px; }
+    .trend-meta { margin-top: 3px; font-size: 11px; }
+    .legend, .hour time { font-size: 11px; }
+    .value { font-size: 13px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sun-aura, .drifting-cloud, .distant-cloud, .rainfall { animation: none; }
+  }
+</style>
+</head>
+<body>
+  <header class="shell masthead">
+    <div class="brand">
+      <svg viewBox="0 0 34 34" aria-hidden="true">
+        <rect x=".5" y=".5" width="33" height="33" rx="9" fill="#e9eee2" stroke="#d4dfcf"/>
+        <circle cx="21.5" cy="11.5" r="3.25" fill="#a16b30"/>
+        <path d="M6 23.5 13.6 14l5.1 6 2.5-2.5 6.8 6M8 27h18" fill="none" stroke="#345d4b" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      风物气象
+    </div>
+    <span class="sample">固定模拟数据</span>
+  </header>
+
+  <main class="shell">
+    <div class="intro">
+      <div>
+        <h1>今日天气</h1>
+        <p class="date"><time datetime="2026-12-14T14:00:00+08:00">12月14日 星期一<span aria-hidden="true">·</span>14:00</time></p>
+      </div>
+      <div class="cities" role="group" aria-label="选择城市">
+        <button type="button" data-city="北京" aria-pressed="true">北京</button>
+        <button type="button" data-city="上海" aria-pressed="false">上海</button>
+        <button type="button" data-city="广州" aria-pressed="false">广州</button>
+      </div>
+    </div>
+
+    <section class="hero" aria-labelledby="city-name">
+      <div class="reading" aria-live="polite" aria-atomic="true">
+        <h2 class="location" id="city-name">
+          <svg viewBox="0 0 16 18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.35">
+            <path d="M13.5 7c0 4-5.5 8.6-5.5 8.6S2.5 11 2.5 7a5.5 5.5 0 1 1 11 0Z"/>
+            <circle cx="8" cy="7" r="1.7"/>
+          </svg>
+          <span id="place">北京</span>
+        </h2>
+        <div class="reading-main">
+          <div data-temp><span id="degrees">26</span><span class="degree">°</span></div>
+          <div>
+            <p class="condition" id="condition">晴</p>
+            <p class="range"><span>最高 <b id="high">28°</b></span><span>最低 <b id="low">17°</b></span></p>
+          </div>
+        </div>
+        <dl class="details">
+          <div><dt>体感温度</dt><dd id="feels">26°</dd></div>
+          <div><dt>湿度</dt><dd id="humidity">38%</dd></div>
+          <div><dt>风速</dt><dd><span id="wind">9</span><small>公里/时</small></dd></div>
+        </dl>
+      </div>
+
+      <div class="scene" data-weather data-kind="sunny" role="img" aria-label="晴天插画，暖阳照亮群山、松林和湖面">
+        <svg viewBox="0 0 840 360" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <defs>
+            <linearGradient id="sky" x2="0" y2="1">
+              <stop stop-color="var(--sky-high)"/>
+              <stop offset="1" stop-color="var(--sky-low)"/>
+            </linearGradient>
+            <linearGradient id="lake" x2=".25" y2="1">
+              <stop stop-color="var(--water-light)"/>
+              <stop offset="1" stop-color="var(--water-deep)"/>
+            </linearGradient>
+            <linearGradient id="sun-disc" x2=".3" y2="1">
+              <stop stop-color="#f8dda0"/>
+              <stop offset="1" stop-color="#eeb875"/>
+            </linearGradient>
+            <radialGradient id="sun-glow">
+              <stop stop-color="#fff4c5" stop-opacity=".9"/>
+              <stop offset=".66" stop-color="#fff0bc" stop-opacity=".38"/>
+              <stop offset="1" stop-color="#fff0bc" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="rain-cloud" x2=".1" y2="1">
+              <stop stop-color="#d6dfdf"/>
+              <stop offset="1" stop-color="#778e9f"/>
+            </linearGradient>
+            <linearGradient id="cloud" x2=".12" y2="1">
+              <stop stop-color="#fffdf0"/>
+              <stop offset="1" stop-color="#d1dfd6"/>
+            </linearGradient>
+            <pattern id="speckle" x="3" y="4" width="29" height="21" patternUnits="userSpaceOnUse">
+              <path d="M1 3h1m17 2h1m-8 10h.7m12 3h1M5 20h.6" fill="none" stroke="#fffdf0" stroke-width=".7" stroke-linecap="round"/>
+              <path d="M7 8h.8m14 3h.6m-7 8h.8" fill="none" stroke="#253e35" stroke-width=".6" stroke-linecap="round"/>
+            </pattern>
+            <path id="pine-shape" d="M0-69C-2-57-7-46-12-41l8-2c-3 9-9 16-14 20l12-3c-4 8-10 14-17 19 9-1 17-3 21-5v13h4v-13c6 3 13 4 21 4C15-13 9-20 6-27l12 4C11-30 7-36 4-43l8 2C7-47 2-57 0-69Z"/>
+            <path id="pine-detail" d="M0-61v53m0-36-7 3m7 6 9 5M0-26l-12 7m12 0 13 7" fill="none" stroke="var(--front-line)" stroke-width="1" stroke-linecap="round" opacity=".75"/>
+            <g id="pine-tree"><use href="#pine-shape"/><use href="#pine-detail"/></g>
+            <path id="grass" d="M0 0Q-2-9-7-14M0 0Q2-11 1-17M0 0Q4-9 9-11" fill="none" stroke="currentColor" stroke-linecap="round"/>
+          </defs>
+
+          <rect width="840" height="360" fill="url(#sky)"/>
+          <path d="M0 131c89-15 146-13 221-9 78 4 139 2 209-13 59-13 122-11 196 0 74 10 136 5 214-8v50H0Z" fill="var(--mist)" opacity=".27"/>
+          <g data-layer="sunny">
+            <g fill="none" stroke="#fff7df" stroke-linecap="round">
+              <path d="M42 77c27-3 49-5 67-4 25 1 50 0 75-6m-103 20c39-3 65-2 96-5" opacity=".69" stroke-width="2"/>
+              <path d="M284 101c32-4 65-4 99-8l30-6m240 16c26-5 54-9 87-7 24 1 49-2 65-5m-108 18c27-3 46-3 68-4" opacity=".65" stroke-width="1.5"/>
+            </g>
+            <g class="sun-aura">
+              <circle cx="557" cy="88" r="82" fill="url(#sun-glow)"/>
+              <circle cx="557" cy="88" r="58" fill="none" stroke="#fff3ce" stroke-opacity=".85"/>
+              <circle cx="557" cy="88" r="69" fill="none" stroke="#fff3ce" stroke-opacity=".56" stroke-dasharray="1 5"/>
+            </g>
+            <circle cx="557" cy="88" r="42" fill="url(#sun-disc)" stroke="#ffe5ac" stroke-width="1.2"/>
+            <path d="M523 97c18-1 29-4 43-5 9-1 20-1 31-3m-59 15c15-2 34-4 50-4" fill="none" stroke="#fbe2a8" stroke-linecap="round" opacity=".58"/>
+          </g>
+          <g data-layer="cloudy">
+            <circle cx="559" cy="85" r="42" fill="#f7e1a8" opacity=".82"/>
+            <g class="distant-cloud" fill="#f4f6e9" opacity=".85">
+              <path d="M21 104c15-4 28-6 47-8 10-1 16-9 27-10 11-2 19 1 25 6 12-2 23 1 33 6 16 0 37 2 51 7-54 4-126 5-183-1Z"/>
+              <path d="M674 68c15-5 38-8 50-7 10-7 21-9 31-4 9-1 22 3 29 7 16 1 32 3 46 7-45 4-105 4-156-3Z"/>
+            </g>
+            <g class="drifting-cloud">
+              <path d="M381 118c19-7 45-11 69-12 5-9 16-14 29-12 8-16 23-24 41-24 20 0 35 12 40 26 12-3 24 0 32 8 24 0 49 4 70 13-57 15-214 18-281 1Z" fill="url(#cloud)"/>
+              <path d="M421 119c35-6 66-4 91-4 39 0 72-4 111 0m-170 9c38 0 65 4 101 1" fill="none" stroke="#f8f9eb" stroke-width="1.5" stroke-linecap="round"/>
+            </g>
+          </g>
+          <g data-layer="rain">
+            <path d="M0 63c94-40 170-28 231-1 64 28 118 21 179-5 102-42 200-35 269-5 60 25 106 33 161 15v66H0Z" fill="#849aaa" opacity=".35"/>
+            <g class="distant-cloud">
+              <path d="M-32 87c44-13 71-17 102-18 18-13 54-20 76-8 20-11 58-5 74 10 35-2 61 4 91 16-86 18-231 21-343 0Z" fill="url(#rain-cloud)" opacity=".78"/>
+              <path d="M611 95c27-9 61-13 87-13 13-16 38-20 56-10 25-6 48 2 58 14 15 1 20 2 43 7-76 14-164 18-244 2Z" fill="url(#rain-cloud)" opacity=".76"/>
+            </g>
+            <g class="drifting-cloud">
+              <path d="M276 105c28-9 55-11 85-12 12-14 33-20 53-15 13-24 41-36 69-30 21 4 32 16 43 31 15-4 37 3 48 14 26-1 57 2 84 11-61 16-308 25-382 1Z" fill="url(#rain-cloud)"/>
+              <path d="M321 108c47-4 79-4 121-1 52 3 102-9 163-4" fill="none" stroke="#dbe4e6" stroke-width="1.5" opacity=".72" stroke-linecap="round"/>
+            </g>
+          </g>
+
+          <path d="M0 170 30 155q29-17 54-23l41-21 32 15 30-10 40 23 37 5 45 31 41-9 28 10 30-16 22 8 59-29 24 5 40-22 43 16 34-13 19 6 42-29 39 19 32-7 48 22v102H0Z" fill="var(--far)"/>
+          <path d="m125 111-13 17 19-4 13 12 13-10m30-10-11 17 12-6 22 8m343-13-14 15 16-4 19 10 22-5m95-36-12 16 15-1 21 11 15-7" fill="none" stroke="var(--far-line)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/>
+          <path d="M0 204c46-16 87-12 123-25 32-12 60-9 90-2 40 8 66 18 102 15 34-4 76-16 112-12 37 4 65 12 95 9 47-5 85-25 128-27 61-3 130 19 190 16v57H0Z" fill="var(--mist)" opacity=".40"/>
+
+          <path d="M0 160c35-2 50-21 76-22 18-1 26 5 45 12l35-9 36 22 27-4 45 20q29 8 53 22l45 26 38 8 36 14H0Z" fill="var(--ridge)"/>
+          <path d="M840 147c-28-2-46-18-70-18-18 0-31 12-50 13l-28-7-41 24-31-3-39 24-25 1-42 31-29 6-49 32h404Z" fill="var(--ridge)"/>
+          <g fill="none" stroke="var(--ridge-line)" stroke-width="1.1" opacity=".85" stroke-linecap="round">
+            <path d="M2 175c35-8 50-19 74-20 17 0 32 6 49 14l29-14 32 19 22-3 33 15"/>
+            <path d="m51 173 24-11 37 13 18 3 24-13 24 13m-67 5 26 2 20-9 19 9m64 9 33 12 37 10"/>
+            <path d="M837 158c-19-5-48-19-66-17l-48 15-30-9-38 22-31-4-33 20m233-18-54-16-42 15-30-9-22 15m106-11-36 11-28 1-18-7"/>
+            <path d="m653 180-26-5-31 19-35 5-31 21m96-36-31 18-28 4-16 9"/>
+          </g>
+
+          <path d="M0 181c45-8 67 10 100 9 31-1 67-21 95-12 19 6 29 20 49 27 20 6 32 1 51 7 21 7 32 22 63 28l57 12 28 17H0Z" fill="var(--slope)"/>
+          <path d="M840 165c-45 1-76 20-119 21-25 0-46-9-65-4-32 8-45 28-71 32-18 3-31-2-49 7-25 13-37 27-79 31l-32 15h415Z" fill="var(--slope)"/>
+          <g fill="none" stroke="var(--slope-line)" stroke-linecap="round" stroke-width="1.05" opacity=".83">
+            <path d="M0 195c39-8 71 12 101 9 38-3 67-24 97-13 16 6 29 19 46 24 23 7 36 1 52 10 16 9 30 18 58 24"/>
+            <path d="M6 204c32-4 59 13 95 11 27-1 51-13 68-16 32-7 43 18 69 24m-95-5c18-6 35-12 49-5 12 5 24 15 41 20m-81-5c23-7 39 0 54 10m40-11c33 1 40 7 59 17"/>
+            <path d="M838 178c-44 4-75 18-116 19-23 1-46-6-62-2-30 7-42 25-67 30-19 4-39 0-52 8l-31 17"/>
+            <path d="M836 190c-38 3-75 19-112 18-22-1-46-5-60 0-28 9-41 24-67 27m234-31c-32 6-62 15-106 13m75 6c-23 3-50 6-79 4m-63-9c-20 8-36 20-58 22"/>
+          </g>
+
+          <path d="M0 225c41-14 63-3 103 7 34 9 66-3 100 1 46 6 80 20 135 19l42 12 56 1 43-10c54-2 81-17 127-18 27-1 50 6 77 1 57-10 83-31 157-24v146H0Z" fill="var(--shore)"/>
+          <path d="M0 276c71-5 126-30 206-26 75 3 97 16 151 17 26 0 44-5 62-5 20 0 44 2 72-1 40-4 66-15 109-13 37 1 52 11 93 9 46-2 95-17 147-15v118H0Z" fill="url(#lake)"/>
+          <path d="M0 276c71-5 126-30 206-26 75 3 97 16 151 17 26 0 44-5 62-5 20 0 44 2 72-1 40-4 66-15 109-13 37 1 52 11 93 9 46-2 95-17 147-15" fill="none" stroke="var(--water-line)" stroke-width="1.6" opacity=".7"/>
+          <g fill="none" stroke="var(--water-line)" stroke-linecap="round">
+            <path d="M106 277c45-11 85-15 127-11 31 3 56 8 94 9m24 0h32m89-4c44 1 76-10 115-12 42-2 71 11 109 8l35-3m-84 12 34 1 47-4" opacity=".58"/>
+            <path d="M54 295c58-6 129-20 185-12 49 7 78 10 127 7m36 0 36 1m49-5c48-1 67-11 107-10m-55 15c48-4 86-6 122-5m-455 11 37 4 24 1" opacity=".50"/>
+            <path d="M147 311c45-2 68-5 98-1l52 5m25 0 37-1m31 0 62 3m47-5 30-1m24-1c39-4 75-9 129-8m-531 22 43-3m17 10c67-4 90 7 148 6m81 2 58-4 32 1m32-9c38 0 68-7 99-8" opacity=".56"/>
+            <path d="M272 285h21m74-3 52-2 39 2m-60 19 17 1m15 1 53-1m27 0 16-1m-153 27 49-1m119-56 23-2m-41 51 35-3" opacity=".82"/>
+          </g>
+          <path d="M0 308c51-11 89-14 129-7 39 7 90 16 117 34l59 25H0Zm840-52c-39 2-86 28-121 41-34 13-58 17-90 25-27 7-52 17-75 38h286Z" fill="var(--slope)"/>
+          <g fill="var(--pine)">
+            <use href="#pine-shape" transform="translate(86 248) scale(.26)"/><use href="#pine-shape" transform="translate(97 246) scale(.34)"/><use href="#pine-shape" transform="translate(109 245) scale(.22)"/><use href="#pine-shape" transform="translate(118 243) scale(.31)"/>
+            <use href="#pine-shape" transform="translate(164 238) scale(.26)"/><use href="#pine-shape" transform="translate(175 237) scale(.35)"/><use href="#pine-shape" transform="translate(189 237) scale(.27)"/><use href="#pine-shape" transform="translate(199 238) scale(.2)"/>
+            <use href="#pine-shape" transform="translate(630 243) scale(.25)"/><use href="#pine-shape" transform="translate(647 245) scale(.36)"/><use href="#pine-shape" transform="translate(659 246) scale(.28)"/><use href="#pine-shape" transform="translate(674 244) scale(.34)"/><use href="#pine-shape" transform="translate(694 242) scale(.25)"/>
+            <use href="#pine-shape" transform="translate(0 325) scale(.78)"/><use href="#pine-shape" transform="translate(31 312) scale(.57)"/><use href="#pine-shape" transform="translate(60 312) scale(.77)"/><use href="#pine-shape" transform="translate(109 319) scale(.49)"/><use href="#pine-shape" transform="translate(145 332) scale(.42)"/>
+            <use href="#pine-shape" transform="translate(681 326) scale(.50)"/><use href="#pine-shape" transform="translate(710 319) scale(.60)"/><use href="#pine-shape" transform="translate(744 307) scale(.92)"/><use href="#pine-shape" transform="translate(773 294) scale(.85)"/><use href="#pine-shape" transform="translate(810 281) scale(.72)"/>
+          </g>
+
+          <path d="M0 321c46-9 67-8 111 1 39 8 62 23 88 32l46 6H0Zm840-46c-45 12-66 26-104 36-42 11-75 12-115 25-19 7-36 15-46 24h265Z" fill="var(--front)"/>
+          <g fill="var(--front)">
+            <use href="#pine-tree" transform="translate(28 332) scale(1.04)"/><use href="#pine-tree" transform="translate(89 329) scale(.77)"/><use href="#pine-tree" transform="translate(124 340) scale(.55)"/><use href="#pine-tree" transform="translate(162 350) scale(.33)"/>
+            <use href="#pine-tree" transform="translate(697 339) scale(.62)"/><use href="#pine-tree" transform="translate(733 333) scale(.79)"/><use href="#pine-tree" transform="translate(785 321) scale(1.43)"/><use href="#pine-tree" transform="translate(825 313) scale(1.08)"/>
+          </g>
+          <g fill="none" stroke="var(--front-line)" stroke-width="1.15" stroke-linecap="round" opacity=".83">
+            <path d="M0 341c25-5 45-7 68-4 28 4 46 15 66 17m-89-8c18 0 30 3 42 7m-76 4 18-3m578 6c27-15 58-16 88-21m-51 17c37-12 72-8 107-20m-47 21c47-5 89-19 136-24m-61 20 38-8"/>
+          </g>
+          <g color="var(--front-line)" opacity=".85">
+            <use href="#grass" transform="translate(17 353) scale(.58)"/><use href="#grass" transform="translate(56 347) scale(.52)"/><use href="#grass" transform="translate(102 358) scale(.63)"/><use href="#grass" transform="translate(665 353) scale(.43)"/><use href="#grass" transform="translate(756 347) scale(.6)"/><use href="#grass" transform="translate(811 348) scale(.74)"/>
+          </g>
+
+          <g data-layer="rain" fill="none" stroke="#f2f8fc" stroke-linecap="round">
+            <path class="rainfall" opacity=".60" stroke-width="1.35" d="M55 104l-11 21m72-4-9 18m63-33-12 23m78 27-12 24m51-65-10 21m62-5-13 25m83-41-11 23m58 21-14 27m77-63-12 24m72-26-10 21m70 16-12 23m56-65-11 22m59 33-13 26m84-101-10 19m42 18-11 21M76 199l-13 25m104-15-10 20m126-29-10 20m76 4-12 24m135-42-9 19m116-20-11 21m99 2-12 24m121-48-10 20m53 14-9 18M131 260l-11 22m103-26-10 19m139-2-11 20m140-33-11 20m93-17-10 19m153-21-8 16m102-10-10 19"/>
+            <path class="rainfall rainfall-offset" opacity=".42" stroke-width="1" d="M28 155l-9 17m60-34-11 23m72-1-11 21m65-58-8 16m56-44-8 15m63 46-11 22m71-72-10 21m65 12-11 21m71-30-8 17m75 21-9 19m69-48-10 19m72-18-10 21m61-29-9 19m60 14-12 22m63-42-9 17M83 255l-10 21m103-53-11 21m93-43-9 19m86-41-11 23m68 20-10 20m66-43-11 22m102-19-10 20m86-45-9 20m79 9-10 20m94-58-10 20m81 42-11 21M200 297l-8 16m113-37-8 16m103-9-9 20m168-67-10 18m63 19-10 19m72-30-10 17"/>
+          </g>
+          <rect width="840" height="360" fill="url(#speckle)" opacity=".36"/>
+        </svg>
+      </div>
+    </section>
+
+    <section class="trend" data-trend data-kind="sunny" aria-labelledby="trend-title">
+      <div class="trend-head">
+        <div>
+          <h2 id="trend-title">逐小时趋势</h2>
+          <p class="trend-meta">每小时 · 北京时间</p>
+        </div>
+        <div class="legend">
+          <svg viewBox="0 0 21 8" aria-hidden="true">
+            <path d="M1 4h19" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            <circle cx="10.5" cy="4" r="2.5" fill="#fcfbf6" stroke="currentColor" stroke-width="1.5"/>
+          </svg>
+          气温（°C）
+        </div>
+      </div>
+      <div class="plot">
+        <svg viewBox="0 0 700 100" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="chart-fill" x2="0" y2="1">
+              <stop stop-color="var(--chart-ink)" stop-opacity=".19"/>
+              <stop offset="1" stop-color="var(--chart-ink)" stop-opacity=".025"/>
+            </linearGradient>
+          </defs>
+          <path d="M0 37H700M0 64H700M0 92H700" fill="none" stroke="#dce3d8" stroke-width="1" stroke-dasharray="2 4" vector-effect="non-scaling-stroke"/>
+          <path id="chart-area" fill="url(#chart-fill)"/>
+          <path id="chart-curve" fill="none" stroke="var(--chart-ink)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+        </svg>
+        <ol id="hours" aria-label="逐小时气温，摄氏度"></ol>
+      </div>
+    </section>
+  </main>
+
+<script>
+  const hours = ['11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00'];
+  const currentHour = '14:00';
+  const forecasts = {
+    北京: {
+      kind: 'sunny', condition: '晴', high: 28, low: 17, feels: 26, humidity: 38, wind: 9,
+      temperatures: [22, 24, 25, 26, 28, 27, 25],
+      sceneLabel: '晴天插画，暖阳照亮群山、松林和湖面'
+    },
+    上海: {
+      kind: 'rain', condition: '雨', high: 24, low: 19, feels: 20, humidity: 89, wind: 15,
+      temperatures: [24, 23, 22, 21, 20, 19, 20],
+      sceneLabel: '雨天插画，层云下的斜雨飘过群山与湖面'
+    },
+    广州: {
+      kind: 'cloudy', condition: '多云', high: 31, low: 24, feels: 33, humidity: 72, wind: 11,
+      temperatures: [27, 29, 31, 30, 28, 29, 29],
+      sceneLabel: '多云插画，轻云掠过青绿色群山与湖面'
+    }
+  };
+
+  const cityButtons = [...document.querySelectorAll('button[data-city]')];
+  const scene = document.querySelector('[data-weather]');
+  const trend = document.querySelector('[data-trend]');
+  const hourList = document.getElementById('hours');
+  const curve = document.getElementById('chart-curve');
+  const area = document.getElementById('chart-area');
+  const readings = {
+    place: document.getElementById('place'),
+    temperature: document.getElementById('degrees'),
+    condition: document.getElementById('condition'),
+    high: document.getElementById('high'),
+    low: document.getElementById('low'),
+    feels: document.getElementById('feels'),
+    humidity: document.getElementById('humidity'),
+    wind: document.getElementById('wind')
+  };
+
+  function renderTrend(temperatures) {
+    const low = Math.min(...temperatures);
+    const spread = Math.max(...temperatures) - low || 1;
+    const points = temperatures.map((temperature, index) => ({
+      x: 700 * (index + .5) / hours.length,
+      y: 78 - 49 * (temperature - low) / spread
+    }));
+    const [first] = points;
+    const last = points.at(-1);
+    let path = `M${first.x} ${first.y}`;
+
+    for (let index = 1; index < points.length; index++) {
+      const previous = points[index - 1];
+      const point = points[index];
+      const middle = (previous.x + point.x) / 2;
+      path += ` C${middle} ${previous.y} ${middle} ${point.y} ${point.x} ${point.y}`;
+    }
+
+    curve.setAttribute('d', path);
+    area.setAttribute('d', `${path} L${last.x} 92 H${first.x} Z`);
+
+    const entries = hours.map((hour, index) => {
+      const entry = document.createElement('li');
+      entry.className = 'hour';
+      entry.style.setProperty('--point-y', `${points[index].y}%`);
+      if (hour === currentHour) entry.setAttribute('aria-current', 'time');
+
+      const measure = document.createElement('div');
+      measure.className = 'measure';
+      const value = document.createElement('span');
+      value.className = 'value';
+      value.textContent = `${temperatures[index]}°`;
+      const dot = document.createElement('span');
+      dot.className = 'dot';
+      dot.setAttribute('aria-hidden', 'true');
+      measure.append(value, dot);
+
+      const time = document.createElement('time');
+      time.dateTime = hour;
+      time.textContent = hour;
+      entry.append(measure, time);
+      return entry;
+    });
+    hourList.replaceChildren(...entries);
+  }
+
+  function selectCity(city) {
+    const forecast = forecasts[city];
+    const temperature = forecast.temperatures[hours.indexOf(currentHour)];
+    readings.place.textContent = city;
+    readings.temperature.textContent = temperature;
+    readings.condition.textContent = forecast.condition;
+    readings.high.textContent = `${forecast.high}°`;
+    readings.low.textContent = `${forecast.low}°`;
+    readings.feels.textContent = `${forecast.feels}°`;
+    readings.humidity.textContent = `${forecast.humidity}%`;
+    readings.wind.textContent = forecast.wind;
+
+    scene.dataset.kind = forecast.kind;
+    scene.setAttribute('aria-label', forecast.sceneLabel);
+    trend.dataset.kind = forecast.kind;
+    renderTrend(forecast.temperatures);
+
+    for (const button of cityButtons) {
+      button.setAttribute('aria-pressed', String(button.dataset.city === city));
+    }
+  }
+
+  for (const button of cityButtons) {
+    button.addEventListener('click', () => {
+      if (button.getAttribute('aria-pressed') !== 'true') selectCity(button.dataset.city);
+    });
+  }
+  selectCity('北京');
+</script>
+</body>
+</html>

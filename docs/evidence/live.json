@@ -1,0 +1,12 @@
+{
+  "cmd": "live",
+  "ok": true,
+  "result": {
+    "pair": [
+      "879fd548-b0a4-4b2c-a76a-27625d626d9c",
+      "2bb6eee8-eb3b-4b76-b4e7-97c331b51f40"
+    ],
+    "resumed": "eacc2b22-2c1b-4de0-8213-2ceed349d6b1",
+    "cancelled": "68bacb34-d543-4cc0-b55a-615a8ab55d90"
+  }
+}

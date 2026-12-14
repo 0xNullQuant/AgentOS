@@ -1,0 +1,132 @@
+{
+  "ok": true,
+  "required": "v22.21.1",
+  "terminal": {
+    "raw": {
+      "user": "huangjunjun",
+      "tty": true,
+      "tools": {
+        "node": {
+          "path": "~/.nvm/versions/node/v22.21.1/bin/node",
+          "version": "v22.21.1"
+        },
+        "git": {
+          "path": "/usr/bin/git",
+          "version": "git version 2.50.1 (Apple Git-155)"
+        },
+        "codex": {
+          "path": "~/.nvm/versions/node/v22.21.1/bin/codex",
+          "version": "codex-cli 0.177.4"
+        }
+      },
+      "proxyNames": [
+        "HTTPS_PROXY",
+        "https_proxy",
+        "HTTP_PROXY",
+        "http_proxy",
+        "ALL_PROXY",
+        "all_proxy"
+      ],
+      "noDaemon": true
+    },
+    "ready": {
+      "user": "huangjunjun",
+      "tty": true,
+      "tools": {
+        "node": {
+          "path": "~/.nvm/versions/node/v22.21.1/bin/node",
+          "version": "v22.21.1"
+        },
+        "git": {
+          "path": "/usr/bin/git",
+          "version": "git version 2.50.1 (Apple Git-155)"
+        },
+        "codex": {
+          "path": "~/.nvm/versions/node/v22.21.1/bin/codex",
+          "version": "codex-cli 0.177.4"
+        }
+      },
+      "proxyNames": [
+        "HTTPS_PROXY",
+        "https_proxy",
+        "HTTP_PROXY",
+        "http_proxy",
+        "ALL_PROXY",
+        "all_proxy"
+      ],
+      "noDaemon": true
+    }
+  },
+  "background": {
+    "raw": {
+      "user": "huangjunjun",
+      "tty": false,
+      "tools": {
+        "node": {
+          "path": "/usr/local/bin/node",
+          "version": "v16.15.1"
+        },
+        "git": {
+          "path": "/usr/bin/git",
+          "version": "git version 2.50.1 (Apple Git-155)"
+        },
+        "codex": {
+          "path": "~/.nvm/versions/node/v22.21.1/bin/codex",
+          "version": "codex-cli 0.177.4"
+        }
+      },
+      "proxyNames": [
+        "HTTPS_PROXY",
+        "https_proxy",
+        "HTTP_PROXY",
+        "http_proxy",
+        "ALL_PROXY",
+        "all_proxy"
+      ],
+      "noDaemon": true
+    },
+    "ready": {
+      "user": "huangjunjun",
+      "tty": false,
+      "tools": {
+        "node": {
+          "path": "~/.nvm/versions/node/v22.21.1/bin/node",
+          "version": "v22.21.1"
+        },
+        "git": {
+          "path": "/usr/bin/git",
+          "version": "git version 2.50.1 (Apple Git-155)"
+        },
+        "codex": {
+          "path": "~/.nvm/versions/node/v22.21.1/bin/codex",
+          "version": "codex-cli 0.177.4"
+        }
+      },
+      "proxyNames": [
+        "HTTPS_PROXY",
+        "https_proxy",
+        "HTTP_PROXY",
+        "http_proxy",
+        "ALL_PROXY",
+        "all_proxy"
+      ],
+      "noDaemon": true
+    }
+  },
+  "differences": {
+    "raw": {
+      "pathOrderEqual": false,
+      "onlyTerminal": 0,
+      "onlyBackground": 0,
+      "proxyNamesEqual": true,
+      "toolsEqual": false
+    },
+    "ready": {
+      "pathOrderEqual": false,
+      "onlyTerminal": 0,
+      "onlyBackground": 0,
+      "proxyNamesEqual": true,
+      "toolsEqual": true
+    }
+  }
+}

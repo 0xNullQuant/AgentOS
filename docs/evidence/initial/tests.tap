@@ -1,0 +1,78 @@
+TAP version 13
+# (node:35351) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: JSONL partial, CRLF, blank and joined events
+ok 1 - JSONL partial, CRLF, blank and joined events
+  ---
+  duration_ms: 1.1265
+  type: 'test'
+  ...
+# Subtest: trailing line, stdout isolated from stderr, real usage fields
+ok 2 - trailing line, stdout isolated from stderr, real usage fields
+  ---
+  duration_ms: 54.675708
+  type: 'test'
+  ...
+# Subtest: unknown usage is null
+ok 3 - unknown usage is null
+  ---
+  duration_ms: 51.790375
+  type: 'test'
+  ...
+# Subtest: invalid -> failed
+ok 4 - invalid -> failed
+  ---
+  duration_ms: 53.192875
+  type: 'test'
+  ...
+# Subtest: quota -> paused
+ok 5 - quota -> paused
+  ---
+  duration_ms: 52.468292
+  type: 'test'
+  ...
+# Subtest: empty -> failed
+ok 6 - empty -> failed
+  ---
+  duration_ms: 52.205958
+  type: 'test'
+  ...
+# Subtest: exit -> failed
+ok 7 - exit -> failed
+  ---
+  duration_ms: 50.872333
+  type: 'test'
+  ...
+# Subtest: cancel running process
+ok 8 - cancel running process
+  ---
+  duration_ms: 52.004917
+  type: 'test'
+  ...
+# Subtest: timeout
+ok 9 - timeout
+  ---
+  duration_ms: 257.380375
+  type: 'test'
+  ...
+# Subtest: parallel workspaces and disk resume
+ok 10 - parallel workspaces and disk resume
+  ---
+  duration_ms: 269.725875
+  type: 'test'
+  ...
+# Subtest: credential filtering and failure types
+ok 11 - credential filtering and failure types
+  ---
+  duration_ms: 0.487875
+  type: 'test'
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 11
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1001.097542

@@ -1,0 +1,5 @@
+{
+  "cmd": "live",
+  "ok": false,
+  "error": "login failed permissions"
+}

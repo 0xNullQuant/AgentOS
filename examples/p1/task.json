@@ -1,0 +1,61 @@
+{
+  "title": "山野读书会 · 离线活动指南",
+  "goal": "做一张精致的中文活动指南，暖白纸色、松林绿、橘色强调，原创山脊插画。用原生 details 和 summary 展示抵达说明，初始收起。窄屏可用。",
+  "constraints": [
+    "单文件 index.html，完全离线，不使用脚本、外部资源或链接。",
+    "使用原生 details 和 summary。保留指定的元素 id。"
+  ],
+  "sources": [
+    {
+      "id": "notice",
+      "text": "山野读书会周六 09:30 在松林书屋集合。从东门沿木栈道步行五分钟。遇雨改在书屋一层。"
+    }
+  ],
+  "requirements": [
+    {
+      "id": "R1",
+      "text": "id=title 的主标题显示山野读书会。",
+      "target": "title",
+      "click": [],
+      "expect": "山野读书会",
+      "visible": true
+    },
+    {
+      "id": "R2",
+      "text": "id=meeting 的集合信息包含时间 09:30 和松林书屋。",
+      "target": "meeting",
+      "click": [],
+      "expect": "09:30",
+      "visible": true
+    },
+    {
+      "id": "R3",
+      "text": "初始收起，id=route 的抵达正文不可见。",
+      "target": "route",
+      "click": [],
+      "expect": "东门",
+      "visible": false
+    },
+    {
+      "id": "R4",
+      "text": "点击 id=toggle 的 summary 后可见东门路线和雨天安排。",
+      "target": "route",
+      "click": [
+        "toggle"
+      ],
+      "expect": "东门",
+      "visible": true
+    },
+    {
+      "id": "R5",
+      "text": "再点一次收起正文。",
+      "target": "route",
+      "click": [
+        "toggle",
+        "toggle"
+      ],
+      "expect": "东门",
+      "visible": false
+    }
+  ]
+}
