@@ -1,0 +1,13 @@
+{
+  "journalMode": "wal",
+  "foreignKeys": 1,
+  "secondMigrate": 0,
+  "taskId": "a2adc075-39d1-4a19-9a1a-bc0bde0e8ec7",
+  "events": 4,
+  "runs": 1,
+  "artifacts": 1,
+  "reopened": {
+    "state": "completed",
+    "result": "{\"commit\":\"abc123\"}"
+  }
+}

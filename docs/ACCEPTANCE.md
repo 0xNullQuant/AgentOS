@@ -1,5 +1,19 @@
 # AgentOS 验收记录
 
+## 2026-12-14-07 T10 通过
+
+环境：macOS、huangjunjun、Node v22.21.1、pnpm 9.15.5、SQLite 3.51（Node 内置 `node:sqlite`）。
+
+|验收项|结果|实测方法及证据|
+|---|---|---|
+|迁移、WAL、外键|真实通过|临时文件库 `PRAGMA journal_mode=wal`、`foreign_keys=1`；`migrate()` 第二次返回 0，迁移版本仅 1 条。证据 [db-summary.json](evidence/p2-10/db-summary.json)。|
+|数据持久化|真实通过|创建任务后领取、写入运行/事件/产物并完成；关闭重开数据库后状态 `completed`、结果 JSON、1 条运行、1 条产物与 4 条事件一致。|
+|生命周期保护|通过|非法转换（queued→completed）、错误租约持有者、终态再次完成、直接改写终态任务、改写事件/状态历史均被拒绝。|
+|重复任务|通过|同一平台同一比赛重复创建返回既有任务，`tasks` 仅 1 行；唯一约束与事务保证。|
+|自动化回归|通过|`tests/p2.db.test.ts` 7 项通过；全量 66 项通过，见 [tests.tap](evidence/p2-10/tests.tap)。|
+
+T10 满足验收标准；未涉及外部写入。
+
 ## 2026-12-14-06 T09 通过
 
 环境：macOS、huangjunjun、Node v22.21.1、pnpm 9.15.5。

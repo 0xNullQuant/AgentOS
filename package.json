@@ -29,6 +29,7 @@
     "typescript": "5.9.3"
   },
   "dependencies": {
+    "@agentos/db": "workspace:*",
     "@agentos/makefun": "workspace:*",
     "@agentos/shared": "workspace:*",
     "zod": "4.6.7"

@@ -1,5 +1,12 @@
 # AgentOS 变更记录
 
+## 2026-12-14-07 T10 SQLite 持久化
+
+- 新增 `packages/db`：`database.ts`（WAL、外键、busy_timeout、事务封装）、`migrations.ts`（版本化幂等迁移与触发器）、`repo.ts`（比赛、任务、运行、事件、产物、租约与心跳仓储）。
+- `@agentos/shared` 增加任务状态与合法转换校验；`tasks` 以 `(platform, competition_slug)` 唯一约束防重复创建，终态任务由触发器禁止修改。
+- 新增 `tests/p2.db.test.ts` 7 项测试；根 `package.json` 增加 `@agentos/db` 工作区依赖。
+- 影响任务：T10 已完成，总进度 10/40。兼容性：纯新增包与表结构，不修改 P0/P1 功能。
+
 ## 2026-12-14-06 T09 pnpm 工作区骨架
 
 - 新增 `pnpm-workspace.yaml`、`pnpm-lock.yaml`，根目录升级为工作区并为 P2 增加 `dev`/`start`/`verify:service`/`build` 脚本；随 pnpm 迁移移除已失效的 `package-lock.json`，README 安装命令改为 pnpm。

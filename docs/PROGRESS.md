@@ -1,5 +1,11 @@
 # AgentOS 进度与交接
 
+## 2026-12-14-07 T10 持久化完成
+
+T10 完成：新增 `@agentos/db`，使用 Node 内置 SQLite，启用 WAL、外键与 `busy_timeout`；版本化迁移可重复执行；建立 `competitions`、`rules`、`tasks`、`task_transitions`、`runs`、`events`、`artifacts`、`worker_heartbeats` 表及索引。任务状态机覆盖 `queued/running/paused/completed/failed/cancelled`，数据库触发器禁止终态任务被改写，事件与状态历史追加写入。数据库测试覆盖迁移幂等、重启一致、外键、重复任务、非法转换、终态保护与租约回收，全部通过。
+
+项目共完成 10/40。下一步 T11：事务领取、租约续期、过期回收与平台/比赛并发限制。
+
 ## 2026-12-14-06 T09 工程骨架完成
 
 P2 已启动。T09 完成 pnpm 工作区拆分：`apps/api`（Fastify 健康检查）、`apps/worker`（服务骨架）、`apps/web`（React + Vite + MUI 占位页）、`packages/shared`（共享常量/工具）与 `packages/makefun`（复用 P1 只读适配器，不重复实现）。根目录 `pnpm dev` 一条命令启动 API 与 worker，`pnpm verify:service` 实测健康检查、worker 就绪与优雅停止；`pnpm typecheck`、Web 构建和 59 项回归测试通过。证据见 `docs/evidence/p2-09/`。
