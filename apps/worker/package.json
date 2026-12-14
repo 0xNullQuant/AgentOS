@@ -10,6 +10,7 @@
     "@agentos/codex": "workspace:*",
     "@agentos/db": "workspace:*",
     "@agentos/engine": "workspace:*",
+    "@agentos/roles": "workspace:*",
     "@agentos/shared": "workspace:*",
     "@agentos/workspaces": "workspace:*"
   }

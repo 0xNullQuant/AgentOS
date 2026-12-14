@@ -20,6 +20,9 @@ importers:
       '@agentos/makefun':
         specifier: workspace:*
         version: link:packages/makefun
+      '@agentos/roles':
+        specifier: workspace:*
+        version: link:packages/roles
       '@agentos/shared':
         specifier: workspace:*
         version: link:packages/shared
@@ -100,6 +103,9 @@ importers:
       '@agentos/engine':
         specifier: workspace:*
         version: link:../../packages/engine
+      '@agentos/roles':
+        specifier: workspace:*
+        version: link:../../packages/roles
       '@agentos/shared':
         specifier: workspace:*
         version: link:../../packages/shared
@@ -136,6 +142,15 @@ importers:
       '@agentos/shared':
         specifier: workspace:*
         version: link:../shared
+
+  packages/roles:
+    dependencies:
+      '@agentos/shared':
+        specifier: workspace:*
+        version: link:../shared
+      '@agentos/workspaces':
+        specifier: workspace:*
+        version: link:../workspaces
 
   packages/shared: {}
 
