@@ -83,6 +83,8 @@ export async function testWeb(
   developer: DeveloperArtifact,
   plan: Output<'Tester'>,
   round: number,
+  signal?: AbortSignal,
+  runId?: string,
 ): Promise<TesterArtifact> {
   const html = gitShowHtml(workspace, developer.commit)
   const webRoot = join(workspace.tmpDir, 'web')
@@ -105,17 +107,20 @@ export async function testWeb(
     knownIssues: developer.knownIssues,
     selfCheck: developer.selfCheck,
   }
-  const tests = await testBuild(webRoot, task, build, plan)
+  const tests = await testBuild(webRoot, task, build, plan, signal)
+  signal?.throwIfAborted()
   verifyTests(webRoot, task, build, tests)
   // 测试器报告必须指向 Developer 的真实提交，而不是浏览器检查用的临时物化仓库提交
   tests.commit = developer.commit
-  const outDir = join(workspace.outputsDir, `tests-${round}`)
+  if (runId && !/^[a-zA-Z0-9_-]+$/.test(runId)) throw new Error('invalid run id')
+  const folder = runId ? `tests-${round}-${runId}` : `tests-${round}`
+  const outDir = join(workspace.outputsDir, folder)
   mkdirSync(outDir, { recursive: true, mode: 0o700 })
   for (const row of tests.results) {
     const source = join(webRoot, row.shot)
     const name = basename(row.shot)
     copyFileSync(source, join(outDir, name))
-    row.shot = `tests-${round}/${name}`
+    row.shot = `${folder}/${name}`
   }
   return tests
 }

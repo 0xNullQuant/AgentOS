@@ -1,0 +1,5 @@
+
+> agentos@0.2.0 verify:service /Users/Project/AgentOS
+> node scripts/verify-p2-service.mjs
+
+{"ok":true,"port":58541,"health":{"ok":true,"service":"agentos","component":"api","version":"0.2.0","time":"2026-12-15T02:09:21.136Z"},"workerReady":true,"serviceExit":{"code":0,"signal":null}}

@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import {
   appendEvent,
   claimNext,
-  completeRun,
+  finishClaim,
   createTask,
   getTask,
   listArtifacts,
@@ -36,8 +36,13 @@ test('T10 SQLite 使用 WAL 与外键，迁移可重复执行', () => {
     assert.equal(journal.journal_mode.toLowerCase(), 'wal')
     assert.equal(Number(fk.foreign_keys), 1)
     assert.equal(migrate(db), 0)
-    const rows = db.prepare('SELECT version FROM schema_migrations ORDER BY version').all() as { version: number }[]
-    assert.deepEqual(rows.map((r) => Number(r.version)), [1])
+    const rows = db.prepare('SELECT version FROM schema_migrations ORDER BY version').all() as {
+      version: number
+    }[]
+    assert.deepEqual(
+      rows.map((r) => Number(r.version)),
+      [1],
+    )
   } finally {
     db.close()
   }
@@ -77,12 +82,14 @@ test('T10 比赛、任务、运行、事件、产物可持久化且重启后一�
   assert.ok(claimed)
   appendEvent(db, {
     taskId,
+    now: claimed.run.startedAt,
     runId: claimed.run.id,
     kind: 'executor.stdout',
     payload: { line: 'hello' },
   })
   const artifact = recordArtifact(db, {
     taskId,
+    now: claimed.run.startedAt,
     runId: claimed.run.id,
     kind: 'commit',
     path: 'repo/index.html',
@@ -91,17 +98,13 @@ test('T10 比赛、任务、运行、事件、产物可持久化且重启后一�
     sizeBytes: 123,
   })
   assert.equal(artifact.path, 'repo/index.html')
-  assert.equal(
-    completeRun(db, { runId: claimed.run.id, status: 'completed', exitCode: 0 }),
-    true,
+  const finished = finishClaim(
+    db,
+    { taskId, runId: claimed.run.id, attempt: claimed.attempt, workerId: 'worker-1' },
+    claimed.run.startedAt,
+    { to: 'completed', result: { commit: artifact.commitSha } },
   )
-  transitionTask(db, {
-    taskId,
-    to: 'completed',
-    leaseOwner: 'worker-1',
-    actor: 'worker-1',
-    result: { commit: artifact.commitSha },
-  })
+  assert.equal(finished.state, 'completed')
   upsertWorkerHeartbeat(db, { workerId: 'worker-1', pid: 123, state: 'idle' })
   db.close()
 
@@ -160,10 +163,7 @@ test('T10 非法状态转换与终态覆盖被拒绝', () => {
   const db = openDatabase(':memory:')
   try {
     const { task } = createTask(db, { platform: 'make.fun', competitionSlug: 'state', title: 'State' })
-    assert.throws(
-      () => transitionTask(db, { taskId: task.id, to: 'completed' }),
-      /invalid task transition/,
-    )
+    assert.throws(() => transitionTask(db, { taskId: task.id, to: 'completed' }), /invalid task transition/)
     const claimed = claimNext(db, {
       workerId: 'w1',
       leaseMs: 60_000,
@@ -179,13 +179,12 @@ test('T10 非法状态转换与终态覆盖被拒绝', () => {
         }),
       /lease owner mismatch/,
     )
-    const completed = transitionTask(db, {
-      taskId: task.id,
-      to: 'completed',
-      leaseOwner: 'w1',
-      actor: 'w1',
-      result: { commit: 'abc' },
-    })
+    const completed = finishClaim(
+      db,
+      { taskId: task.id, runId: claimed.run.id, attempt: claimed.attempt, workerId: 'w1' },
+      claimed.run.startedAt,
+      { to: 'completed', result: { commit: 'abc' } },
+    )
     assert.equal(completed.state, 'completed')
     assert.equal(completed.resultSha256?.length, 64)
     assert.throws(
@@ -216,7 +215,10 @@ test('T10 事件与状态历史追加写入，不允许改写', () => {
     const { task } = createTask(db, { platform: 'make.fun', competitionSlug: 'events', title: 'Events' })
     appendEvent(db, { taskId: task.id, kind: 'note', payload: { n: 1 } })
     const events = listEvents(db, task.id)
-    assert.deepEqual(events.map((e) => e.seq), [1, 2])
+    assert.deepEqual(
+      events.map((e) => e.seq),
+      [1, 2],
+    )
     assert.throws(
       () => db.prepare('UPDATE events SET kind = ? WHERE id = ?').run('changed', events[0].id),
       /append-only/,

@@ -35,14 +35,18 @@ export function checkout(root:string,build:Build){
   return html
 }
 
-export async function testBuild(root:string,task:Task,build:Build,plan:Output<'Tester'>){
+export async function testBuild(root:string,task:Task,build:Build,plan:Output<'Tester'>,signal?:AbortSignal){
+  signal?.throwIfAborted()
   const html=checkout(root,build)
-  const browser=await launchChrome()
-  const results=[]
   const shots=mkdtempSync(join(root,'shots-'))
+  const browser=await launchChrome()
+  const abort=()=>{void browser.close().catch(()=>{})}
+  signal?.addEventListener('abort',abort,{once:true})
+  const results=[]
   const variants=['desktop','mobile',plan.extra] as const
   try{
     for(const variant of variants){
+      signal?.throwIfAborted()
       const width=variant==='narrow'?320:variant==='mobile'?390:1280
       const context=await browser.newContext({viewport:{width,height:850},isMobile:width<600,
         hasTouch:width<600,offline:true,acceptDownloads:false,serviceWorkers:'block',locale:'zh-CN'})
@@ -55,6 +59,7 @@ export async function testBuild(root:string,task:Task,build:Build,plan:Output<'T
         const page=await context.newPage()
         page.setDefaultTimeout(2500)
         for(const r of task.requirements){
+          signal?.throwIfAborted()
           const steps=[...r.click]
           const file=join(shots,variant+'-'+r.id+'.png')
           let actual='',passed=false,offline=false
@@ -82,7 +87,7 @@ export async function testBuild(root:string,task:Task,build:Build,plan:Output<'T
         }
       }finally{await context.close()}
     }
-  }finally{await browser.close()}
+  }finally{signal?.removeEventListener('abort',abort);await browser.close()}
   return {commit:build.commit,plan,browser:browser.version(),results,passed:results.every(r=>r.passed)}
 }
 

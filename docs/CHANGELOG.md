@@ -1,5 +1,18 @@
 # AgentOS 变更记录
 
+## 2026-12-15-02 R01–R03 补丁落库与本机验收
+
+- 应用预开发补丁 `AgentOS-R01-R03.patch`：事务化收尾与回滚、租约代次与同名 Worker 防护、按运行 ID 分区的 CLI/P3 结果、取消/停机清理、截止与额度暂停、返工中断恢复；新增 `tests/r01-r03.test.ts` 与相关回归测试。
+- 本机真实 Chrome 与 Docker 全量回归 136 项全部通过（0 失败、0 跳过）；无需额外源码修改。
+- 更新工作簿与交接记录：T19 恢复已完成，T11 保持待验收（R04 资格门禁），T40 阻塞（P5），合计 22/40；新增本机证据 `docs/evidence/2026-12-15-02/`，保留作者环境失败证据 `2026-12-15-01/`。
+
+## 2026-12-15-01 P3.5 首轮修复，影响 T11、T13、T19
+
+- packages/db、packages/engine 将终态、Run 收尾、事件和产物指针合并为单事务。撤掉独立 completeRun，使用 finishClaim。续租调用由 taskId 改为完整 ClaimedTask。通用 transition 只用于控制面暂停、恢复和取消。人工恢复已耗尽次数的暂停任务才增加一次机会，记录 task.resume_granted。自动回收不加次数。
+- apps/worker 统一管理心跳和中止信号。CLI 工作仓库改为 attempts/运行 ID/repo，结果的 repository 指向该目录。P3 结果文件及测试截图目录带运行 ID。使用数据库登记的路径，不再读取固定 p3-result.json。旧记录不迁移，切换前应先停止旧 Worker，不能混跑。
+- packages/roles、src/p1/web.ts 每次重试前检查截止和取消，限额、临近截止、无进展及返工轮次耗尽暂停，过期明确失败。返工反馈与保留前缀同一次重命名写入。复用既有运行 ID，无数据库结构变更。
+- tests/r01-r03.test.ts、P2 和 P3 相关测试增加真实进程、事务故障及模拟角色复验。原低层测试迁移到新 API，固定时钟用例收尾也使用同一个时间轴。
+
 ## 2026-12-14-13 T39 路由、检查点失效、重试升级与成本账本
 
 - 新增 `routing.ts`：持久化启用角色、跳过原因、依赖与输入版本；`checkpoint.ts` 增加 `reconcileCheckpoint`、`history` 归档、`attempts` 调用账本、`rework` 反馈与 `summarizeCost`。

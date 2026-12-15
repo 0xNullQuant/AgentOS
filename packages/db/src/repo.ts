@@ -1,10 +1,6 @@
 import { createHash, randomUUID } from 'node:crypto'
 import type { DatabaseSync } from 'node:sqlite'
-import {
-  assertTransition,
-  isIsoWithZone,
-  type TaskState,
-} from '@agentos/shared'
+import { assertTransition, isIsoWithZone, type TaskState } from '@agentos/shared'
 import { withTransaction } from './database.ts'
 
 export type TaskRecord = {
@@ -151,9 +147,10 @@ function rowToArtifact(row: Row): ArtifactRecord {
 }
 
 function isoNow(now?: string | Date): string {
-  const value = now === undefined ? new Date().toISOString() : typeof now === 'string' ? now : now.toISOString()
+  const value =
+    now === undefined ? new Date().toISOString() : typeof now === 'string' ? now : now.toISOString()
   if (!isIsoWithZone(value)) throw new Error(`invalid timestamp: ${value}`)
-  return value
+  return new Date(value).toISOString()
 }
 
 function jsonOrNull(value: unknown): string | null {
@@ -173,7 +170,9 @@ function appendEventTx(
     .get(taskId) as Row
   const seq = asNumber(row.max_seq) + 1
   const result = db
-    .prepare('INSERT INTO events(task_id, run_id, seq, kind, payload_json, created_at) VALUES (?, ?, ?, ?, ?, ?)')
+    .prepare(
+      'INSERT INTO events(task_id, run_id, seq, kind, payload_json, created_at) VALUES (?, ?, ?, ?, ?, ?)',
+    )
     .run(taskId, runId, seq, kind, jsonOrNull(payload), now)
   const rowDb = db.prepare('SELECT * FROM events WHERE id = ?').get(result.lastInsertRowid) as Row
   return rowToEvent(rowDb)
@@ -210,10 +209,7 @@ export function listTasks(db: DatabaseSync): TaskRecord[] {
   return (db.prepare('SELECT * FROM tasks ORDER BY created_at ASC, id ASC').all() as Row[]).map(rowToTask)
 }
 
-export function createTask(
-  db: DatabaseSync,
-  input: CreateTaskInput,
-): { task: TaskRecord; created: boolean } {
+export function createTask(db: DatabaseSync, input: CreateTaskInput): { task: TaskRecord; created: boolean } {
   if (!input.platform || !input.competitionSlug || !input.title) {
     throw new Error('platform, competitionSlug and title are required')
   }
@@ -246,10 +242,17 @@ export function createTask(
     db.prepare(
       'INSERT INTO task_transitions(task_id, from_state, to_state, reason, actor, created_at) VALUES (?, NULL, ?, ?, ?, ?)',
     ).run(id, 'queued', 'created', 'system', now)
-    appendEventTx(db, id, null, 'task.created', {
-      platform: input.platform,
-      competitionSlug: input.competitionSlug,
-    }, now)
+    appendEventTx(
+      db,
+      id,
+      null,
+      'task.created',
+      {
+        platform: input.platform,
+        competitionSlug: input.competitionSlug,
+      },
+      now,
+    )
     return { task: getTask(db, id)!, created: true }
   })
 }
@@ -282,7 +285,9 @@ function applyTransitionTx(db: DatabaseSync, input: TransitionInput): TaskRecord
   let resultSha256 = task.resultSha256
   if (input.to === 'completed') {
     resultJson = jsonOrNull(input.result ?? {})
-    resultSha256 = createHash('sha256').update(resultJson ?? '').digest('hex')
+    resultSha256 = createHash('sha256')
+      .update(resultJson ?? '')
+      .digest('hex')
   }
   const clearLease = input.to !== 'running'
   const terminal = ['completed', 'failed', 'cancelled'].includes(input.to)
@@ -317,17 +322,68 @@ function applyTransitionTx(db: DatabaseSync, input: TransitionInput): TaskRecord
   db.prepare(
     'INSERT INTO task_transitions(task_id, from_state, to_state, reason, actor, created_at) VALUES (?, ?, ?, ?, ?, ?)',
   ).run(task.id, task.state, input.to, input.reason ?? null, input.actor ?? 'system', now)
-  appendEventTx(db, task.id, null, `task.${input.to}`, {
-    from: task.state,
-    to: input.to,
-    reason: input.reason ?? null,
-    failureCode: input.failureCode ?? null,
-  }, now)
+  appendEventTx(
+    db,
+    task.id,
+    null,
+    `task.${input.to}`,
+    {
+      from: task.state,
+      to: input.to,
+      reason: input.reason ?? null,
+      failureCode: input.failureCode ?? null,
+    },
+    now,
+  )
   return getTask(db, task.id)!
 }
 
 export function transitionTask(db: DatabaseSync, input: TransitionInput): TaskRecord {
-  return withTransaction(db, () => applyTransitionTx(db, input))
+  return withTransaction(db, () => {
+    const task = getTask(db, input.taskId)
+    if (!task) throw new Error('task not found')
+    assertTransition(task.state, input.to)
+    if (input.leaseOwner !== undefined && input.leaseOwner !== task.leaseOwner)
+      throw new Error('lease owner mismatch')
+    // Control plane only. Workers must supply the exact claim to finishClaim.
+    if (
+      input.to !== 'paused' &&
+      input.to !== 'cancelled' &&
+      !(task.state === 'paused' && input.to === 'queued')
+    ) {
+      throw new Error('use claim or finishClaim for execution transitions')
+    }
+    const now = isoNow(input.now)
+    if (task.state === 'running') {
+      const run = db
+        .prepare("SELECT id FROM runs WHERE task_id=? AND attempt=? AND status='running'")
+        .get(task.id, task.attemptCount)
+      if (
+        !run ||
+        !completeRunTx(db, {
+          runId: String(run.id),
+          status: input.to === 'paused' ? 'paused' : 'cancelled',
+          now,
+          errorCode: input.reason,
+        })
+      ) {
+        throw new Error('active run missing')
+      }
+    }
+    // Only an explicit operator resume can extend an exhausted budget; never automatic recovery.
+    if (input.to === 'queued' && task.attemptCount >= task.maxAttempts) {
+      db.prepare('UPDATE tasks SET max_attempts=attempt_count+1 WHERE id=?').run(task.id)
+      appendEventTx(
+        db,
+        task.id,
+        null,
+        'task.resume_granted',
+        { actor: input.actor, attempt: task.attemptCount + 1 },
+        now,
+      )
+    }
+    return applyTransitionTx(db, { ...input, now })
+  })
 }
 
 export type ClaimInput = {
@@ -335,21 +391,19 @@ export type ClaimInput = {
   leaseMs: number
   maxActivePerPlatform?: number
   role?: string
-  now?: string | Date
+  now?: Clock
 }
 
 export type ClaimedTask = { task: TaskRecord; run: RunRecord; attempt: number }
 
 export function claimNext(db: DatabaseSync, input: ClaimInput): ClaimedTask | null {
   if (!input.workerId) throw new Error('workerId required')
-  if (!Number.isFinite(input.leaseMs) || input.leaseMs <= 0) throw new Error('leaseMs must be > 0')
+  if (!Number.isSafeInteger(input.leaseMs) || input.leaseMs <= 0) throw new Error('leaseMs must be > 0')
   const maxActive = input.maxActivePerPlatform ?? 1
   if (!Number.isInteger(maxActive) || maxActive < 1) throw new Error('maxActivePerPlatform must be >= 1')
-  const nowDate = input.now === undefined ? new Date() : typeof input.now === 'string' ? new Date(input.now) : input.now
-  const now = isoNow(nowDate)
-  const leaseUntil = new Date(nowDate.getTime() + input.leaseMs).toISOString()
-
   return withTransaction(db, () => {
+    const now = timestamp(input.now)
+    const leaseUntil = new Date(Date.parse(now) + input.leaseMs).toISOString()
     const runningRows = db
       .prepare("SELECT platform, COUNT(*) AS count FROM tasks WHERE state = 'running' GROUP BY platform")
       .all() as Row[]
@@ -398,20 +452,122 @@ export function claimNext(db: DatabaseSync, input: ClaimInput): ClaimedTask | nu
   })
 }
 
-export function renewLease(
-  db: DatabaseSync,
-  input: { taskId: string; workerId: string; leaseMs: number; now?: string | Date },
-): { renewed: boolean; leaseUntil: string | null } {
-  const nowDate = input.now === undefined ? new Date() : typeof input.now === 'string' ? new Date(input.now) : input.now
-  const now = isoNow(nowDate)
-  const leaseUntil = new Date(nowDate.getTime() + input.leaseMs).toISOString()
-  const result = db
+type LeaseKey = { taskId: string; workerId: string; runId: string; attempt: number }
+type Clock = Date | string | (() => Date)
+
+function timestamp(clock?: Clock) {
+  return isoNow(typeof clock === 'function' ? clock() : clock)
+}
+
+function checkRun(db: DatabaseSync, taskId: string, runId: string, now: string, key?: LeaseKey) {
+  const row = db
     .prepare(
-      `UPDATE tasks SET lease_until = ?, updated_at = ?
-       WHERE id = ? AND state = 'running' AND lease_owner = ?`,
+      `SELECT r.worker_id, r.attempt FROM runs r JOIN tasks t ON t.id=r.task_id
+    WHERE t.id=? AND r.id=? AND r.status='running' AND t.state='running'
+      AND r.attempt=t.attempt_count AND r.worker_id=t.lease_owner AND t.lease_until>?`,
     )
-    .run(leaseUntil, now, input.taskId, input.workerId)
-  return { renewed: Number(result.changes) === 1, leaseUntil: Number(result.changes) === 1 ? leaseUntil : null }
+    .get(taskId, runId, now)
+  if (!row || (key && (key.workerId !== row.worker_id || key.attempt !== row.attempt))) {
+    throw new Error('stale or expired run')
+  }
+}
+
+// Sample the clock after acquiring the write lock. Only synchronous mutations belong here.
+export function withActiveRun<T>(
+  db: DatabaseSync,
+  key: LeaseKey,
+  clock: Clock,
+  mutate: (now: string) => T,
+): T {
+  return withTransaction(db, () => {
+    const now = timestamp(clock)
+    checkRun(db, key.taskId, key.runId, now, key)
+    const result = mutate(now)
+    if (result instanceof Promise) throw new Error('async mutation in lease transaction')
+    return result
+  })
+}
+
+export function renewLease(db: DatabaseSync, input: LeaseKey & { leaseMs: number; now?: Clock }) {
+  if (!Number.isSafeInteger(input.leaseMs) || input.leaseMs < 1) throw new Error('invalid lease')
+  return withTransaction(db, () => {
+    const now = timestamp(input.now)
+    const leaseUntil = new Date(Date.parse(now) + input.leaseMs).toISOString()
+    const result = db
+      .prepare(
+        `UPDATE tasks SET lease_until=?, updated_at=?
+      WHERE id=? AND state='running' AND lease_owner=? AND attempt_count=? AND lease_until>?
+        AND EXISTS (SELECT 1 FROM runs WHERE id=? AND task_id=tasks.id AND attempt=tasks.attempt_count
+          AND worker_id=tasks.lease_owner AND status='running')`,
+      )
+      .run(leaseUntil, now, input.taskId, input.workerId, input.attempt, now, input.runId)
+    return { renewed: result.changes === 1, leaseUntil: result.changes === 1 ? leaseUntil : null }
+  })
+}
+
+export type Publication = {
+  artifact?: { kind: string; path: string; sha256: string; sizeBytes: number }
+  event: { kind: string; payload: unknown }
+}
+
+export function finishClaim(
+  db: DatabaseSync,
+  key: LeaseKey,
+  clock: Clock,
+  outcome:
+    | { to: 'completed'; result: unknown }
+    | {
+        to: 'failed'
+        code: string
+        error: string
+        status?: 'failed' | 'cancelled' | 'timeout'
+        exitCode?: number | null
+      }
+    | { to: 'paused' | 'queued'; code: string },
+  publication?: Publication,
+): TaskRecord {
+  return withActiveRun(db, key, clock, (now) => {
+    const { taskId, runId, workerId } = key
+    const task = getTask(db, taskId)!
+    const exhausted = outcome.to === 'queued' && task.attemptCount >= task.maxAttempts
+    const code = outcome.to === 'completed' ? null : outcome.code
+    const error = outcome.to === 'failed' ? outcome.error : code
+    const status =
+      outcome.to === 'failed'
+        ? (outcome.status ?? 'failed')
+        : outcome.to === 'queued'
+          ? 'cancelled'
+          : outcome.to
+    if (publication) {
+      if (publication.artifact) recordArtifactTx(db, { ...publication.artifact, taskId, runId, now })
+      appendEventTx(db, taskId, runId, publication.event.kind, publication.event.payload, now)
+    }
+    const updated = applyTransitionTx(db, {
+      taskId,
+      actor: workerId,
+      leaseOwner: workerId,
+      expectedFrom: 'running',
+      now,
+      to: exhausted ? 'failed' : outcome.to,
+      reason: code ?? undefined,
+      result: outcome.to === 'completed' ? outcome.result : undefined,
+      failureCode: exhausted ? 'max_attempts' : outcome.to === 'queued' ? null : code,
+      lastError: outcome.to === 'queued' && !exhausted ? null : error,
+    })
+    if (
+      !completeRunTx(db, {
+        runId,
+        status,
+        now,
+        errorCode: code,
+        errorMessage: error,
+        exitCode: outcome.to === 'completed' ? 0 : outcome.to === 'failed' ? outcome.exitCode : null,
+      })
+    ) {
+      throw new Error('run close failed')
+    }
+    return updated
+  })
 }
 
 export type ReclaimAction = {
@@ -421,10 +577,7 @@ export type ReclaimAction = {
   reason: string
 }
 
-export function reclaimExpiredLeases(
-  db: DatabaseSync,
-  input: { now?: string | Date } = {},
-): ReclaimAction[] {
+export function reclaimExpiredLeases(db: DatabaseSync, input: { now?: string | Date } = {}): ReclaimAction[] {
   const now = isoNow(input.now)
   return withTransaction(db, () => {
     const expired = (
@@ -479,7 +632,7 @@ export function reclaimExpiredLeases(
   })
 }
 
-export function completeRun(
+function completeRunTx(
   db: DatabaseSync,
   input: {
     runId: string
@@ -514,10 +667,11 @@ export function appendEvent(
   db: DatabaseSync,
   input: { taskId: string; runId?: string | null; kind: string; payload?: unknown; now?: string | Date },
 ): EventRecord {
-  const now = isoNow(input.now)
-  return withTransaction(db, () =>
-    appendEventTx(db, input.taskId, input.runId ?? null, input.kind, input.payload, now),
-  )
+  return withTransaction(db, () => {
+    const at = isoNow(input.now)
+    if (input.runId != null) checkRun(db, input.taskId, input.runId, at)
+    return appendEventTx(db, input.taskId, input.runId ?? null, input.kind, input.payload, at)
+  })
 }
 
 export function listEvents(db: DatabaseSync, taskId: string, afterSeq = 0): EventRecord[] {
@@ -529,18 +683,27 @@ export function listEvents(db: DatabaseSync, taskId: string, afterSeq = 0): Even
 }
 
 export function listRuns(db: DatabaseSync, taskId: string): RunRecord[] {
-  return (
-    db.prepare('SELECT * FROM runs WHERE task_id = ? ORDER BY attempt ASC').all(taskId) as Row[]
-  ).map(rowToRun)
+  return (db.prepare('SELECT * FROM runs WHERE task_id = ? ORDER BY attempt ASC').all(taskId) as Row[]).map(
+    rowToRun,
+  )
 }
 
 export function listTransitions(db: DatabaseSync, taskId: string): Row[] {
-  return db
-    .prepare('SELECT * FROM task_transitions WHERE task_id = ? ORDER BY id ASC')
-    .all(taskId) as Row[]
+  return db.prepare('SELECT * FROM task_transitions WHERE task_id = ? ORDER BY id ASC').all(taskId) as Row[]
 }
 
 export function recordArtifact(
+  db: DatabaseSync,
+  input: Parameters<typeof recordArtifactTx>[1],
+): ArtifactRecord {
+  return withTransaction(db, () => {
+    const now = isoNow(input.now)
+    if (input.runId != null) checkRun(db, input.taskId, input.runId, now)
+    return recordArtifactTx(db, { ...input, now })
+  })
+}
+
+function recordArtifactTx(
   db: DatabaseSync,
   input: {
     taskId: string
@@ -575,14 +738,21 @@ export function recordArtifact(
 }
 
 export function listArtifacts(db: DatabaseSync, taskId: string): ArtifactRecord[] {
-  return (
-    db.prepare('SELECT * FROM artifacts WHERE task_id = ? ORDER BY id ASC').all(taskId) as Row[]
-  ).map(rowToArtifact)
+  return (db.prepare('SELECT * FROM artifacts WHERE task_id = ? ORDER BY id ASC').all(taskId) as Row[]).map(
+    rowToArtifact,
+  )
 }
 
 export function upsertWorkerHeartbeat(
   db: DatabaseSync,
-  input: { workerId: string; pid: number; state: string; now?: string | Date; startedAt?: string; meta?: unknown },
+  input: {
+    workerId: string
+    pid: number
+    state: string
+    now?: string | Date
+    startedAt?: string
+    meta?: unknown
+  },
 ): void {
   const now = isoNow(input.now)
   db.prepare(

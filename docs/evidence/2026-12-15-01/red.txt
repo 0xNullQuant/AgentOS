@@ -1,0 +1,44 @@
+not ok 1 - R01 rollback complete
+  error: |-
+    + actual - expected
+    + 'completed'
+    - 'running'
+not ok 2 - R01 rollback fail
+  error: |-
+    + actual - expected
+    + 'failed'
+    - 'running'
+not ok 3 - R01 rollback release
+  error: |-
+    + actual - expected
+    + 'cancelled'
+    - 'running'
+not ok 4 - R01 only claim can enter running
+  error: 'Missing expected exception.'
+not ok 5 - R01 cancel closes run
+  error: |-
+    + actual - expected
+    + 'running'
+    - 'cancelled'
+not ok 6 - R03 manual resume at attempt limit grants only one new claim
+  error: |-
+    + actual - expected
+    + 'running'
+    - 'paused'
+not ok 7 - R02 expired leases cannot renew or publish
+  error: |-
+    true !== false
+not ok 8 - R02 delayed same-name worker cannot touch successor
+  error: 'Missing expected exception.'
+not ok 9 - R02 stale events and artifacts refused
+  error: 'Missing expected exception.'
+not ok 10 - R03 deadline checked before retry
+  error: 'Manager execution failed: timeout'
+not ok 11 - R03 quota pauses without escalation
+  error: 'Manager execution paused: quota'
+not ok 12 - R03 late response after cancellation is not a checkpoint
+  error: |-
+    1 !== 0
+# tests 12
+# pass 0
+# fail 12

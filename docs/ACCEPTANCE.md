@@ -1,5 +1,31 @@
 # AgentOS 验收记录
 
+## 2026-12-15-02 R01–R03 本机全量验收通过
+
+环境：macOS、huangjunjun、Node v22.21.1、pnpm 9.15.5、Google Chrome（`/Applications/Google Chrome.app`）、Docker 20.10.16。基线：`3e11ac6`。
+
+|验收项|结果|实测方法及证据|
+|---|---|---|
+|补丁兼容与应用|通过|`git apply --check AgentOS-R01-R03.patch` 通过后正式应用；工作树可干净提交。|
+|类型检查|通过|`pnpm typecheck` 退出码 0，见 [typecheck.txt](evidence/2026-12-15-02/typecheck.txt)。|
+|新增 18 项测试|通过|`tests/r01-r03.test.ts` 15 项全部通过；`tests/p2.worker-e2e.test.ts` 新增真实进程树取消/接管 2 项；`tests/p3.worker.test.ts` 新增赛事截止覆盖 1 项。见 [r01-r03.tap](evidence/2026-12-15-02/r01-r03.tap) 与全量 TAP。|
+|R01 事务与回滚|通过|complete/fail/release 故障触发时任务、运行、事件均回滚；仅 claim 可进入 running；取消同步关闭 run；发布事件与产物登记同事务回滚。|
+|R02 租约与接管|通过|过期租约拒绝续期/完成；同名 Worker 延迟返回无法触碰后继运行；陈旧事件/产物被拒绝；真实子进程树取消与 SIGSTOP 后接管均无旧结果登记；P3 角色执行中接管不覆盖检查点。|
+|R03 暂停、截止与恢复|通过|重试前检查截止；赛事截止早于 payload deadline 时在任何模型调用前暂停；额度暂停不升级；取消后的迟到响应不写检查点；尝试耗尽后手动恢复只授予一次新领取；返工截断后重启保留下一轮与上游前缀。|
+|全量回归|通过|`pnpm test` 136 项全部通过，0 失败、0 跳过（Chrome 与 Docker 容器隔离真实执行），见 [tests.tap](evidence/2026-12-15-02/tests.tap)。|
+|本地服务|通过|`pnpm verify:service` 健康检查与 worker 就绪/退出码 0，见 [service.json](evidence/2026-12-15-02/service.json)。|
+
+作者环境（无 Chrome、Docker 不可用）的 15 项浏览器失败与 1 项 Docker 跳过记录保留在 `docs/evidence/2026-12-15-01/regression.txt`；本机复验全部补齐。T19 恢复已完成，T11 因 R04 资格门禁保持待验收，T40 保持阻塞；合计 22/40。未启动 R04–R06 或 P4。
+
+## 2026-12-15-01 P3.5 R01–R03 定向通过，全量待验
+
+macOS，huangjunjun，Node 22.21.1。基线 3e11ac6 隔离副本，使用已有依赖、临时 HOME、本地临时 SQLite 与 Git，限制 PATH，未连接真实模型、赛事或启动容器。
+
+1. 修复前 node --test --test-reporter=tap tests/r01-r03.test.ts 的首批 12 项全部失败。第 7 项旧 API 使用 taskId，修复后改传领取句柄。摘要见 docs/evidence/2026-12-15-01/red.txt。
+2. node_modules/.bin/tsc --noEmit 退出 0。node --test --test-reporter=tap --test-concurrency=1 tests/*.test.ts 退出 1。共 136 项，120 通过，15 项 browserType.launch 启动失败，Docker 探测不可用跳过 1 项。详见 docs/evidence/2026-12-15-01/regression.txt。不得按全绿交付。
+3. 新增 18 项全部通过。真实子进程树取消和 SIGSTOP 后同名接管均验证旧进程退出、无旧结果登记。SQLite 触发器验证中断回滚。时钟、角色、限额与返工中断使用模拟。未用付费调用。未确认实际浏览器运行中的关闭行为。
+4. 证据边界。数据库事务不回滚文件写入，进程中断可能留下未登记的独立文件。部分同步 Git 操作持有 SQLite 写锁，多场压力和老库历史异常记录未验证。提交前需在获准环境补跑浏览器、容器及全量回归，T11 的资格门禁仍待 R04。
+
 ## 2026-12-14-13 T39 通过、专项复核与真实返工验收
 
 环境：macOS、huangjunjun、Node v22.21.1、pnpm 9.15.5、Codex CLI 0.177.4（DeepSeek 后端）、Docker 20.10.16。

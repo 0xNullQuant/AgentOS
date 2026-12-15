@@ -48,7 +48,14 @@ test('T15/T19 worker 识别 p3 payload 并在不支持的任务类型上明确�
       maxAttempts: 2,
       payload: {
         type: 'p3',
-        task: { kind: 'algorithm', title: 'Algo', goal: 'x', constraints: ['x'], sources: [], requirements: [] },
+        task: {
+          kind: 'algorithm',
+          title: 'Algo',
+          goal: 'x',
+          constraints: ['x'],
+          sources: [],
+          requirements: [],
+        },
       },
     })
     db.close()
@@ -137,6 +144,48 @@ test('T19 worker 在 P3 流水线未通过时不会把任务标记为 completed'
       check.close()
     }
   } finally {
+    rmSync(base, { recursive: true, force: true })
+  }
+})
+
+test('R03 competition cutoff overrides a later payload deadline and pauses before any model call', async () => {
+  const { base, dbPath, workspaces } = setup()
+  const db = openDatabase(dbPath)
+  const { upsertCompetition, listRuns, listArtifacts } = await import('@agentos/db')
+  try {
+    const deadline = new Date(Date.now() + 90_000).toISOString()
+    upsertCompetition(db, {
+      platform: 'local',
+      slug: 'near',
+      title: 'near',
+      deadline,
+      status: 'open',
+      feeStatus: 'free',
+      dataFetchedAt: new Date().toISOString(),
+      eligibilityVerdict: 'eligible',
+    })
+    const { task } = createTask(db, {
+      platform: 'local',
+      competitionSlug: 'near',
+      title: 'near',
+      payload: { type: 'p3', task: webTask, deadline: new Date(Date.now() + 600_000).toISOString() },
+    })
+    const result = await runWorkerOnce({
+      AGENTOS_DB_PATH: dbPath,
+      AGENTOS_WORKSPACES_DIR: workspaces,
+      PATH: '/usr/bin:/bin',
+    })
+    assert.equal(result.code, 0, result.stderr)
+    assert.equal(getTask(db, task.id)?.state, 'paused')
+    assert.equal(getTask(db, task.id)?.failureCode, 'deadline_near')
+    assert.equal(listRuns(db, task.id)[0].status, 'paused')
+    assert.equal(
+      listEvents(db, task.id).some((e) => e.kind === 'role.started'),
+      false,
+    )
+    assert.equal(listArtifacts(db, task.id).length, 1)
+  } finally {
+    db.close()
     rmSync(base, { recursive: true, force: true })
   }
 })

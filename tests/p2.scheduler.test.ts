@@ -190,7 +190,7 @@ test('T11 租约续期有效，租约过期回收有限重试，达到上限明�
     const first = scheduler.claim(t0)
     assert.ok(first)
     assert.equal(first.attempt, 1)
-    assert.equal(scheduler.renew(task.id, new Date(t0.getTime() + 200)), true)
+    assert.equal(scheduler.renew(first, new Date(t0.getTime() + 200)), true)
 
     const other = new TaskScheduler(db, { workerId: 'w2', leaseMs: 500 })
     assert.equal(other.reclaimExpired(new Date(t0.getTime() + 600)).length, 0)

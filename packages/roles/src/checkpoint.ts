@@ -11,13 +11,7 @@ import {
 } from 'node:fs'
 import { join } from 'node:path'
 import type { WorkspaceInfo } from '@agentos/workspaces'
-import {
-  digest,
-  type Role,
-  type RoleEffortConfig,
-  type RoleModelConfig,
-  type TaskSpec,
-} from './types.ts'
+import { digest, type Role, type RoleEffortConfig, type RoleModelConfig, type TaskSpec } from './types.ts'
 import { buildRoutingPlan, type RoutingPlan } from './routing.ts'
 import { loadRole } from './skills.ts'
 
@@ -159,7 +153,11 @@ export function initCheckpoint(
   const configHash = configDigest(workflow, task, maxRounds, models, efforts)
   const existing = readJson<Manifest>(file)
   if (existing) {
-    if (existing.schemaVersion !== 1 || existing.taskHash !== taskHash || existing.configHash !== configHash) {
+    if (
+      existing.schemaVersion !== 1 ||
+      existing.taskHash !== taskHash ||
+      existing.configHash !== configHash
+    ) {
       throw new Error('pipeline checkpoint config changed; start a new task or restore the recorded config')
     }
     if (!Array.isArray(existing.history)) existing.history = []
@@ -211,29 +209,37 @@ export function appendAttempt(workspace: WorkspaceInfo, manifest: Manifest, atte
   saveJson(manifestPath(workspace), manifest)
 }
 
-export function appendRework(workspace: WorkspaceInfo, manifest: Manifest, feedback: ReworkFeedback): void {
-  manifest.rework.push(feedback)
-  saveJson(manifestPath(workspace), manifest)
-}
-
-function archiveAndRemoveArtifact(workspace: WorkspaceInfo, entry: RoleRunEntry): void {
+function archiveArtifact(workspace: WorkspaceInfo, entry: RoleRunEntry): void {
   const source = artifactFile(workspace, entry.role)
   if (existsSync(source)) {
     mkdirSync(historyDir(workspace), { recursive: true, mode: 0o700 })
-    const target = join(historyDir(workspace), `${entry.role}-r${entry.round}-${entry.artifactSha256.slice(0, 8)}.json`)
+    const target = join(
+      historyDir(workspace),
+      `${entry.role}-r${entry.round}-${entry.artifactSha256.slice(0, 8)}.json`,
+    )
     copyFileSync(source, target)
-    try {
-      unlinkSync(source)
-    } catch {}
   }
 }
 
-export function truncateFrom(workspace: WorkspaceInfo, manifest: Manifest, index: number): void {
+// Archive while the old manifest is still usable. Publish the new round, feedback and
+// retained prefix in a single rename, then clean obsolete files. No partially reset round.
+export function truncateFrom(
+  workspace: WorkspaceInfo,
+  manifest: Manifest,
+  index: number,
+  feedback?: ReworkFeedback,
+): void {
   const removed = manifest.entries.slice(index)
-  for (const entry of removed) archiveAndRemoveArtifact(workspace, entry)
+  for (const entry of removed) archiveArtifact(workspace, entry)
+  if (feedback) manifest.rework.push(feedback)
   manifest.history.push(...removed)
   manifest.entries = manifest.entries.slice(0, index)
   saveJson(manifestPath(workspace), manifest)
+  for (const entry of removed) {
+    try {
+      unlinkSync(artifactFile(workspace, entry.role))
+    } catch {}
+  }
 }
 
 export function latestEntryFor(manifest: Manifest, role: Role): RoleRunEntry | undefined {
@@ -242,7 +248,9 @@ export function latestEntryFor(manifest: Manifest, role: Role): RoleRunEntry | u
 
 export function upstreamDigestOf(entries: RoleRunEntry[]): string {
   return digest(
-    JSON.stringify(entries.map((e) => ({ role: e.role, sha256: e.artifactSha256, commit: e.commit ?? null }))),
+    JSON.stringify(
+      entries.map((e) => ({ role: e.role, sha256: e.artifactSha256, commit: e.commit ?? null })),
+    ),
   )
 }
 

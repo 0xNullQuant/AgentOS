@@ -5,14 +5,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { setTimeout as pause } from 'node:timers/promises'
-import {
-  createTask,
-  getTask,
-  listArtifacts,
-  listEvents,
-  listRuns,
-  openDatabase,
-} from '@agentos/db'
+import { createTask, getTask, listArtifacts, listEvents, listRuns, openDatabase } from '@agentos/db'
 
 const WORKER = join(process.cwd(), 'apps/worker/src/worker.ts')
 const FIXTURE = join(process.cwd(), 'tests/fixtures/p2-exec-fixture.mjs')
@@ -99,6 +92,8 @@ test('T13 worker 领取任务后在独立工作空间执行 CLI 并记录事件�
       const runs = listRuns(check, task.id)
       assert.equal(runs.length, 1)
       assert.equal(runs[0].status, 'completed')
+      assert.equal(payload.repository, `attempts/${runs[0].id}/repo`)
+      assert.ok(existsSync(join(workspaces, task.id, payload.repository, '.git')))
       const artifacts = listArtifacts(check, task.id)
       assert.equal(artifacts.length, 1)
       assert.equal(artifacts[0].path, 'outputs/execution-1.json')
@@ -261,3 +256,69 @@ test('T13 缺少执行规格时明确失败而不重试', async () => {
     rmSync(base, { recursive: true, force: true })
   }
 })
+
+for (const mode of ['cancel', 'takeover'] as const) {
+  test('R02/R03 live process tree ' + mode, { timeout: 25000 }, async () => {
+    const { base, dbPath, workspaces } = setup()
+    const db = openDatabase(dbPath)
+    const { TaskScheduler } = await import('@agentos/engine')
+    const s = new TaskScheduler(db, { workerId: 'reuse', leaseMs: 30000 })
+    const pidFile = join(base, 'tree.json')
+    const { task } = createTask(db, {
+      platform: 'test',
+      competitionSlug: mode,
+      title: mode,
+      maxAttempts: 2,
+      payload: {
+        command: process.execPath,
+        args: [FIXTURE, 'hang-tree', pidFile],
+        timeoutMs: 14000,
+        killGraceMs: 100,
+      },
+    })
+    const child = spawn(process.execPath, [WORKER, '--once'], {
+      env: {
+        ...process.env,
+        AGENTOS_DB_PATH: dbPath,
+        AGENTOS_WORKER_ID: 'reuse',
+        AGENTOS_WORKSPACES_DIR: workspaces,
+        AGENTOS_WORKER_LEASE_MS: '2500',
+      },
+      stdio: 'ignore',
+    })
+    const done = new Promise((resolve) => child.once('exit', resolve))
+    try {
+      for (let i = 0; i < 120 && !existsSync(pidFile); i++) await pause(50)
+      const pids = JSON.parse(readFileSync(pidFile, 'utf8'))
+      if (mode === 'cancel') s.transition(task.id, 'cancelled')
+      else {
+        child.kill('SIGSTOP')
+        await pause(2850)
+        assert.equal(s.reclaimExpired().length, 1)
+        const next = s.claim()!
+        assert.equal(next.attempt, 2)
+        child.kill('SIGCONT')
+      }
+      assert.equal(await done, 0)
+      await waitDead([pids.parent, pids.child])
+      assert.equal(listArtifacts(db, task.id).length, 0)
+      assert.equal(
+        listEvents(db, task.id).some((e) => e.kind === 'executor.result'),
+        false,
+      )
+      assert.equal(getTask(db, task.id)?.state, mode === 'cancel' ? 'cancelled' : 'running')
+      assert.deepEqual(
+        listRuns(db, task.id).map((r) => r.status),
+        mode === 'cancel' ? ['cancelled'] : ['failed', 'running'],
+      )
+    } finally {
+      if (child.exitCode === null) {
+        child.kill('SIGCONT')
+        child.kill('SIGTERM')
+        await done
+      }
+      db.close()
+      rmSync(base, { recursive: true, force: true })
+    }
+  })
+}

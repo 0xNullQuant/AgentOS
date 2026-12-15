@@ -449,7 +449,7 @@ test('T14/T19 角色级异常退出恢复：数据库重领与检查点续跑不
     assert.deepEqual(Object.keys(resumed.roleCalls).sort(), ['Developer', 'Reviewer', 'Tester'])
     assert.equal(loadCheckpoint(ws2)?.entries.length, 7)
     assert.equal(loadCheckpoint(ws2)?.history.length, 0)
-    scheduler.complete(claim2, { verdict: 'pass' })
+    scheduler.complete(claim2, { verdict: 'pass' }, new Date(t0.getTime()+3000))
     assert.equal(getTask(db, task.id)?.state, 'completed')
     db.close()
   } finally {
