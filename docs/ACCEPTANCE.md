@@ -1,5 +1,21 @@
 # AgentOS 验收记录
 
+## 2026-12-15-03 F01–F04 修复验收通过
+
+环境：macOS、huangjunjun、Node v22.21.1、pnpm 9.15.5、Google Chrome、Docker 20.10.16。基线：`38b388a`。
+
+|验收项|结果|实测方法及证据|
+|---|---|---|
+|F01 额度错误传播|通过|修复前红色测试 6 项全部失败；修复后 `limit-then-generic` 序列保持 `paused/limit` 不被 `request failed` 覆盖，`stderr` 网络失败、通用失败与 `model_paused` 均正确分类；额度/暂停不升级模型，仅停止流水线。见 [red.txt](evidence/2026-12-15-03/red.txt)、[green.txt](evidence/2026-12-15-03/green.txt)。|
+|F02 检查点轮次持久化|通过|第一轮 Designer 完成、Developer 中断；失效 Designer 后第二轮 Designer 再中断；第三次启动继续第二轮，`Designer.round=2`、`manifest.round=2`，不退回第一轮。|
+|F03 Worker 心跳实例隔离|通过|同名 Worker 的 A/B/C 实例按 `started_at` 隔离，旧实例延迟退出不覆盖新实例，新实例 PID、状态与启动时间正确。|
+|F04 运行级登记保护|通过|任务级事件可无 `runId`；运行级事件/产物省略 `runId` 被拒绝；错误任务绑定、过期运行与同名接管后的旧 `runId` 均被拒绝；合法写入成功。|
+|类型检查|通过|`pnpm typecheck` 退出码 0，见 [typecheck.txt](evidence/2026-12-15-03/typecheck.txt)。|
+|全量回归|通过|`pnpm test` 142 项全部通过、0 失败、0 跳过（Chrome 与 Docker 真实执行），见 [tests.tap](evidence/2026-12-15-03/tests.tap)。|
+|本地服务|通过|`pnpm verify:service` 健康检查与 worker 就绪/退出码 0，见 [service.json](evidence/2026-12-15-03/service.json)。|
+
+正式 40 项任务状态未变化，完成度 22/40。未启动 R04–R06 或 P4，未执行真实付费模型、报名、支付、提交或远程推送。
+
 ## 2026-12-15-02 R01–R03 本机全量验收通过
 
 环境：macOS、huangjunjun、Node v22.21.1、pnpm 9.15.5、Google Chrome（`/Applications/Google Chrome.app`）、Docker 20.10.16。基线：`3e11ac6`。

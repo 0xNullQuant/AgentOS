@@ -29,12 +29,17 @@ export function cliEnv(){
   return env
 }
 export function reason(msg:string){
-  if(/usage_limit_reached|usage limit|rate.limit|quota exceeded|\b429\b/i.test(msg))return 'limit'
+  if(/usage_limit_reached|usage limit|rate.limit|quota exceeded|\b429\b|model_paused|\bquota\b/i.test(msg))return 'limit'
   if(/not logged in|unauthorized|please log in|\b401\b/i.test(msg))return 'login'
   if(/operation not permitted|permission denied|unable to open database/i.test(msg))return 'permissions'
   if(/not supported|model_not_found/i.test(msg))return 'unsupported'
   if(/connection failed|network|dns error/i.test(msg))return 'network'
   return 'cli'
+}
+function failureRank(reason:string){
+  if(reason==='limit')return 3
+  if(['login','permissions','unsupported'].includes(reason))return 2
+  return 1
 }
 export class Lines {
   pending=''
@@ -112,7 +117,11 @@ export function run(j:Job):Promise<State>{
           if(entries.length)state.usage=Object.fromEntries(entries) as Usage
         }
       }
-      if(type==='turn.failed'||type==='error')failure=reason(JSON.stringify(e))
+      if(type==='turn.failed'||type==='error'){
+        const classified=reason(JSON.stringify(e))
+        // 不可重试/暂停类错误不能被后续普通错误覆盖
+        if(!failure||failureRank(classified)>failureRank(failure))failure=classified
+      }
       j.onEvent?.(type)
     }
     child.stdout.setEncoding('utf8').on('data',s=>lines.accept(s,parse))

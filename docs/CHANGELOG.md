@@ -1,5 +1,14 @@
 # AgentOS 变更记录
 
+## 2026-12-15-03 F01–F04 补修
+
+- `src/runner.ts` 增加错误分类优先级，`limit/quota/model_paused` 归一为不可重试的暂停语义，后续普通错误不再覆盖。`packages/roles/src/invoke.ts`、`pipeline.ts` 同步限制/额度/暂停停止语义；`apps/worker` 的 P3 暂停原因加入 `limit`。
+- `packages/roles/src/checkpoint.ts` 增加持久化 `round` 字段与 `setCurrentRound`，检查点失效、返工截断与中断恢复保持一致，避免轮次倒退。
+- `packages/db` 增加迁移 v2 `worker_heartbeats.instance_id`；`upsertWorkerHeartbeat` 按实例隔离旧实例心跳；worker 启动生成 `instanceId`。
+- `packages/db/src/repo.ts` 区分任务级/运行级事件，`recordArtifact` 强制有效 `runId`，运行级事件/产物校验有效运行身份。
+- 新增 `tests/f01-f04.test.ts` 6 项，扩展 `tests/fixture.mjs` 的模拟 CLI 事件；`tests/p2.db.test.ts` 迁移与产物 FK 断言按新语义更新。
+- 影响任务：无正式 40 项任务状态变化，完成度保持 22/40。
+
 ## 2026-12-15-02 R01–R03 补丁落库与本机验收
 
 - 应用预开发补丁 `AgentOS-R01-R03.patch`：事务化收尾与回滚、租约代次与同名 Worker 防护、按运行 ID 分区的 CLI/P3 结果、取消/停机清理、截止与额度暂停、返工中断恢复；新增 `tests/r01-r03.test.ts` 与相关回归测试。

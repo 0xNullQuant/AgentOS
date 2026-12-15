@@ -2,7 +2,7 @@ import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { basename } from 'node:path'
 import { execFileSync } from 'node:child_process'
-import { run, cliEnv } from '../../../src/runner.ts'
+import { run, cliEnv, type State } from '../../../src/runner.ts'
 import {
   validate,
   type Output,
@@ -88,6 +88,7 @@ export type InvokeOptions = {
   images?: string[]
   feedback?: ReworkFeedback[]
   onEvent?: (type: string) => void
+  runner?: (job: Parameters<typeof run>[0]) => Promise<State>
 }
 
 export type InvokeResult<R extends Role> = {
@@ -132,7 +133,8 @@ export async function invokeRole<R extends Role>(options: InvokeOptions): Promis
   const schemaFile = join(options.cwd, 'schema.json')
   writeFileSync(schemaFile, JSON.stringify(roleDef.schema, null, 2))
   const prompt = buildPrompt(options)
-  const state = await run({
+  const invokeRunner = options.runner ?? run
+  const state = await invokeRunner({
     root: options.root,
     cwd: options.cwd,
     prompt,

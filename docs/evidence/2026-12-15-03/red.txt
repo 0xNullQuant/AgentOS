@@ -1,0 +1,155 @@
+TAP version 13
+# (node:43998) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: F01 runner 将 limit/quota/model_paused 归一为不可重试，且不被后续普通错误覆盖
+not ok 1 - F01 runner 将 limit/quota/model_paused 归一为不可重试，且不被后续普通错误覆盖
+  ---
+  duration_ms: 1.431333
+  type: 'test'
+  location: '/Users/Project/AgentOS/tests/f01-f04.test.ts:33:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    'cli' !== 'limit'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'limit'
+  actual: 'cli'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///Users/Project/AgentOS/tests/f01-f04.test.ts:36:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+# Subtest: F01 模拟 CLI 覆盖 stderr、通用失败与正常可重试错误
+not ok 2 - F01 模拟 CLI 覆盖 stderr、通用失败与正常可重试错误
+  ---
+  duration_ms: 126.853875
+  type: 'test'
+  location: '/Users/Project/AgentOS/tests/f01-f04.test.ts:56:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    'failed' !== 'paused'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'paused'
+  actual: 'failed'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///Users/Project/AgentOS/tests/f01-f04.test.ts:89:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: F01 额度/暂停错误不升级模型，仅停止流水线
+not ok 3 - F01 额度/暂停错误不升级模型，仅停止流水线
+  ---
+  duration_ms: 123.891
+  type: 'test'
+  location: '/Users/Project/AgentOS/tests/f01-f04.test.ts:96:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + 'model_paused'
+    - 'quota'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'quota'
+  actual: 'model_paused'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///Users/Project/AgentOS/tests/f01-f04.test.ts:119:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: F02 检查点失效后连续中断恢复不得退回轮次
+not ok 4 - F02 检查点失效后连续中断恢复不得退回轮次
+  ---
+  duration_ms: 115.883791
+  type: 'test'
+  location: '/Users/Project/AgentOS/tests/f01-f04.test.ts:127:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 2
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 2
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///Users/Project/AgentOS/tests/f01-f04.test.ts:180:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: F03 Worker 心跳按实例隔离：旧实例不得覆盖当前实例
+not ok 5 - F03 Worker 心跳按实例隔离：旧实例不得覆盖当前实例
+  ---
+  duration_ms: 5.1065
+  type: 'test'
+  location: '/Users/Project/AgentOS/tests/f01-f04.test.ts:187:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    undefined !== 'b'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'b'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///Users/Project/AgentOS/tests/f01-f04.test.ts:207:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: F04 运行级事件与产物必须绑定有效运行身份，任务级事件保留
+not ok 6 - F04 运行级事件与产物必须绑定有效运行身份，任务级事件保留
+  ---
+  duration_ms: 1.547916
+  type: 'test'
+  location: '/Users/Project/AgentOS/tests/f01-f04.test.ts:240:1'
+  failureType: 'testCodeFailure'
+  error: 'Missing expected exception.'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  operator: 'throws'
+  stack: |-
+    TestContext.<anonymous> (file:///Users/Project/AgentOS/tests/f01-f04.test.ts:255:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 0
+# fail 6
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 806.772459

@@ -9,6 +9,16 @@ emit({type:'thread.started',thread_id:id})
 console.error('fixture diagnostic (not an event)')
 if(input==='wait')setInterval(()=>{},1000)
 else if(input==='quota')emit({type:'turn.failed',error:{message:'usage_limit_reached'}})
+else if(input==='limit-then-generic'){
+  emit({type:'error',message:'usage_limit_reached'})
+  emit({type:'turn.failed',error:{message:'request failed'}})
+}
+else if(input==='model-paused')emit({type:'error',message:'model_paused'})
+else if(input==='generic-fail')emit({type:'turn.failed',error:{message:'request failed'}})
+else if(input==='stderr-fail'){
+  console.error('connection failed: network down')
+  process.exit(2)
+}
 else if(input==='invalid')console.log('{bad json')
 else if(input==='exit')process.exit(3)
 else if(input!=='empty'){

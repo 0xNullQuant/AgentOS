@@ -19,6 +19,7 @@ import {
   latestEntryFor,
   readJson,
   reconcileCheckpoint,
+  setCurrentRound,
   summarizeCost,
   truncateFrom,
   upstreamDigestOf,
@@ -162,10 +163,13 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
   }
 
   const maxSeenRound = Math.max(0, ...[...manifest.entries, ...manifest.history].map((entry) => entry.round))
+  const reworkRound = manifest.rework.at(-1)?.round ?? 1
   let round =
-    reconciliation.invalidatedFrom !== null ? Math.max(1, maxSeenRound + 1) : Math.max(1, maxSeenRound)
-
-  round = Math.max(round, manifest.rework.at(-1)?.round ?? 1)
+    reconciliation.invalidatedFrom !== null
+      ? Math.max(manifest.round, reworkRound, maxSeenRound + 1)
+      : Math.max(manifest.round, reworkRound, maxSeenRound)
+  if (round < 1) round = 1
+  if (manifest.round !== round) setCurrentRound(workspace, manifest, round)
 
   const buildResult = (
     ok: boolean,
@@ -265,8 +269,11 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
               guarded(() =>
                 appendAttempt(workspace, manifest, errorAttempt(role, round, attempt, model, effort, err)),
               )
-              if (err instanceof RoleExecutionError && (err.status === 'paused' || err.reason === 'quota')) {
-                throw new Stopped(err.reason === 'quota' ? 'quota' : 'model_paused')
+              if (
+                err instanceof RoleExecutionError &&
+                (err.status === 'paused' || ['limit', 'quota', 'model_paused'].includes(err.reason ?? ''))
+              ) {
+                throw new Stopped(err.reason === 'model_paused' ? 'model_paused' : 'quota')
               }
               checkStart()
               const retryable = isRetryableRoleError(err, signal?.aborted === true)
@@ -413,6 +420,7 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
       }
       const deadlineReason = deadlineIssue(options)
       if (deadlineReason) return buildResult(false, null, round - 1, deadlineReason)
+      setCurrentRound(workspace, manifest, round)
       guarded(() => truncateFrom(workspace, manifest, ownerIndex, feedback))
       onEvent?.('pipeline.rework', {
         round,

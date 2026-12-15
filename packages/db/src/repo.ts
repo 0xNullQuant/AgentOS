@@ -669,9 +669,21 @@ export function appendEvent(
 ): EventRecord {
   return withTransaction(db, () => {
     const at = isoNow(input.now)
-    if (input.runId != null) checkRun(db, input.taskId, input.runId, at)
+    const runScoped = input.runId != null || isRunLevelEventKind(input.kind)
+    if (runScoped) {
+      if (input.runId == null) throw new Error(`run-level event '${input.kind}' requires runId`)
+      checkRun(db, input.taskId, input.runId, at)
+    }
     return appendEventTx(db, input.taskId, input.runId ?? null, input.kind, input.payload, at)
   })
+}
+
+function isRunLevelEventKind(kind: string): boolean {
+  return (
+    kind === 'task.claimed' ||
+    kind === 'result' ||
+    ['executor.', 'p3.', 'run.'].some((prefix) => kind.startsWith(prefix))
+  )
 }
 
 export function listEvents(db: DatabaseSync, taskId: string, afterSeq = 0): EventRecord[] {
@@ -698,7 +710,8 @@ export function recordArtifact(
 ): ArtifactRecord {
   return withTransaction(db, () => {
     const now = isoNow(input.now)
-    if (input.runId != null) checkRun(db, input.taskId, input.runId, now)
+    if (input.runId == null) throw new Error('run-level artifact requires runId')
+    checkRun(db, input.taskId, input.runId, now)
     return recordArtifactTx(db, { ...input, now })
   })
 }
@@ -747,6 +760,7 @@ export function upsertWorkerHeartbeat(
   db: DatabaseSync,
   input: {
     workerId: string
+    instanceId?: string
     pid: number
     state: string
     now?: string | Date
@@ -755,13 +769,27 @@ export function upsertWorkerHeartbeat(
   },
 ): void {
   const now = isoNow(input.now)
+  const instanceId = input.instanceId ?? randomUUID()
   db.prepare(
-    `INSERT INTO worker_heartbeats(worker_id, pid, state, last_seen_at, started_at, meta_json)
-     VALUES (?, ?, ?, ?, ?, ?)
+    `INSERT INTO worker_heartbeats(worker_id, instance_id, pid, state, last_seen_at, started_at, meta_json)
+     VALUES (?, ?, ?, ?, ?, ?, ?)
      ON CONFLICT(worker_id) DO UPDATE SET
-       pid = excluded.pid, state = excluded.state, last_seen_at = excluded.last_seen_at,
-       meta_json = excluded.meta_json`,
-  ).run(input.workerId, input.pid, input.state, now, input.startedAt ?? now, jsonOrNull(input.meta))
+       instance_id = excluded.instance_id,
+       pid = excluded.pid,
+       state = excluded.state,
+       last_seen_at = excluded.last_seen_at,
+       started_at = excluded.started_at,
+       meta_json = excluded.meta_json
+     WHERE excluded.started_at >= worker_heartbeats.started_at`,
+  ).run(
+    input.workerId,
+    instanceId,
+    input.pid,
+    input.state,
+    now,
+    input.startedAt ?? now,
+    jsonOrNull(input.meta),
+  )
 }
 
 export function listWorkerHeartbeats(db: DatabaseSync): Row[] {

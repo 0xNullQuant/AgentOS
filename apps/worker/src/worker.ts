@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto'
+import { createHash, randomUUID } from 'node:crypto'
 import { writeFileSync } from 'node:fs'
 import { hostname } from 'node:os'
 import { join, resolve } from 'node:path'
@@ -32,6 +32,7 @@ const pollMs = Number.parseInt(process.env.AGENTOS_WORKER_POLL_MS || '1000', 10)
 const leaseMs = Number.parseInt(process.env.AGENTOS_WORKER_LEASE_MS || '30000', 10)
 const maxActivePerPlatform = Number.parseInt(process.env.AGENTOS_MAX_ACTIVE_PER_PLATFORM || '1', 10)
 const startedAt = nowIso()
+const instanceId = randomUUID()
 const once = process.argv.includes('--once')
 
 const db = openDatabase(dbPath)
@@ -49,10 +50,11 @@ let finished = false
 function heartbeat(state: string, meta: Record<string, unknown> = {}) {
   upsertWorkerHeartbeat(db, {
     workerId,
+    instanceId,
     pid: process.pid,
     state,
     startedAt,
-    meta: { version: PACKAGE_VERSION, ...meta },
+    meta: { version: PACKAGE_VERSION, instanceId, ...meta },
   })
 }
 
@@ -351,7 +353,7 @@ async function executeP3(
   if (result.ok) scheduler.complete(claimed, summary, undefined, pub)
   else if (
     result.reason &&
-    ['no_progress', 'deadline_near', 'quota', 'model_paused', 'max_rework_rounds'].includes(result.reason)
+    ['no_progress', 'deadline_near', 'quota', 'model_paused', 'limit', 'max_rework_rounds'].includes(result.reason)
   ) {
     scheduler.pause(claimed, result.reason, undefined, pub)
   } else {
@@ -422,7 +424,7 @@ function requestStop() {
 }
 
 heartbeat('starting')
-log('ready', { version: PACKAGE_VERSION, dbPath, workspacesRoot })
+log('ready', { version: PACKAGE_VERSION, dbPath, workspacesRoot, instanceId })
 process.once('SIGTERM', requestStop)
 process.once('SIGINT', requestStop)
 void cycle()

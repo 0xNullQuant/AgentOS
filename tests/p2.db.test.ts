@@ -41,7 +41,7 @@ test('T10 SQLite 使用 WAL 与外键，迁移可重复执行', () => {
     }[]
     assert.deepEqual(
       rows.map((r) => Number(r.version)),
-      [1],
+      [1, 2],
     )
   } finally {
     db.close()
@@ -136,6 +136,16 @@ test('T10 外键拒绝孤儿运行/事件/产物', () => {
           path: 'a',
           sha256: 'a'.repeat(64),
         }),
+      /requires runId/i,
+    )
+    // FK 约束直接校验：孤儿 task_id 即使 run_id 为 NULL 也不得入表
+    assert.throws(
+      () =>
+        db
+          .prepare(
+            'INSERT INTO artifacts(task_id, run_id, kind, path, sha256, created_at) VALUES (?, ?, ?, ?, ?, ?)',
+          )
+          .run('missing', null, 'commit', 'a', 'a'.repeat(64), '2026-12-15T00:00:00.000Z'),
       /FOREIGN KEY|constraint/i,
     )
   } finally {

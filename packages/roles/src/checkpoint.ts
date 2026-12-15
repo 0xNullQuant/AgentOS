@@ -59,6 +59,7 @@ export type Manifest = {
   configHash: string
   taskHash: string
   workflow: Role[]
+  round: number
   routing?: RoutingPlan
   entries: RoleRunEntry[]
   history: RoleRunEntry[]
@@ -163,8 +164,12 @@ export function initCheckpoint(
     if (!Array.isArray(existing.history)) existing.history = []
     if (!Array.isArray(existing.attempts)) existing.attempts = []
     if (!Array.isArray(existing.rework)) existing.rework = []
+    const migratedRound = !Number.isInteger(existing.round)
+    if (migratedRound) existing.round = 1
     if (!existing.routing) {
       existing.routing = routing
+    }
+    if (migratedRound || !existing.routing) {
       saveJson(file, existing)
     }
     return existing
@@ -174,6 +179,7 @@ export function initCheckpoint(
     configHash,
     taskHash,
     workflow,
+    round: 1,
     routing,
     entries: [],
     history: [],
@@ -190,7 +196,13 @@ export function loadCheckpoint(workspace: WorkspaceInfo): Manifest | null {
   if (!Array.isArray(manifest.history)) manifest.history = []
   if (!Array.isArray(manifest.attempts)) manifest.attempts = []
   if (!Array.isArray(manifest.rework)) manifest.rework = []
+  if (!Number.isInteger(manifest.round)) manifest.round = 1
   return manifest
+}
+
+export function setCurrentRound(workspace: WorkspaceInfo, manifest: Manifest, round: number): void {
+  manifest.round = round
+  saveJson(manifestPath(workspace), manifest)
 }
 
 export function writeArtifact(workspace: WorkspaceInfo, role: Role, artifact: unknown): string {

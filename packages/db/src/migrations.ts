@@ -155,6 +155,13 @@ BEGIN
 END;
 `,
   },
+  {
+    version: 2,
+    name: 'worker_instance_id',
+    sql: `
+ALTER TABLE worker_heartbeats ADD COLUMN instance_id TEXT NOT NULL DEFAULT '';
+`,
+  },
 ]
 
 export function migrate(db: DatabaseSync, now: () => string = () => new Date().toISOString()): number {

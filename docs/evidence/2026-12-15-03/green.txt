@@ -1,0 +1,48 @@
+TAP version 13
+# (node:44394) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: F01 runner 将 limit/quota/model_paused 归一为不可重试，且不被后续普通错误覆盖
+ok 1 - F01 runner 将 limit/quota/model_paused 归一为不可重试，且不被后续普通错误覆盖
+  ---
+  duration_ms: 43.21075
+  type: 'test'
+  ...
+# Subtest: F01 模拟 CLI 覆盖 stderr、通用失败与正常可重试错误
+ok 2 - F01 模拟 CLI 覆盖 stderr、通用失败与正常可重试错误
+  ---
+  duration_ms: 120.98375
+  type: 'test'
+  ...
+# Subtest: F01 额度/暂停错误不升级模型，仅停止流水线
+ok 3 - F01 额度/暂停错误不升级模型，仅停止流水线
+  ---
+  duration_ms: 112.806625
+  type: 'test'
+  ...
+# Subtest: F02 检查点失效后连续中断恢复不得退回轮次
+ok 4 - F02 检查点失效后连续中断恢复不得退回轮次
+  ---
+  duration_ms: 110.087542
+  type: 'test'
+  ...
+# Subtest: F03 Worker 心跳按实例隔离：旧实例不得覆盖当前实例
+ok 5 - F03 Worker 心跳按实例隔离：旧实例不得覆盖当前实例
+  ---
+  duration_ms: 4.628792
+  type: 'test'
+  ...
+# Subtest: F04 运行级事件与产物必须绑定有效运行身份，任务级事件保留
+ok 6 - F04 运行级事件与产物必须绑定有效运行身份，任务级事件保留
+  ---
+  duration_ms: 2.565666
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 762.031958
