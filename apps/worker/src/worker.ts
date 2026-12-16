@@ -7,7 +7,8 @@ import {
   appendEvent,
   openDatabase,
   type Publication,
-  upsertWorkerHeartbeat,
+  registerWorkerHeartbeat,
+  updateWorkerHeartbeat,
   type ClaimedTask,
 } from '@agentos/db'
 import { TaskScheduler } from '@agentos/engine'
@@ -47,13 +48,23 @@ let timer: NodeJS.Timeout | null = null
 let current: { claimed: ClaimedTask; controller: AbortController } | null = null
 let finished = false
 
-function heartbeat(state: string, meta: Record<string, unknown> = {}) {
-  upsertWorkerHeartbeat(db, {
+function register(state: string) {
+  registerWorkerHeartbeat(db, {
     workerId,
     instanceId,
     pid: process.pid,
     state,
     startedAt,
+    meta: { version: PACKAGE_VERSION, instanceId },
+  })
+}
+
+function heartbeat(state: string, meta: Record<string, unknown> = {}) {
+  updateWorkerHeartbeat(db, {
+    workerId,
+    instanceId,
+    pid: process.pid,
+    state,
     meta: { version: PACKAGE_VERSION, instanceId, ...meta },
   })
 }
@@ -423,7 +434,7 @@ function requestStop() {
   else if (!once) finish()
 }
 
-heartbeat('starting')
+register('starting')
 log('ready', { version: PACKAGE_VERSION, dbPath, workspacesRoot, instanceId })
 process.once('SIGTERM', requestStop)
 process.once('SIGINT', requestStop)

@@ -68,7 +68,7 @@ export function isRetryableRoleError(err: unknown, aborted = false): boolean {
   if (err instanceof RoleArtifactError) return true
   if (err instanceof RoleExecutionError) {
     if (err.status === 'cancelled' || err.status === 'paused' || err.reason === 'quota') return false
-    if (err.reason === 'login' || err.reason === 'permissions') return false
+    if (err.reason === 'login' || err.reason === 'permissions' || err.reason === 'unsupported') return false
     return true
   }
   return false

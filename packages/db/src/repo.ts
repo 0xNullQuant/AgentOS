@@ -678,11 +678,13 @@ export function appendEvent(
   })
 }
 
+// 运行级事件统一使用前缀登记；role.* 与 pipeline.* 覆盖七角色流水线全部运行事件，
+// 任务级事件（task.created/task.gate_verified/task.note/task.<state> 等）不属于这些前缀。
 function isRunLevelEventKind(kind: string): boolean {
   return (
     kind === 'task.claimed' ||
     kind === 'result' ||
-    ['executor.', 'p3.', 'run.'].some((prefix) => kind.startsWith(prefix))
+    ['executor.', 'p3.', 'run.', 'role.', 'pipeline.'].some((prefix) => kind.startsWith(prefix))
   )
 }
 
@@ -756,7 +758,7 @@ export function listArtifacts(db: DatabaseSync, taskId: string): ArtifactRecord[
   )
 }
 
-export function upsertWorkerHeartbeat(
+export function registerWorkerHeartbeat(
   db: DatabaseSync,
   input: {
     workerId: string
@@ -779,8 +781,7 @@ export function upsertWorkerHeartbeat(
        state = excluded.state,
        last_seen_at = excluded.last_seen_at,
        started_at = excluded.started_at,
-       meta_json = excluded.meta_json
-     WHERE excluded.started_at >= worker_heartbeats.started_at`,
+       meta_json = excluded.meta_json`,
   ).run(
     input.workerId,
     instanceId,
@@ -790,6 +791,35 @@ export function upsertWorkerHeartbeat(
     input.startedAt ?? now,
     jsonOrNull(input.meta),
   )
+}
+
+export function updateWorkerHeartbeat(
+  db: DatabaseSync,
+  input: {
+    workerId: string
+    instanceId: string
+    pid: number
+    state: string
+    now?: string | Date
+    meta?: unknown
+  },
+): boolean {
+  const now = isoNow(input.now)
+  const result = db
+    .prepare(
+      `UPDATE worker_heartbeats SET pid = ?, state = ?, last_seen_at = ?, meta_json = ?
+       WHERE worker_id = ? AND instance_id = ?`,
+    )
+    .run(input.pid, input.state, now, jsonOrNull(input.meta), input.workerId, input.instanceId)
+  return Number(result.changes) === 1
+}
+
+// 兼容旧调用：注册语义（启动时替换当前实例）
+export function upsertWorkerHeartbeat(
+  db: DatabaseSync,
+  input: Parameters<typeof registerWorkerHeartbeat>[1],
+): void {
+  registerWorkerHeartbeat(db, input)
 }
 
 export function listWorkerHeartbeats(db: DatabaseSync): Row[] {

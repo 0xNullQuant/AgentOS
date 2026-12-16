@@ -1,5 +1,22 @@
 # AgentOS 验收记录
 
+## 2026-12-16-01 F01–F04 第二次补修验收通过
+
+环境：macOS、huangjunjun、Node v22.21.1、pnpm 9.15.5、Google Chrome、Docker 20.10.16。基线：`a53e6e4`。
+
+|验收项|结果|实测方法及证据|
+|---|---|---|
+|F01 错误传播|通过|stderr `usage_limit_reached` 不被 stdout `request failed` 覆盖，真实 Worker + 本地模拟 CLI 端到端任务 `paused`、仅调用 1 次、不使用 `fallbackModel`；`model_not_found` 不重试不升级；网络失败按 `maxAttemptsPerRole=2` 有限重试并升级到 `pro`。见 [test.txt](evidence/2026-12-16-01/test.txt) 中 `F01 真实 Worker` 三例。|
+|F02 检查点租约与轮次|通过|复现 A：reconcile 事件处中断不产生部分轮次，重启继续第 2 轮；复现 B：删除 `round` 字段的旧 manifest 从 attempts 推导为 2；复现 C：A 在失效回调租约过期、B 写入 `attempts=6` 后 A 被拒绝，manifest 保持 6、B 的 session 与 4 个上游产物不被覆盖。|
+|F03 Worker 心跳隔离|通过|同毫秒启动的 A/B 按 `instance_id` 隔离，A 延迟退出与重复心跳均不覆盖 B；数据库迁移兼容，`instance_id` 列存在且注册/更新可用。|
+|F04 运行事件保护|通过|`role.started/role.event/role.retry/role.completed/pipeline.rework/pipeline.reconcile_invalidated` 省略 `runId` 均被拒绝；`task.gate_verified`、`task.note`、`task.created` 等任务级事件保留；错误任务绑定被拒绝。|
+|类型检查|通过|`pnpm typecheck` 退出码 0，见 [typecheck.txt](evidence/2026-12-16-01/typecheck.txt)。|
+|全量回归|通过|`pnpm test` 153 项全部通过、0 失败、0 跳过（Chrome 与 Docker 容器隔离真实执行，T12 容器隔离与 T16/T17 真实浏览器均实跑），见 [test.txt](evidence/2026-12-16-01/test.txt)。|
+|本地服务|通过|`pnpm verify:service` 健康检查与 worker 就绪/退出码 0，见 [verify-service.txt](evidence/2026-12-16-01/verify-service.txt)。|
+|红色基线|已保留|四项问题分别回退源码后红色复现：F01 `failed≠paused`、F02 `5≠6`、F03 `a≠b`、F04 `Missing expected exception`，见 [red-baseline.md](evidence/2026-12-16-01/red-baseline.md) 与 `red/`。|
+
+正式 40 项任务状态未变化，完成度 22/40。未启动 R04–R06 或 P4，未执行真实付费模型、报名、支付、提交或远程推送。
+
 ## 2026-12-15-03 F01–F04 修复验收通过
 
 环境：macOS、huangjunjun、Node v22.21.1、pnpm 9.15.5、Google Chrome、Docker 20.10.16。基线：`38b388a`。

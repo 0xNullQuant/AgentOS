@@ -1,0 +1,4 @@
+
+> agentos@0.2.0 typecheck /Users/Project/AgentOS
+> tsc --noEmit
+

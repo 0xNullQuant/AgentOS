@@ -1,5 +1,14 @@
 # AgentOS 变更记录
 
+## 2026-12-16-01 F01–F04 第二次补修
+
+- `src/runner.ts` 用 `failureRank` + `pickFailure` 统一 stdout/stderr/protocol/spawn/stdin 的错误优先级：stderr 中的额度错误不再被 stdout 普通错误覆盖；`spawn`/`stdin` 事件改用同优先级合并；成功判定要求 stderr 错误分类低于不可忽略级别。新增 `AGENTOS_CODEX_BIN` 测试注入，真实 Worker 可用本地模拟 CLI 完成端到端验证。
+- `packages/roles/src/invoke.ts` 将 `unsupported`（含 `model_not_found`）纳入不可重试集合，与 `login`/`permissions` 一致，禁止升级；`packages/roles/src/pipeline.ts` 的失效处理改为一次 `guarded(applyTruncation(...))`，`reconcileCheckpoint` 只诊断，轮次/截断/历史/反馈单次原子保存；`packages/roles/src/checkpoint.ts` 新增 `deriveRound`，旧 manifest 缺 `round` 时从 attempts/history/rework 推导。
+- `packages/db/src/repo.ts` 拆分 `registerWorkerHeartbeat`（启动时无条件替换当前实例）与 `updateWorkerHeartbeat`（按 `(worker_id, instance_id)` 更新），保留 `upsertWorkerHeartbeat` 别名兼容旧调用；`isRunLevelEventKind` 增加 `role.`/`pipeline.` 前缀，六类运行事件省略 `runId` 被拒绝。
+- `apps/worker/src/worker.ts` 启动用注册语义、运行中与退出用心跳更新语义；`docs/P3.md` 第 30 行修正为限额/不支持不可重试、网络可有限重试。
+- 新增 `tests/f01-f04-round2.test.ts` 11 项与 `tests/fixtures/codex-fake.mjs`；更新 `tests/f01-f04.test.ts` 的 F03 用例到注册/更新语义。
+- 影响任务：无正式 40 项任务状态变化，完成度保持 22/40。兼容性：全量 153 项测试通过，Docker/Chrome 真实执行。
+
 ## 2026-12-15-03 F01–F04 补修
 
 - `src/runner.ts` 增加错误分类优先级，`limit/quota/model_paused` 归一为不可重试的暂停语义，后续普通错误不再覆盖。`packages/roles/src/invoke.ts`、`pipeline.ts` 同步限制/额度/暂停停止语义；`apps/worker` 的 P3 暂停原因加入 `limit`。

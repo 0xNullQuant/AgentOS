@@ -38,8 +38,25 @@ export function reason(msg:string){
 }
 function failureRank(reason:string){
   if(reason==='limit')return 3
-  if(['login','permissions','unsupported'].includes(reason))return 2
+  if(['login','permissions','unsupported','spawn','stdin','protocol'].includes(reason))return 2
   return 1
+}
+function pickFailure(failure:string, stderrReason:string, bad:boolean, code:number|null):string{
+  const recognizedStderr = stderrReason !== 'cli' ? stderrReason : ''
+  const candidates:string[] = [failure, recognizedStderr]
+  if(bad)candidates.push('protocol')
+  const present = candidates.filter(Boolean)
+  if(present.length===0)return code===0?'incomplete':'cli'
+  let best = present[0]
+  for (const current of present.slice(1)) {
+    if (failureRank(current) > failureRank(best)) best = current
+  }
+  return best
+}
+function mergeFailure(current:string, incoming:string):string{
+  if(!current)return incoming
+  if(!incoming)return current
+  return failureRank(incoming)>failureRank(current)?incoming:current
 }
 export class Lines {
   pending=''
@@ -79,7 +96,10 @@ export function run(j:Job):Promise<State>{
     state.status='cancelled';state.ended=Date.now();save(file,state);return Promise.resolve(state)
   }
   return new Promise(resolve=>{
-    const child=spawn(j.fixture?process.execPath:'codex',j.fixture?[join(import.meta.dirname,'../tests/fixture.mjs'),...args]:args,
+    const customBin = !j.fixture && process.env.AGENTOS_CODEX_BIN
+    const command = j.fixture ? process.execPath : (customBin || 'codex')
+    const spawnArgs = j.fixture ? [join(import.meta.dirname,'../tests/fixture.mjs'),...args] : customBin ? [] : args
+    const child=spawn(command,spawnArgs,
       {cwd,env:cliEnv(),detached:true,stdio:['pipe','pipe','pipe']})
     if(child.pid){
       state.childPid=child.pid
@@ -126,8 +146,8 @@ export function run(j:Job):Promise<State>{
     }
     child.stdout.setEncoding('utf8').on('data',s=>lines.accept(s,parse))
     child.stderr.setEncoding('utf8').on('data',s=>{stderr=(stderr+s).slice(-8192)})
-    child.on('error',()=>{failure='spawn'})
-    child.stdin.on('error',()=>{failure='stdin'})
+    child.on('error',()=>{failure=mergeFailure(failure,'spawn')})
+    child.stdin.on('error',()=>{failure=mergeFailure(failure,'stdin')})
     child.stdin.end(j.prompt)
     child.once('close',code=>{
       clearTimeout(timer);clearTimeout(kill)
@@ -135,10 +155,11 @@ export function run(j:Job):Promise<State>{
       j.signal?.removeEventListener('abort',abort)
       lines.accept('\n',parse)
       state.ended=Date.now();state.code=code
+      const stderrReason = reason(stderr)
       if(stop)state.status=stop
-      else if(code===0&&!failure&&!bad&&done&&state.session&&state.output.trim())state.status='completed'
+      else if(code===0&&!failure&&!bad&&done&&state.session&&state.output.trim()&&failureRank(stderrReason)<2)state.status='completed'
       else{
-        state.reason=failure||(bad?'protocol':code===0?'incomplete':reason(stderr))
+        state.reason=pickFailure(failure, stderrReason, bad, code)
         state.status=state.reason==='limit'?'paused':'failed'
       }
       save(file,state);resolve(state)

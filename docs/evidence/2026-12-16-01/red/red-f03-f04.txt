@@ -1,0 +1,57 @@
+TAP version 13
+# (node:10544) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: red F03 同毫秒启动旧实例不得覆盖新实例
+not ok 1 - red F03 同毫秒启动旧实例不得覆盖新实例
+  ---
+  duration_ms: 3.377333
+  type: 'test'
+  location: '/Users/Project/AgentOS/tests/red-f03-f04.tmp.test.ts:11:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    'a' !== 'b'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'b'
+  actual: 'a'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///Users/Project/AgentOS/tests/red-f03-f04.tmp.test.ts:41:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+# Subtest: red F04 role.started 省略 runId 应被拒绝
+not ok 2 - red F04 role.started 省略 runId 应被拒绝
+  ---
+  duration_ms: 1.284333
+  type: 'test'
+  location: '/Users/Project/AgentOS/tests/red-f03-f04.tmp.test.ts:49:1'
+  failureType: 'testCodeFailure'
+  error: 'Missing expected exception.'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  operator: 'throws'
+  stack: |-
+    TestContext.<anonymous> (file:///Users/Project/AgentOS/tests/red-f03-f04.tmp.test.ts:54:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 0
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 98.144375

@@ -165,7 +165,7 @@ export function initCheckpoint(
     if (!Array.isArray(existing.attempts)) existing.attempts = []
     if (!Array.isArray(existing.rework)) existing.rework = []
     const migratedRound = !Number.isInteger(existing.round)
-    if (migratedRound) existing.round = 1
+    if (migratedRound) existing.round = deriveRound(existing)
     if (!existing.routing) {
       existing.routing = routing
     }
@@ -196,8 +196,19 @@ export function loadCheckpoint(workspace: WorkspaceInfo): Manifest | null {
   if (!Array.isArray(manifest.history)) manifest.history = []
   if (!Array.isArray(manifest.attempts)) manifest.attempts = []
   if (!Array.isArray(manifest.rework)) manifest.rework = []
-  if (!Number.isInteger(manifest.round)) manifest.round = 1
+  if (!Number.isInteger(manifest.round)) manifest.round = deriveRound(manifest)
   return manifest
+}
+
+export function deriveRound(manifest: Manifest): number {
+  const reworkRound = manifest.rework?.at(-1)?.round ?? 0
+  const seen = Math.max(
+    0,
+    ...(manifest.entries ?? []).map((e) => e.round),
+    ...(manifest.history ?? []).map((e) => e.round),
+    ...(manifest.attempts ?? []).map((a) => a.round),
+  )
+  return Math.max(1, reworkRound, seen)
 }
 
 export function setCurrentRound(workspace: WorkspaceInfo, manifest: Manifest, round: number): void {
@@ -240,12 +251,24 @@ export function truncateFrom(
   manifest: Manifest,
   index: number,
   feedback?: ReworkFeedback,
+  round?: number,
+): void {
+  applyTruncation(workspace, manifest, index, feedback, round)
+}
+
+export function applyTruncation(
+  workspace: WorkspaceInfo,
+  manifest: Manifest,
+  index: number,
+  feedback?: ReworkFeedback,
+  round?: number,
 ): void {
   const removed = manifest.entries.slice(index)
   for (const entry of removed) archiveArtifact(workspace, entry)
   if (feedback) manifest.rework.push(feedback)
   manifest.history.push(...removed)
   manifest.entries = manifest.entries.slice(0, index)
+  if (round !== undefined && Number.isInteger(round)) manifest.round = round
   saveJson(manifestPath(workspace), manifest)
   for (const entry of removed) {
     try {
@@ -353,7 +376,6 @@ export function reconcileCheckpoint(workspace: WorkspaceInfo, manifest: Manifest
       }
     }
   }
-  if (invalidFrom !== null) truncateFrom(workspace, manifest, invalidFrom)
   return {
     validEntries: invalidFrom === null ? manifest.entries.length : invalidFrom,
     invalidatedFrom: invalidFrom,

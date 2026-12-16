@@ -17,9 +17,10 @@ import {
   listEvents,
   listWorkerHeartbeats,
   openDatabase,
+  registerWorkerHeartbeat,
   reclaimExpiredLeases,
   recordArtifact,
-  upsertWorkerHeartbeat,
+  updateWorkerHeartbeat,
 } from '@agentos/db'
 import { createWorkspace } from '@agentos/workspaces'
 import { createTestInvoker } from './p3-invoker.ts'
@@ -187,7 +188,7 @@ test('F02 检查点失效后连续中断恢复不得退回轮次', async () => {
 test('F03 Worker 心跳按实例隔离：旧实例不得覆盖当前实例', () => {
   const db = openDatabase(':memory:')
   try {
-    upsertWorkerHeartbeat(db, {
+    registerWorkerHeartbeat(db, {
       workerId: 'same',
       instanceId: 'a',
       pid: 111,
@@ -195,7 +196,7 @@ test('F03 Worker 心跳按实例隔离：旧实例不得覆盖当前实例', () 
       startedAt: '2026-12-15T00:00:00.000Z',
       now: '2026-12-15T00:00:01.000Z',
     })
-    upsertWorkerHeartbeat(db, {
+    registerWorkerHeartbeat(db, {
       workerId: 'same',
       instanceId: 'b',
       pid: 222,
@@ -209,20 +210,34 @@ test('F03 Worker 心跳按实例隔离：旧实例不得覆盖当前实例', () 
     assert.equal(current().state, 'running')
 
     // 旧实例 A 延迟退出，不能覆盖 B
-    upsertWorkerHeartbeat(db, {
-      workerId: 'same',
-      instanceId: 'a',
-      pid: 111,
-      state: 'stopped',
-      startedAt: '2026-12-15T00:00:00.000Z',
-      now: '2026-12-15T00:00:04.000Z',
-    })
+    assert.equal(
+      updateWorkerHeartbeat(db, {
+        workerId: 'same',
+        instanceId: 'a',
+        pid: 111,
+        state: 'stopped',
+        now: '2026-12-15T00:00:04.000Z',
+      }),
+      false,
+    )
     assert.equal(current().instance_id, 'b')
     assert.equal(current().pid, 222)
     assert.equal(current().state, 'running')
 
+    // 当前实例 B 自己的心跳更新成功
+    assert.equal(
+      updateWorkerHeartbeat(db, {
+        workerId: 'same',
+        instanceId: 'b',
+        pid: 222,
+        state: 'running',
+        now: '2026-12-15T00:00:05.000Z',
+      }),
+      true,
+    )
+
     // 更新实例 C 正常接管
-    upsertWorkerHeartbeat(db, {
+    registerWorkerHeartbeat(db, {
       workerId: 'same',
       instanceId: 'c',
       pid: 333,

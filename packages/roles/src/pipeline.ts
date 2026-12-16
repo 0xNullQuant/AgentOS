@@ -14,6 +14,7 @@ import {
 import {
   appendAttempt,
   appendEntry,
+  applyTruncation,
   artifactFile,
   initCheckpoint,
   latestEntryFor,
@@ -21,7 +22,6 @@ import {
   reconcileCheckpoint,
   setCurrentRound,
   summarizeCost,
-  truncateFrom,
   upstreamDigestOf,
   writeArtifact,
   type CostSummary,
@@ -158,9 +158,6 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
   }
   const manifest = guarded(() => initCheckpoint(workspace, task, workflow, maxRounds, models, efforts))
   const reconciliation = guarded(() => reconcileCheckpoint(workspace, manifest))
-  if (reconciliation.invalidatedFrom !== null) {
-    onEvent?.('pipeline.reconcile_invalidated', reconciliation)
-  }
 
   const maxSeenRound = Math.max(0, ...[...manifest.entries, ...manifest.history].map((entry) => entry.round))
   const reworkRound = manifest.rework.at(-1)?.round ?? 1
@@ -169,7 +166,12 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
       ? Math.max(manifest.round, reworkRound, maxSeenRound + 1)
       : Math.max(manifest.round, reworkRound, maxSeenRound)
   if (round < 1) round = 1
-  if (manifest.round !== round) setCurrentRound(workspace, manifest, round)
+  if (reconciliation.invalidatedFrom !== null) {
+    onEvent?.('pipeline.reconcile_invalidated', reconciliation)
+    guarded(() => applyTruncation(workspace, manifest, reconciliation.invalidatedFrom!, undefined, round))
+  } else if (manifest.round !== round) {
+    guarded(() => setCurrentRound(workspace, manifest, round))
+  }
 
   const buildResult = (
     ok: boolean,
@@ -420,8 +422,7 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
       }
       const deadlineReason = deadlineIssue(options)
       if (deadlineReason) return buildResult(false, null, round - 1, deadlineReason)
-      setCurrentRound(workspace, manifest, round)
-      guarded(() => truncateFrom(workspace, manifest, ownerIndex, feedback))
+      guarded(() => applyTruncation(workspace, manifest, ownerIndex, feedback, round))
       onEvent?.('pipeline.rework', {
         round,
         owner: ownerRole,

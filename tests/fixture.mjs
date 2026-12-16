@@ -19,6 +19,11 @@ else if(input==='stderr-fail'){
   console.error('connection failed: network down')
   process.exit(2)
 }
+else if(input==='stderr-limit'){
+  console.error('usage_limit_reached')
+  emit({type:'turn.failed',error:{message:'request failed'}})
+  process.exit(1)
+}
 else if(input==='invalid')console.log('{bad json')
 else if(input==='exit')process.exit(3)
 else if(input!=='empty'){

@@ -1,0 +1,22 @@
+#!/usr/bin/env node
+let input = ''
+for await (const chunk of process.stdin) input += chunk
+const emit = (value) => console.log(JSON.stringify(value))
+const mode = process.env.FAKE_CODEX_MODE || 'success'
+
+if (mode === 'usage-limit-stderr') {
+  console.error('usage_limit_reached')
+  emit({ type: 'turn.failed', error: { message: 'request failed' } })
+  process.exit(1)
+} else if (mode === 'model-not-found') {
+  emit({ type: 'error', message: 'model_not_found' })
+  emit({ type: 'turn.failed', error: { message: 'request failed' } })
+  process.exit(1)
+} else if (mode === 'network') {
+  emit({ type: 'turn.failed', error: { message: 'connection failed: network down' } })
+  process.exit(1)
+} else {
+  emit({ type: 'thread.started', thread_id: '00000000-0000-4000-8000-000000000000' })
+  emit({ type: 'turn.completed', usage: { input_tokens: 1, output_tokens: 1 } })
+  process.exit(0)
+}
