@@ -1,5 +1,9 @@
 # AgentOS 变更记录
 
+## 2026-12-16-02 F01 修正额度判断与自定义 CLI 参数
+
+T03、T04 涉及 src/runner.ts、tests/fixture.mjs、tests/fixtures/codex-fake.mjs 和 tests/f01-stream.test.ts。标准错误分行处理，长行按 8192 字符窗口检查，保留 256 字符重叠区。识别后只保留分类，不写原始日志。成功响应允许普通提示，明确的额度错误会暂停。AGENTOS_CODEX_BIN 指定的程序现接收完整 CLI 参数，现有自定义包装程序需兼容这些参数。未改 F02–F04、数据库或任务状态。
+
 ## 2026-12-16-01 F01–F04 第二次补修
 
 - `src/runner.ts` 用 `failureRank` + `pickFailure` 统一 stdout/stderr/protocol/spawn/stdin 的错误优先级：stderr 中的额度错误不再被 stdout 普通错误覆盖；`spawn`/`stdin` 事件改用同优先级合并；成功判定要求 stderr 错误分类低于不可忽略级别。新增 `AGENTOS_CODEX_BIN` 测试注入，真实 Worker 可用本地模拟 CLI 完成端到端验证。

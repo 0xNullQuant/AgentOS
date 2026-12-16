@@ -28,11 +28,26 @@ export function cliEnv(){
   }
   return env
 }
+// Only explicit failure signals may override a complete, successful response.
+// A duration, remaining quota or optional-feature warning is not an error.
+function explicitFailure(msg:string){
+  if (/\b(?:usage_limit_reached|rate_limit_exceeded|insufficient_quota|quota_exceeded|model_paused)\b/i.test(msg)
+    || /\b(?:quota|(?:usage|rate)[ -]limit)\s+(?:(?:has been|is)\s+)?(?:exceeded|exhausted|reached)\b/i.test(msg)
+    || /\b(?:hit|reached|exceeded)\s+(?:your\s+|the\s+)?(?:usage|rate)\s+limit\b/i.test(msg)
+    || /\b(?:HTTP(?:\/\d(?:\.\d)?)?\s+429|429\s+Too Many Requests|status(?: code)?[:= ]+429)\b/i.test(msg)
+    || /"(?:status|status_code|code)"\s*:\s*(?:429\b|"429"|"quota"|"limit")/i.test(msg))return 'limit'
+  if (/\bmodel_not_found\b/i.test(msg))return 'unsupported'
+  if (/\b(?:not logged in|please log in|HTTP(?:\/\d(?:\.\d)?)?\s+401)\b/i.test(msg))return 'login'
+  return ''
+}
 export function reason(msg:string){
-  if(/usage_limit_reached|usage limit|rate.limit|quota exceeded|\b429\b|model_paused|\bquota\b/i.test(msg))return 'limit'
-  if(/not logged in|unauthorized|please log in|\b401\b/i.test(msg))return 'login'
+  return explicitFailure(msg)||failureHint(msg)
+}
+function failureHint(msg:string){
+  if(/^(?:usage limit|rate limit|quota|limit)$/i.test(msg.trim()))return 'limit'
+  if(/\bunauthorized\b|"(?:status|status_code|code)"\s*:\s*"?401\b/i.test(msg))return 'login'
   if(/operation not permitted|permission denied|unable to open database/i.test(msg))return 'permissions'
-  if(/not supported|model_not_found/i.test(msg))return 'unsupported'
+  if(/not supported/i.test(msg))return 'unsupported'
   if(/connection failed|network|dns error/i.test(msg))return 'network'
   return 'cli'
 }
@@ -42,8 +57,7 @@ function failureRank(reason:string){
   return 1
 }
 function pickFailure(failure:string, stderrReason:string, bad:boolean, code:number|null):string{
-  const recognizedStderr = stderrReason !== 'cli' ? stderrReason : ''
-  const candidates:string[] = [failure, recognizedStderr]
+  const candidates:string[] = [failure, stderrReason]
   if(bad)candidates.push('protocol')
   const present = candidates.filter(Boolean)
   if(present.length===0)return code===0?'incomplete':'cli'
@@ -57,6 +71,42 @@ function mergeFailure(current:string, incoming:string):string{
   if(!current)return incoming
   if(!incoming)return current
   return failureRank(incoming)>failureRank(current)?incoming:current
+}
+// Bound retained text even for a CLI that never emits a newline. Overlap
+// adjacent windows so diagnostics split across writes are classified once
+// their surrounding context is available. Only categories survive EOF.
+export class StderrDiagnostics {
+  private pending=''
+  failure=''
+  explicit=''
+  private inspect(line:string){
+    const strong=explicitFailure(line)
+    const kind=strong||failureHint(line)
+    if(strong)this.explicit=mergeFailure(this.explicit,strong)
+    if(kind!=='cli')this.failure=mergeFailure(this.failure,kind)
+  }
+  accept(chunk:string){
+    for(let start=0;start<chunk.length;){
+      const end=chunk.indexOf('\n',start)
+      const stop=end<0?chunk.length:end
+      while(start<stop){
+        const next=Math.min(stop,start+8192-this.pending.length)
+        this.pending+=chunk.slice(start,next)
+        start=next
+        if(this.pending.length===8192){
+          this.inspect(this.pending)
+          this.pending=this.pending.slice(-256)
+        }
+      }
+      if(end<0)break
+      this.flush()
+      start=end+1
+    }
+  }
+  flush(){
+    if(this.pending)this.inspect(this.pending)
+    this.pending=''
+  }
 }
 export class Lines {
   pending=''
@@ -98,7 +148,7 @@ export function run(j:Job):Promise<State>{
   return new Promise(resolve=>{
     const customBin = !j.fixture && process.env.AGENTOS_CODEX_BIN
     const command = j.fixture ? process.execPath : (customBin || 'codex')
-    const spawnArgs = j.fixture ? [join(import.meta.dirname,'../tests/fixture.mjs'),...args] : customBin ? [] : args
+    const spawnArgs = j.fixture ? [join(import.meta.dirname,'../tests/fixture.mjs'),...args] : args
     const child=spawn(command,spawnArgs,
       {cwd,env:cliEnv(),detached:true,stdio:['pipe','pipe','pipe']})
     if(child.pid){
@@ -106,7 +156,8 @@ export function run(j:Job):Promise<State>{
       save(file,state)
     }
     const lines=new Lines()
-    let stderr='',bad=false,done=false,failure='',stop:'cancelled'|'timeout'|undefined
+    const stderr=new StderrDiagnostics()
+    let bad=false,done=false,failure='',stop:'cancelled'|'timeout'|undefined
     let kill:ReturnType<typeof setTimeout>|undefined
     function signal(sig:NodeJS.Signals){
       if(child.pid)try{process.kill(-child.pid,sig)}catch{child.kill(sig)}
@@ -138,14 +189,18 @@ export function run(j:Job):Promise<State>{
         }
       }
       if(type==='turn.failed'||type==='error'){
-        const classified=reason(JSON.stringify(e))
+        // Keep outer status codes and also recognize short messages such as "rate limit".
+        const detail=e.error ?? e
+        const payload=JSON.stringify(e)
+        const message=typeof detail==='string' ? detail : detail?.message ?? e.message
+        const classified=mergeFailure(reason(payload),typeof message==='string'?reason(message):'')
         // 不可重试/暂停类错误不能被后续普通错误覆盖
-        if(!failure||failureRank(classified)>failureRank(failure))failure=classified
+        failure=mergeFailure(failure,classified)
       }
       j.onEvent?.(type)
     }
     child.stdout.setEncoding('utf8').on('data',s=>lines.accept(s,parse))
-    child.stderr.setEncoding('utf8').on('data',s=>{stderr=(stderr+s).slice(-8192)})
+    child.stderr.setEncoding('utf8').on('data',s=>stderr.accept(s))
     child.on('error',()=>{failure=mergeFailure(failure,'spawn')})
     child.stdin.on('error',()=>{failure=mergeFailure(failure,'stdin')})
     child.stdin.end(j.prompt)
@@ -155,11 +210,11 @@ export function run(j:Job):Promise<State>{
       j.signal?.removeEventListener('abort',abort)
       lines.accept('\n',parse)
       state.ended=Date.now();state.code=code
-      const stderrReason = reason(stderr)
+      stderr.flush()
       if(stop)state.status=stop
-      else if(code===0&&!failure&&!bad&&done&&state.session&&state.output.trim()&&failureRank(stderrReason)<2)state.status='completed'
+      else if(code===0&&!failure&&!bad&&done&&state.session&&state.output.trim()&&!stderr.explicit)state.status='completed'
       else{
-        state.reason=pickFailure(failure, stderrReason, bad, code)
+        state.reason=pickFailure(failure, stderr.failure, bad, code)
         state.status=state.reason==='limit'?'paused':'failed'
       }
       save(file,state);resolve(state)

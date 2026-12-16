@@ -1,5 +1,15 @@
 # AgentOS 验收记录
 
+## 2026-12-16-02 F01 专项通过，全量环境复验待完成
+
+基线 `d4c5292`，macOS 独立副本，Node 22.21.1、pnpm 9.15.5。本批次未调用付费模型。以下文件保留脱敏测试结果与错误摘要。
+
+- 修复前，`node --test tests/f01-stream.test.ts` 首批 12 项中 8 项失败。长日志导致二次启动，普通提示干扰成功结果，自定义 CLI 参数为空。见 [失败记录](evidence/2026-12-16-02/baseline.txt)。
+- 后补窗口交界和简短限流消息 2 项，共新增 14 项。运行 `node --test --test-concurrency=1 tests/{runner,f01-stream,f01-f04,f01-f04-round2,r01-r03}.test.ts`，57 项全部通过。真实 Worker 启动本地模拟 CLI，验证网络失败依次使用 flash 和 pro，限额仅启动一次，子进程收到模型、推理强度、沙箱、工具开关和输出约束。见 [定向结果](evidence/2026-12-16-02/focused.txt)。
+- `pnpm typecheck` 与 `pnpm verify:service` 通过。见 [服务和类型检查](evidence/2026-12-16-02/checks.txt)。
+- `pnpm test` 未全绿。保留原 153 项，合计 167 项，151 通过，15 项在 Chrome 启动阶段失败，Docker 套接字访问被拒导致 1 项跳过。与基线在同一受限环境下的失败类别相同，宿主机仍需复验。见 [回归结果](evidence/2026-12-16-02/regression.txt)。
+- 只补充工作簿 T03、T04 证据，项目状态保持 22/40。本次未执行 R04–R06、P4、OpenClaw 接入或外部发布。
+
 ## 2026-12-16-01 F01–F04 第二次补修验收通过
 
 环境：macOS、huangjunjun、Node v22.21.1、pnpm 9.15.5、Google Chrome、Docker 20.10.16。基线：`a53e6e4`。

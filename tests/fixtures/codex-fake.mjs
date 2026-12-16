@@ -1,10 +1,18 @@
 #!/usr/bin/env node
+import { appendFileSync } from 'node:fs'
+if (process.env.FAKE_ARGV_LOG) appendFileSync(process.env.FAKE_ARGV_LOG, JSON.stringify(process.argv.slice(2)) + '\n')
 let input = ''
 for await (const chunk of process.stdin) input += chunk
 const emit = (value) => console.log(JSON.stringify(value))
 const mode = process.env.FAKE_CODEX_MODE || 'success'
 
-if (mode === 'usage-limit-stderr') {
+if (mode === 'long-limit') {
+  process.stderr.write('usage_lim')
+  await new Promise(resolve => setTimeout(resolve, 30))
+  process.stderr.write('it_reached ' + 'x'.repeat(10000) + ' private-diagnostic-marker')
+  emit({type:'turn.failed', error:{message:'request failed'}})
+  process.exitCode = 1
+} else if (mode === 'usage-limit-stderr') {
   console.error('usage_limit_reached')
   emit({ type: 'turn.failed', error: { message: 'request failed' } })
   process.exit(1)

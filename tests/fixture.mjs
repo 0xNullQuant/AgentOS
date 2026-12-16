@@ -7,7 +7,9 @@ const args=process.argv.slice(2),resume=args.indexOf('resume')
 const id=resume<0?randomUUID():args[resume+1]
 emit({type:'thread.started',thread_id:id})
 console.error('fixture diagnostic (not an event)')
+if(input.startsWith('diagnostic '))process.stderr.write(input.slice(11))
 if(input==='wait')setInterval(()=>{},1000)
+else if(input==='short-rate')emit({type:'turn.failed',error:{message:'rate limit'}})
 else if(input==='quota')emit({type:'turn.failed',error:{message:'usage_limit_reached'}})
 else if(input==='limit-then-generic'){
   emit({type:'error',message:'usage_limit_reached'})

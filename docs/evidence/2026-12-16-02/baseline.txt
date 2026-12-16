@@ -1,0 +1,35 @@
+not ok 1 - F01 successful stdout with stderr: quota remaining: 80%
+  expected: 'completed'
+  actual: 'paused'
+not ok 2 - F01 successful stdout with stderr: elapsed: 429 ms
+  expected: 'completed'
+  actual: 'paused'
+not ok 3 - F01 successful stdout with stderr: warning: optional feature not supported
+  expected: 'completed'
+  actual: 'failed'
+not ok 4 - F01 successful stdout with stderr: rate limit remaining: 100
+  expected: 'completed'
+  actual: 'paused'
+ok 5 - F01 successful stdout with stderr: HTTP 429 Too Many Requests
+not ok 6 - F01 successful stdout with stderr: {"error":{"code":"insufficient_quota"}}
+  expected: 'paused'
+  actual: 'completed'
+ok 7 - F01 successful stdout with stderr: {"error":{"status":429}}
+ok 8 - F01 successful stdout with stderr: quota exceeded
+ok 9 - F01 successful stdout with stderr: model_paused
+not ok 10 - F01 Worker subprocess count and arguments: long-limit
+  expected: 1
+  actual: 2
+not ok 11 - F01 Worker subprocess count and arguments: usage-limit-stderr
+  expected: full CLI arguments
+  actual: []
+not ok 12 - F01 Worker subprocess count and arguments: network
+  expected: full CLI arguments
+  actual: []
+# tests 12
+# pass 4
+# fail 8
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3529.164041

@@ -1,0 +1,4 @@
+Node v22.21.1, pnpm 9.15.5, macOS
+pnpm typecheck exit 0
+pnpm verify:service
+{"ok":true,"port":65126,"health":{"ok":true,"service":"agentos","component":"api","version":"0.2.0","time":"2026-12-16T09:19:31.927Z"},"workerReady":true,"serviceExit":{"code":0,"signal":null}}

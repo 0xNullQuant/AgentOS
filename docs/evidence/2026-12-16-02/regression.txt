@@ -1,0 +1,189 @@
+ok 1 - F01 runner stderr 中的额度错误不被 stdout 普通错误覆盖
+ok 2 - F01 真实 Worker + 本地模拟 CLI：stderr 额度错误暂停且不升级
+ok 3 - F01 真实 Worker：model_not_found 不可重试且不升级
+ok 4 - F01 真实 Worker：普通网络失败按配置有限重试并可升级
+ok 5 - F02 复现A：reconcile 事件处中断不产生部分轮次，重启继续新轮次
+ok 6 - F02 复现B：旧版 manifest 缺少 round 时从 attempts/history 推导轮次
+ok 7 - F02 复现C：旧 Worker 失效写入被租约拒绝，不覆盖新 Worker 检查点
+ok 8 - F03 同毫秒启动的实例按 instance_id 隔离，延迟退出与旧心跳不覆盖
+ok 9 - F03 数据库迁移兼容：instance_id 列存在且注册/更新可用
+ok 10 - F04 role.*/pipeline.* 运行事件省略 runId 被拒绝，任务级事件保留
+ok 11 - F04 错误任务绑定与过期运行身份仍被拒绝
+ok 12 - F01 runner 将 limit/quota/model_paused 归一为不可重试，且不被后续普通错误覆盖
+ok 13 - F01 模拟 CLI 覆盖 stderr、通用失败与正常可重试错误
+ok 14 - F01 额度/暂停错误不升级模型，仅停止流水线
+ok 15 - F02 检查点失效后连续中断恢复不得退回轮次
+ok 16 - F03 Worker 心跳按实例隔离：旧实例不得覆盖当前实例
+ok 17 - F04 运行级事件与产物必须绑定有效运行身份，任务级事件保留
+ok 18 - F01 successful stdout with stderr: quota remaining: 80%
+ok 19 - F01 successful stdout with stderr: elapsed: 429 ms
+ok 20 - F01 successful stdout with stderr: warning: optional feature not supported
+ok 21 - F01 successful stdout with stderr: rate limit remaining: 100
+ok 22 - F01 successful stdout with stderr: HTTP 429 Too Many Requests
+ok 23 - F01 successful stdout with stderr: {"error":{"code":"insufficient_quota"}}
+ok 24 - F01 successful stdout with stderr: {"error":{"status":429}}
+ok 25 - F01 successful stdout with stderr: quota exceeded
+ok 26 - F01 successful stdout with stderr: model_paused
+ok 27 - F01 Worker subprocess count and arguments: long-limit
+ok 28 - F01 Worker subprocess count and arguments: usage-limit-stderr
+ok 29 - F01 Worker subprocess count and arguments: network
+ok 30 - F01 bounded stderr retains a split error across windows, chunks and EOF
+ok 31 - F01 short rate-limit message in a structured failure still pauses
+ok 32 - T06 跨页去重，只入库一次，游标分页
+ok 33 - T06 重复拉取不重复计数，seen 更新为多次
+ok 34 - T06 游标循环时停止，不无限翻页
+ok 35 - T06 无 next_cursor 的响应正常结束
+ok 36 - T06 记录 X-Board-Stale 页面，不把陈旧页面标记为完整
+ok 37 - T06 异常响应不覆盖已有发现数据
+ok 38 - T07 免费、已开放、截止未到的赛事判定为可进入
+ok 39 - T07 收费赛事不自动进入开发
+ok 40 - T07 已截止赛事不自动进入开发，同一原因不重复计数
+ok 41 - T07 publishedAt 在未来属于尚未开放，不得判定为可进入
+ok 42 - T07 缺少开放时间标记待复核
+ok 43 - T07 费用不明标记待复核
+ok 44 - T07 必需账号/MCP 等前置条件无法自动核实时标记待复核
+ok 45 - T07 requirements 缺少 platforms 时回退使用列表中的平台限制
+ok 46 - T07 Node 版本核对精确到次版本
+ok 47 - T07 配额制赛事无截止时间时按 close 判断，不被占位 deadline 误过滤
+ok 48 - T07 配额制 close.state 非 open 时不接收
+ok 49 - T07 requirements 返回错位 slug、缺字段或不可用时均不当作有效数据
+ok 50 - T07 无时区时间不被当作本地时间猜测
+ok 51 - T07 写入来源摘要并清理不再是 eligible 的旧 requirements 缓存
+ok 52 - T07 发现结果含重复 slug 时拒绝生成资格判定
+ok 53 - HTTP 429 遵循 Retry-After 重试后成功
+ok 54 - HTTP 429 超出重试次数时抛出携带 Retry-After 的限流错误
+ok 55 - HTTP 200 但非 JSON 响应不会被当作有效数据
+ok 56 - HTTP 超时会中止请求并按重试次数失败
+ok 57 - T05 首次快照记录版本与哈希，完整性通过
+ok 58 - T05 同版本文本变化持续待复核，并阻止下游直到显式 approve
+ok 59 - T05 版本升级后同样阻止下游直到 approve
+ok 60 - T05 skill 与 heartbeat 版本不一致时报错
+ok 61 - T05 哈希与 heartbeat 不符时标记完整性失败
+ok 62 - T05 本地规则文件被改动后阻止下游
+ok 63 - T05 needsReview 时 CLI discover 实际被阻止
+ok 64 - T08 优先 Node 算法与离线 Web 游戏，研究价值与剩余时间参与排序
+ok 65 - T08 奖金不影响排序
+ok 66 - T08 候选、已选与跳过集合口径互不重叠，超名额单独记录
+ok 67 - T08 资格判定与当前发现数据不一致时拒绝使用过期结果
+ok 68 - T08 资格判定后已过截止时间的候选不再入队
+ok 69 - T08 缺少发现记录或重复 slug 时不会静默丢项或重复入队
+ok 70 - T10 SQLite 使用 WAL 与外键，迁移可重复执行
+ok 71 - T10 比赛、任务、运行、事件、产物可持久化且重启后一致
+ok 72 - T10 外键拒绝孤儿运行/事件/产物
+ok 73 - T10 重复创建同一比赛任务返回同一记录，不重复入库
+ok 74 - T10 非法状态转换与终态覆盖被拒绝
+ok 75 - T10 事件与状态历史追加写入，不允许改写
+ok 76 - T10 租约过期回收与运行记录保持一致
+ok 77 - T13 执行器传递 stdin、解析分块 JSONL 事件并返回退出码
+ok 78 - T13 非零退出标记为 failed，不丢失退出码与事件
+ok 79 - T13 超时强制清理整个进程树，忽略 SIGTERM 的子进程也被 SIGKILL
+ok 80 - T13 取消信号终止进程组，不留孤儿进程
+ok 81 - T13 父进程先退出时后台子进程仍被清理，环境变量不泄露宿主密钥
+ok 82 - T09 pnpm 工作区共享包与 P1 适配器可加载
+ok 83 - T09 API 健康检查可用
+ok 84 - T09 一条命令启动本地 API 与 worker 并可正常停止
+ok 85 - T11 两个真实进程并发领取同一任务仅一个成功
+ok 86 - T11 两个真实进程并发创建同一比赛任务只产生一条记录
+ok 87 - T11 worker 被强制终止后，租约过期可被新 worker 接管且旧运行标记失败
+ok 88 - T11 租约续期有效，租约过期回收有限重试，达到上限明确失败
+ok 89 - T11 同一平台活动任务数受限，完成后可继续领取
+ok 90 - T11 任务门禁通过时创建任务并记录比赛与门禁事件；重复创建幂等
+ok 91 - T11 陈旧发现数据有界刷新后确认可继续
+ok 92 - T11 陈旧数据重试有上限，仍未经确认时拒绝创建任务
+ok 93 - T11 过期发现数据触发刷新，刷新后仍过期则拒绝
+ok 94 - T11 规则未批准时拒绝启动任务且不触发刷新
+ok 95 - T11 资格不满足、截止已过、非免费与 requirements 异常均拒绝创建任务
+ok 96 - T11 已过 publishedAt 之前或未开放状态拒绝启动
+ok 97 - T13 worker 领取任务后在独立工作空间执行 CLI 并记录事件、产物与完成态
+ok 98 - T13 worker 将执行超时记为明确失败，不进入无限重试
+ok 99 - T13 worker 优雅停止会中止执行、清理进程树并将任务释放回队列
+ok 100 - T13 缺少执行规格时明确失败而不重试
+ok 101 - R02/R03 live process tree cancel
+ok 102 - R02/R03 live process tree takeover
+ok 103 - T12 任务 ID、相对路径与符号链接越界均被拒绝
+ok 104 - T12 每场独立 Git 仓库、角色独占分支与本地提交互不干扰
+ok 105 - T12 清理仅影响目标任务工作空间
+ok 106 - T12 真实容器只挂载指定版本与输出目录，无网络且无法读取宿主/其他工作空间凭据 # SKIP Docker runtime unavailable: Got permission denied while trying to connect to the Docker daemon socket at unix://<home>/.docker/run/docker.sock: Get "http://%2FUsers%2Fhuangjunjun%2F.docker%2Frun%2Fdocker.sock/v1.24/version": dial unix <home>/.docker/run/docker.sock: connect: operation not permitted
+not ok 107 - T16/T17 Developer 提交角色分支，Tester 用真实浏览器独立验证
+    browserType.launch: Target page, context or browser has been closed
+not ok 108 - T19 完整七角色流水线、Reviewer 驳回与定向返工
+    browserType.launch: Target page, context or browser has been closed
+not ok 109 - T19 返工有次数上限，连续驳回后明确失败
+    browserType.launch: Target page, context or browser has been closed
+ok 110 - T19 单角色失败立即中止，不执行下游角色
+not ok 111 - T14/T19 已完成角色产物与提交可复用，不重复消耗模型调用
+    browserType.launch: Target page, context or browser has been closed
+not ok 112 - T39 上游 Design 产物变化后下游检查点失效，保留已完成的 Manager/Researcher/Product
+    browserType.launch: Target page, context or browser has been closed
+not ok 113 - T39 Skill 哈希变化使该角色及下游失效，之前产物保留
+    browserType.launch: Target page, context or browser has been closed
+not ok 114 - T14/T39 角色产物与 Git commit 一致；Tester commit 不一致会失效并重跑
+    browserType.launch: Target page, context or browser has been closed
+not ok 115 - T19 多个 blocker 按最早责任角色定向返工，保留上游和历史产物
+    browserType.launch: Target page, context or browser has been closed
+not ok 116 - T19 连续相同阻塞且责任产物无变化时暂停为 no_progress；临近截止时停止新轮次
+    browserType.launch: Target page, context or browser has been closed
+not ok 117 - T14 重复执行与提交崩溃幂等：不重复提交、不重复写检查点
+    browserType.launch: Target page, context or browser has been closed
+not ok 118 - 模型结构不合法时有界重试并升级模型，成本包含失败、重试、缓存与非缓存 Token
+    browserType.launch: Target page, context or browser has been closed
+ok 119 - 模型超时按上限重试并升级后明确失败；登录错误不盲目重试
+not ok 120 - T14/T19 角色级异常退出恢复：数据库重领与检查点续跑不重复已完成角色
+    browserType.launch: Target page, context or browser has been closed
+ok 121 - T14 注册七个角色，Skill 版本、能力与哈希固定
+ok 122 - T14 非法角色输出被拦截，不进入下游
+ok 123 - T15 按任务类型选择工作流：算法四角色，游戏七角色
+ok 124 - T39 路由计划保存启用角色、跳过原因、依赖与输入版本
+ok 125 - T36/T37/T38 Researcher、Product、Designer 合法产物通过校验
+ok 126 - T14 检查点配置与产物可持久化，截断后可恢复未完成部分
+not ok 127 - T40 回放-需求遗漏：回到 Product，保留 Manager/Researcher，其余重跑并复验
+    browserType.launch: Target page, context or browser has been closed
+not ok 128 - T40 回放-布局遮挡：回到 Designer，保留 Manager/Researcher/Product
+    browserType.launch: Target page, context or browser has been closed
+not ok 129 - T40 回放-逻辑错误：回到 Developer，保留全部上游产物
+    browserType.launch: Target page, context or browser has been closed
+ok 130 - T40 Node 算法路由回放：仅路由到四角色，执行 harness 未实现不伪装通过
+ok 131 - T15/T19 worker 识别 p3 payload 并在不支持的任务类型上明确失败
+ok 132 - T14 worker 在 p3 缺少任务规格时立即失败
+ok 133 - T19 worker 在 P3 流水线未通过时不会把任务标记为 completed
+ok 134 - R03 competition cutoff overrides a later payload deadline and pauses before any model call
+ok 135 - R01 rollback complete
+ok 136 - R01 rollback fail
+ok 137 - R01 rollback release
+ok 138 - R01 only claim can enter running
+ok 139 - R01 cancel closes run
+ok 140 - R03 manual resume at attempt limit grants only one new claim
+ok 141 - R02 expired leases cannot renew or publish
+ok 142 - R02 delayed same-name worker cannot touch successor
+ok 143 - R02 stale events and artifacts refused
+ok 144 - R03 deadline checked before retry
+ok 145 - R03 quota pauses without escalation
+ok 146 - R03 late response after cancellation is not a checkpoint
+ok 147 - R01 publication, events and task roll back together
+ok 148 - R02 same ID takeover while a P3 role is in flight cannot overwrite checkpoint
+ok 149 - R03 restart after rework truncation keeps next round and upstream prefix
+ok 150 - new process finds a task after executor exits between start and completion
+ok 151 - completed work can be located and resumed across two independent processes
+ok 152 - unknown or potentially active jobs are never declared interrupted
+ok 153 - paused work stays paused across scans without retries
+ok 154 - invalid, linked or mismatched records are isolated from valid ones
+ok 155 - JSONL partial, CRLF, blank and joined events
+ok 156 - trailing line, stdout isolated from stderr, real usage fields
+ok 157 - unknown usage is null
+ok 158 - invalid -> failed
+ok 159 - quota -> paused
+ok 160 - empty -> failed
+ok 161 - exit -> failed
+ok 162 - cancel running process
+ok 163 - timeout
+ok 164 - parallel workspaces and disk resume
+ok 165 - credential filtering and failure types
+ok 166 - reject a changed page before browser checks or review
+ok 167 - reject a symbolic link outside a developer directory
+# tests 167
+# pass 151
+# fail 15
+# cancelled 0
+# skipped 1
+# todo 0
+# duration_ms 49257.13975
