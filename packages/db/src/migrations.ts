@@ -211,6 +211,40 @@ BEGIN
 END;
 `,
   },
+  {
+    version: 4,
+    name: 'project_sessions',
+    sql: `
+CREATE TABLE projects (
+  id TEXT PRIMARY KEY NOT NULL,
+  title TEXT NOT NULL,
+  root TEXT NOT NULL,
+  root_identity TEXT NOT NULL,
+  scope_version INTEGER NOT NULL DEFAULT 1,
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE sessions (
+  id TEXT PRIMARY KEY NOT NULL,
+  project_id TEXT NOT NULL REFERENCES projects(id),
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE(project_id, id)
+);
+CREATE INDEX sessions_project ON sessions(project_id);
+CREATE TABLE messages (
+  seq INTEGER PRIMARY KEY AUTOINCREMENT,
+  project_id TEXT NOT NULL,
+  session_id TEXT NOT NULL,
+  client_message_id TEXT NOT NULL,
+  role TEXT NOT NULL CHECK(role IN ('user','assistant')),
+  body TEXT NOT NULL,
+  scope_version INTEGER NOT NULL,
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE(session_id, client_message_id),
+  FOREIGN KEY(project_id, session_id) REFERENCES sessions(project_id, id)
+);
+CREATE INDEX messages_session ON messages(session_id, seq);
+`,
+  },
 ]
 
 export function migrate(db: DatabaseSync, now: () => string = () => new Date().toISOString()): number {

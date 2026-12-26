@@ -1,0 +1,75 @@
+
+> agentos@0.2.0 typecheck /Users/Project/AgentOS
+> tsc --noEmit
+
+
+> agentos@0.2.0 verify:service /Users/Project/AgentOS
+> node scripts/verify-p2-service.mjs
+
+{"ok":true,"port":52157,"health":{"ok":true,"service":"agentos","component":"api","version":"0.2.0","time":"2026-12-26T07:00:40.172Z"},"workerReady":true,"serviceExit":{"code":0,"signal":null}}
+
+> agentos@0.2.0 demo:task /Users/Project/AgentOS
+> node scripts/demo-task.mjs
+
+{
+  "version": 1,
+  "type": "markdown.headings",
+  "title": "统计文档标题",
+  "source": "local",
+  "state": "completed",
+  "result": {
+    "headings": 3
+  },
+  "events": [
+    "task.created",
+    "task.claimed",
+    "run.started",
+    "executor.process.started",
+    "executor.process.exit",
+    "executor.result",
+    "task.completed"
+  ],
+  "sha256": "442c22c5c9151b04c35bfc81b8f937f39144703df345daef624c40be5efc4526"
+}
+TAP version 13
+# (node:62502) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: G15 persists across reopen and deduplicates clients per session
+ok 1 - G15 persists across reopen and deduplicates clients per session
+  ---
+  duration_ms: 12.227166
+  type: 'test'
+  ...
+# Subtest: G15 rejects mismatched project on read, append and attachment lookup
+ok 2 - G15 rejects mismatched project on read, append and attachment lookup
+  ---
+  duration_ms: 6.767334
+  type: 'test'
+  ...
+# Subtest: G15 blocks path escape, links, replaced root and credential persistence
+ok 3 - G15 blocks path escape, links, replaced root and credential persistence
+  ---
+  duration_ms: 8.320041
+  type: 'test'
+  ...
+# Subtest: G15 schema 3 upgrade rolls back cleanly and retries once
+ok 4 - G15 schema 3 upgrade rolls back cleanly and retries once
+  ---
+  duration_ms: 1.652709
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 122.979917
+# tests 198
+# pass 198
+# fail 0
+# cancelled 0
+# skipped 0
+# duration_ms 249922.819167

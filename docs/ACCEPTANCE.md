@@ -1,5 +1,11 @@
 # AgentOS 验收记录
 
+## 2026-12-26-02 G15 通过，G17 仅完成离线框架试验
+
+macOS 本机 huangjunjun，Node 22.21.1、pnpm 9.15.5。node --test tests/m1.sessions.test.ts 4/4，含真实临时 SQLite 重开、跨项目同名附件、链接与授权根替换、迁移失败回滚。pnpm typecheck、pnpm verify:service、pnpm demo:task 和 pnpm test 198/198 通过，无失败或跳过。[回归证据](evidence/2026-12-26-02/regression.txt)
+
+[SDK 离线对照](v3/M1-SDK.md)使用真实包、模拟模型与合成工具，修正 OpenAI 前置拒绝的包装异常处理后双方各 12 项通过。[原始输出](evidence/2026-12-26-02/sdk.txt)。未调用真实模型、生产业务库或外部写工具。未验收 G17。
+
 ## 2026-12-26-01 V3 规划基线与旧功能回归
 
 本机 macOS，账户 huangjunjun。pnpm typecheck、pnpm verify:service、pnpm demo:task 和 pnpm test 通过，离线标题统计为 3，194 项通过、0 失败、0 跳过。见[实测摘要](evidence/2026-12-26-01/regression.txt)。Excel 回读并核对 50 项，状态变更和清空编号可重算。交接脚本按新任务编号核验。GitHub 仅[静态审阅](v3/GITHUB.md)，未运行新框架、付费模型、真实参赛或 24 小时演练。新增需求不计已验收。

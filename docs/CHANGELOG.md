@@ -1,5 +1,9 @@
 # AgentOS 变更记录
 
+## 2026-12-26-02 M1 新增本机项目与会话
+
+packages/db 增加 schema 4、项目和会话绑定、消息幂等与游标、顶层附件读取。旧任务结构不变，更新迁移数量测试与 README。experiments/m1 独立 npm 锁文件用于 SDK 验证，生产依赖不变。新增深度求索开发指令、实测报告，更新 V3 架构说明与工作簿 G15、G17。
+
 ## 2026-12-26-01 切换 V3.0 计划
 
 根据长期个人助手定位新增 docs/v3 和 AgentOS_V3.0.xlsx。保留 V2 工作簿、需求及 docs/TASKS-V2.0.md 快照。更新 README、AGENTS.md 和 scripts/handoff.py，改按 G 编号检查任务、依赖、批次和剩余人日。运行时、数据库和旧队列未修改。

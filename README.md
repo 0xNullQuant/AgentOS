@@ -4,6 +4,10 @@
 
 [需求](docs/v3/REQUIREMENTS.md) / [技术架构](docs/v3/ARCHITECTURE.md) / [开发计划](AgentOS_V3.0.xlsx) / [重估](docs/v3/BASELINE.md) / [GitHub 选型](docs/v3/GITHUB.md) / [V2.0 快照](docs/TASKS-V2.0.md)
 
+[M1 框架实测](docs/v3/M1-SDK.md) / [下一轮开发交接](docs/v3/DEEPSEEK-M1.md)
+
+G15 提供数据库层 createProject、createSession、appendMessage、listMessages 和 readProjectText。只有受信本机调用者可选定目录和消息角色。附件限授权目录顶层的单链接 UTF-8 .md / .txt 文件，最多 256000 字节。项目和会话 ID 不代替身份认证，尚未开放 HTTP 接口。请仅选择专用资料目录，避免包含其他项目或敏感资料。验证使用 node --test tests/m1.sessions.test.ts。
+
 ## 运行第一个本地任务
 
 使用 .nvmrc 指定的 Node.js 22.21.1 和 pnpm 9.15.5。在仓库根目录运行以下命令。
@@ -17,7 +21,7 @@
 
 工具授权按来源、范围和角色收窄。可通过 `AGENTOS_TOOL_POLICY` 配置 Worker。旧命令的脚本读取、子进程和输出规则已有变化，升级前请查阅 [V16 工具权限与运行边界](docs/v2/PERMISSIONS.md)。
 
-**升级提示**  启动持久服务将自动迁移 SQLite 到版本 3。先停止旧进程并备份数据库及工作区，按[迁移说明](docs/v2/ARCHITECTURE.md)验证副本。不要用旧版 Worker 打开新库。演示和服务自检不使用默认业务库。
+**升级提示**  启动持久服务将自动迁移 SQLite 到版本 4（新增项目、会话与消息表）。先停止旧进程并备份数据库及工作区，按[迁移说明](docs/v3/ARCHITECTURE.md)验证副本。不要用旧版 Worker 打开新库。演示和服务自检不使用默认业务库。
 
 开发、运行、测试和验收统一使用本机账户 `huangjunjun`。接手项目先读 [AGENTS.md](AGENTS.md)，每次开发结束必须同步[进度](docs/PROGRESS.md)、[任务状态](docs/TASKS.md)、[变更记录](docs/CHANGELOG.md)和[验收结果](docs/ACCEPTANCE.md)。更新后运行 `python3 scripts/handoff.py --write` 并用 `python3 scripts/handoff.py` 复核。
 

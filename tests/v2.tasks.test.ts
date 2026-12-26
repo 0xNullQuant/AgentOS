@@ -37,7 +37,7 @@ function oldDatabase() {
 test('V07 upgrades v2 schema without losing terminal tasks, child records or idempotency', (t) => {
   const db = oldDatabase()
   t.after(() => db.close())
-  assert.equal(migrate(db), 1)
+  assert.equal(migrate(db), 2)
   assert.equal(migrate(db), 0)
   assert.equal(db.prepare('PRAGMA foreign_keys').get()?.foreign_keys, 1)
   assert.deepEqual(db.prepare('PRAGMA foreign_key_check').all(), [])
@@ -63,7 +63,7 @@ test('V07 migration failure rolls back the rebuild and restores foreign key chec
   assert.equal(db.prepare('PRAGMA foreign_keys').get()?.foreign_keys, 1)
   assert.equal(db.prepare('SELECT competition_slug FROM tasks').get()?.competition_slug, 'abc')
   assert.equal(listEvents(db, 'old').length, 1)
-  assert.equal(migrate(db), 1)
+  assert.equal(migrate(db), 2)
 })
 
 test('V07 local identity is optional, scoped, non-ambiguous and independent of title', (t) => {
