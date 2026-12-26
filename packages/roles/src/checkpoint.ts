@@ -1,3 +1,4 @@
+import { runtimeEnv } from '@agentos/shared'
 import { execFileSync } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 import {
@@ -299,6 +300,7 @@ function commitHtmlDigest(workspace: WorkspaceInfo, commit: string): string | nu
   try {
     const html = execFileSync('git', ['-C', workspace.repoDir, 'show', `${commit}:index.html`], {
       encoding: 'utf8',
+      env: { ...runtimeEnv(), GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_NOSYSTEM: '1' },
       timeout: 15000,
       stdio: ['ignore', 'pipe', 'pipe'],
     })

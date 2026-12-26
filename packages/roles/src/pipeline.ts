@@ -1,7 +1,8 @@
 import { randomUUID } from 'node:crypto'
 import { mkdirSync } from 'node:fs'
 import { join } from 'node:path'
-import type { WorkspaceInfo } from '@agentos/workspaces'
+import { assertNoCredentials, PermissionDenied } from '@agentos/shared'
+import { resolveInside, type WorkspaceInfo } from '@agentos/workspaces'
 import { developWeb, testWeb, type DeveloperArtifact, type TesterArtifact } from './develop.ts'
 import {
   invokeRole,
@@ -44,6 +45,7 @@ import {
 } from './types.ts'
 
 export type PipelineOptions = {
+  authorize?: (action: 'model.invoke' | 'browser.offline' | 'repository.commit', role: Role) => void
   guard?: <T>(mutation: () => T) => T
   runId?: string
   workspace: WorkspaceInfo
@@ -219,6 +221,7 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
         const primaryModel = models[role] ?? process.env.AGENTOS_MODEL ?? 'gpt-6.2-sol'
         const fallbackModel = fallbackModels[role] ?? primaryModel
         const effort = efforts[role] ?? null
+        assertNoCredentials([primaryModel, fallbackModel, upstream], role)
         onEvent?.('role.started', { role, round, skillVersion: roleDef.version, model: primaryModel })
 
         const runInvoke = async (
@@ -227,6 +230,7 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
           let lastError: unknown
           for (let attempt = 1; attempt <= maxAttemptsPerRole; attempt++) {
             checkStart()
+            options.authorize?.('model.invoke', role)
             const model = attempt === 1 ? primaryModel : fallbackModel
             try {
               const result = (await invoke({
@@ -249,6 +253,7 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
                 feedback: manifest.rework.length > 0 ? manifest.rework : undefined,
                 onEvent: (type: string) => onEvent?.('role.event', { role, type, attempt, model }),
               })) as InvokeResult<Role>
+              assertNoCredentials(result.artifact, role)
               guarded(() =>
                 appendAttempt(workspace, manifest, {
                   role,
@@ -267,6 +272,7 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
               )
               return { result, model }
             } catch (err) {
+              if (err instanceof PermissionDenied) throw err
               lastError = err
               guarded(() =>
                 appendAttempt(workspace, manifest, errorAttempt(role, round, attempt, model, effort, err)),
@@ -301,6 +307,7 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
         if (role === 'Developer') {
           const { result, model } = await runInvoke()
           checkStart()
+          options.authorize?.('repository.commit', role)
           const developed = guarded(() =>
             developWeb(workspace, task, result.artifact as Output<'Developer'>, round),
           )
@@ -314,6 +321,7 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
           if (!developer) throw new Error('Developer artifact missing before Tester')
           const { result, model } = await runInvoke()
           checkStart()
+          options.authorize?.('browser.offline', role)
           const tested = await testWeb(
             workspace,
             task,
@@ -332,7 +340,7 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
           const tests = upstream.Tester as TesterArtifact | undefined
           const developer = upstream.Developer as DeveloperArtifact | undefined
           if (!tests || !developer) throw new Error('Tester or Developer artifact missing before Reviewer')
-          const images = tests.results.slice(0, 4).map((row) => join(workspace.outputsDir, row.shot))
+          const images = tests.results.slice(0, 4).map((row) => resolveInside(workspace.outputsDir, row.shot))
           const { result, model } = await runInvoke(images)
           artifact = { ...(result.artifact as Record<string, unknown>), commit: developer.commit }
           commit = developer.commit

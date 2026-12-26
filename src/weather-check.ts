@@ -1,3 +1,4 @@
+import {runtimeEnv} from '@agentos/shared'
 import {chromium,type Browser} from 'playwright-core'
 import assert from 'node:assert/strict'
 import {join} from 'node:path'
@@ -11,6 +12,7 @@ const sequence=[['北京',26],['上海',21],['广州',30],['北京',26]] as cons
 
 export async function launchChrome(){
   return chromium.launch({
+    env:runtimeEnv(),
     executablePath:process.env.CHROME_PATH||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
     chromiumSandbox:true,headless:true,args:['--disable-background-networking','--host-resolver-rules=MAP * ~NOTFOUND']
   })

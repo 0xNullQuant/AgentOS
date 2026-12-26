@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "type": "markdown.headings",
+  "title": "统计文档标题",
+  "source": "local",
+  "state": "completed",
+  "result": {
+    "headings": 3
+  },
+  "events": [
+    "task.created",
+    "task.claimed",
+    "run.started",
+    "executor.process.started",
+    "executor.process.exit",
+    "executor.result",
+    "task.completed"
+  ],
+  "sha256": "b37fa6cfea942ef8734eb2ac3441f32b1547fb34c73b45b72b2c26f68dc8bdcb"
+}

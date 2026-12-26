@@ -13,7 +13,10 @@ export type ContainerRuntimeStatus = {
 }
 
 export function dockerEnv(env: NodeJS.ProcessEnv = process.env): NodeJS.ProcessEnv {
-  const copy: NodeJS.ProcessEnv = { ...env }
+  const copy: NodeJS.ProcessEnv = {}
+  for (const key of ['HOME', 'PATH', 'TMPDIR', 'LANG', 'DOCKER_CONFIG', 'DOCKER_CONTEXT', 'DOCKER_HOST']) {
+    if (env[key]) copy[key] = env[key]
+  }
   if (!copy.DOCKER_HOST) {
     const desktopSocket = join(homedir(), '.docker', 'run', 'docker.sock')
     if (existsSync(desktopSocket)) copy.DOCKER_HOST = `unix://${desktopSocket}`

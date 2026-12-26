@@ -1,0 +1,11 @@
+not ok 1 - V16 私有凭据不得进入 CLI 结果、事件或执行报告
+  error: |-
+  actual: true
+not ok 2 - V16 无匹配项、无效策略和进程禁令都在工作区创建前生效
+  error: |-
+  actual: 'completed'
+not ok 3 - V16 已有工作区的产物目录被替换成链接时拒绝写入
+  error: |-
+  actual: 'completed'
+# tests 3
+# fail 3

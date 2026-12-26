@@ -5,8 +5,12 @@ import { withTransaction } from './database.ts'
 
 export type TaskRecord = {
   id: string
-  platform: string
-  competitionSlug: string
+  source: string
+  scope: string
+  taskKey: string | null
+  /** Legacy read aliases, absent on non-competition tasks. */
+  platform?: string
+  competitionSlug?: string
   title: string
   state: TaskState
   priority: number
@@ -81,8 +85,10 @@ function asNullableNumber(v: unknown): number | null {
 function rowToTask(row: Row): TaskRecord {
   return {
     id: asString(row.id),
-    platform: asString(row.platform),
-    competitionSlug: asString(row.competition_slug),
+    source: asString(row.source),
+    scope: asString(row.scope),
+    taskKey: asNullableString(row.task_key),
+    ...(row.source === 'competition' ? { platform: asString(row.scope), competitionSlug: asString(row.task_key) } : {}),
     title: asString(row.title),
     state: asString(row.state) as TaskState,
     priority: asNumber(row.priority),
@@ -180,8 +186,12 @@ function appendEventTx(
 
 export type CreateTaskInput = {
   id?: string
-  platform: string
-  competitionSlug: string
+  source?: string
+  scope?: string
+  taskKey?: string
+  /** @deprecated Use source, scope and taskKey together. */
+  platform?: string
+  competitionSlug?: string
   title: string
   priority?: number
   maxAttempts?: number
@@ -199,9 +209,13 @@ export function getTaskByCompetition(
   platform: string,
   competitionSlug: string,
 ): TaskRecord | null {
+  return getTaskByKey(db, 'competition', platform, competitionSlug)
+}
+
+export function getTaskByKey(db: DatabaseSync, source: string, scope: string, taskKey: string): TaskRecord | null {
   const row = db
-    .prepare('SELECT * FROM tasks WHERE platform = ? AND competition_slug = ?')
-    .get(platform, competitionSlug) as Row | undefined
+    .prepare('SELECT * FROM tasks WHERE source = ? AND scope = ? AND task_key = ?')
+    .get(source, scope, taskKey) as Row | undefined
   return row ? rowToTask(row) : null
 }
 
@@ -210,8 +224,20 @@ export function listTasks(db: DatabaseSync): TaskRecord[] {
 }
 
 export function createTask(db: DatabaseSync, input: CreateTaskInput): { task: TaskRecord; created: boolean } {
-  if (!input.platform || !input.competitionSlug || !input.title) {
-    throw new Error('platform, competitionSlug and title are required')
+  const legacy = input.platform !== undefined || input.competitionSlug !== undefined
+  if (legacy && (input.source !== undefined || input.scope !== undefined || input.taskKey !== undefined)) {
+    throw new Error('cannot mix legacy and generic task identity')
+  }
+  const { source: requestedSource = 'local', scope: requestedScope = 'default' } = input
+  const source = legacy ? 'competition' : requestedSource
+  const scope = legacy ? input.platform : requestedScope
+  const taskKey = legacy ? input.competitionSlug : input.taskKey
+  if (typeof input.title !== 'string' || !input.title.trim()) throw new Error('title is required')
+  if (typeof source !== 'string' || !source.trim() || typeof scope !== 'string' || !scope.trim()) {
+    throw new Error('source and scope are required')
+  }
+  if ((source === 'competition' || taskKey !== undefined) && (typeof taskKey !== 'string' || !taskKey.trim())) {
+    throw new Error('invalid or missing taskKey')
   }
   const maxAttempts = input.maxAttempts ?? 2
   if (!Number.isInteger(maxAttempts) || maxAttempts < 1) throw new Error('maxAttempts must be >= 1')
@@ -220,18 +246,19 @@ export function createTask(db: DatabaseSync, input: CreateTaskInput): { task: Ta
   const now = isoNow(input.now)
 
   return withTransaction(db, () => {
-    const existing = getTaskByCompetition(db, input.platform, input.competitionSlug)
+    const existing = taskKey && getTaskByKey(db, source, scope, taskKey)
     if (existing) return { task: existing, created: false }
     const id = input.id ?? randomUUID()
     db.prepare(
       `INSERT INTO tasks(
-        id, platform, competition_slug, title, state, priority, max_attempts, attempt_count,
+        id, source, scope, task_key, title, state, priority, max_attempts, attempt_count,
         payload_json, created_at, updated_at
-      ) VALUES (?, ?, ?, ?, 'queued', ?, ?, 0, ?, ?, ?)`,
+      ) VALUES (?, ?, ?, ?, ?, 'queued', ?, ?, 0, ?, ?, ?)`,
     ).run(
       id,
-      input.platform,
-      input.competitionSlug,
+      source,
+      scope,
+      taskKey ?? null,
       input.title,
       priority,
       maxAttempts,
@@ -248,8 +275,8 @@ export function createTask(db: DatabaseSync, input: CreateTaskInput): { task: Ta
       null,
       'task.created',
       {
-        platform: input.platform,
-        competitionSlug: input.competitionSlug,
+        source, scope, taskKey: taskKey ?? null,
+        ...(source === 'competition' ? { platform: scope, competitionSlug: taskKey } : {}),
       },
       now,
     )
@@ -389,6 +416,8 @@ export function transitionTask(db: DatabaseSync, input: TransitionInput): TaskRe
 export type ClaimInput = {
   workerId: string
   leaseMs: number
+  allowedSources?: readonly string[]
+  maxActivePerScope?: number
   maxActivePerPlatform?: number
   role?: string
   now?: Clock
@@ -399,27 +428,22 @@ export type ClaimedTask = { task: TaskRecord; run: RunRecord; attempt: number }
 export function claimNext(db: DatabaseSync, input: ClaimInput): ClaimedTask | null {
   if (!input.workerId) throw new Error('workerId required')
   if (!Number.isSafeInteger(input.leaseMs) || input.leaseMs <= 0) throw new Error('leaseMs must be > 0')
-  const maxActive = input.maxActivePerPlatform ?? 1
-  if (!Number.isInteger(maxActive) || maxActive < 1) throw new Error('maxActivePerPlatform must be >= 1')
+  const maxActive = input.maxActivePerScope ?? input.maxActivePerPlatform ?? 1
+  if (!Number.isInteger(maxActive) || maxActive < 1) throw new Error('maxActivePerScope must be >= 1')
   return withTransaction(db, () => {
     const now = timestamp(input.now)
     const leaseUntil = new Date(Date.parse(now) + input.leaseMs).toISOString()
-    const runningRows = db
-      .prepare("SELECT platform, COUNT(*) AS count FROM tasks WHERE state = 'running' GROUP BY platform")
-      .all() as Row[]
-    const runningByPlatform = new Map<string, number>()
-    for (const row of runningRows) runningByPlatform.set(asString(row.platform), asNumber(row.count))
-
-    const queued = db
-      .prepare(
-        `SELECT * FROM tasks
-         WHERE state = 'queued' AND attempt_count < max_attempts
-         ORDER BY priority DESC, created_at ASC, id ASC`,
-      )
-      .all() as Row[]
-    const selected = queued
-      .map(rowToTask)
-      .find((task) => (runningByPlatform.get(task.platform) ?? 0) < maxActive)
+    const sources = input.allowedSources
+    if (sources?.length === 0) return null
+    const filter = sources ? 'AND t.source IN (' + sources.map(() => '?').join(',') + ')' : ''
+    const row = db.prepare(
+      `SELECT t.* FROM tasks t
+       WHERE t.state = 'queued' AND t.attempt_count < t.max_attempts ${filter}
+       AND (SELECT COUNT(*) FROM tasks r
+            WHERE r.state = 'running' AND r.source = t.source AND r.scope = t.scope) < ?
+       ORDER BY t.priority DESC, t.created_at ASC, t.id ASC LIMIT 1`,
+    ).get(...(sources ?? []), maxActive)
+    const selected = row && rowToTask(row)
     if (!selected) return null
 
     const attempt = selected.attemptCount + 1
@@ -684,7 +708,7 @@ function isRunLevelEventKind(kind: string): boolean {
   return (
     kind === 'task.claimed' ||
     kind === 'result' ||
-    ['executor.', 'p3.', 'run.', 'role.', 'pipeline.'].some((prefix) => kind.startsWith(prefix))
+    ['executor.', 'p3.', 'run.', 'role.', 'pipeline.', 'permission.'].some((prefix) => kind.startsWith(prefix))
   )
 }
 

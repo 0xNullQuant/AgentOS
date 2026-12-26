@@ -1,6 +1,5 @@
 export const SERVICE_NAME = 'agentos'
 export const PACKAGE_VERSION = '0.2.0'
-export const MAKEFUN_PLATFORM = 'make.fun'
 
 export function nowIso(now: Date = new Date()): string {
   return now.toISOString()
@@ -53,3 +52,4 @@ export function canTransition(from: TaskState, to: TaskState): boolean {
 export function assertTransition(from: TaskState, to: TaskState): void {
   if (!canTransition(from, to)) throw new InvalidTransitionError(from, to)
 }
+export * from './permissions.ts'

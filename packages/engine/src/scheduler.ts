@@ -17,6 +17,8 @@ import { assertTransition, type TaskState } from '@agentos/shared'
 export type SchedulerOptions = {
   workerId: string
   leaseMs?: number
+  allowedSources?: readonly string[]
+  maxActivePerScope?: number
   maxActivePerPlatform?: number
   role?: string
   now?: () => Date
@@ -26,7 +28,8 @@ export class TaskScheduler {
   db: DatabaseSync
   workerId: string
   leaseMs: number
-  maxActivePerPlatform: number
+  allowedSources?: readonly string[]
+  maxActivePerScope: number
   role: string
   now: () => Date
 
@@ -35,7 +38,8 @@ export class TaskScheduler {
     this.db = db
     this.workerId = options.workerId
     this.leaseMs = options.leaseMs ?? 30_000
-    this.maxActivePerPlatform = options.maxActivePerPlatform ?? 1
+    this.allowedSources = options.allowedSources
+    this.maxActivePerScope = options.maxActivePerScope ?? options.maxActivePerPlatform ?? 1
     this.role = options.role ?? 'executor'
     this.now = options.now ?? (() => new Date())
   }
@@ -48,7 +52,8 @@ export class TaskScheduler {
     return claimNext(this.db, {
       workerId: this.workerId,
       leaseMs: this.leaseMs,
-      maxActivePerPlatform: this.maxActivePerPlatform,
+      allowedSources: this.allowedSources,
+      maxActivePerScope: this.maxActivePerScope,
       role: this.role,
       now: now ?? this.now,
     })

@@ -1,4 +1,4 @@
-import { existsSync, lstatSync, mkdirSync, realpathSync } from 'node:fs'
+import { lstatSync, mkdirSync, realpathSync } from 'node:fs'
 import { isAbsolute, join, relative, resolve, sep } from 'node:path'
 
 export class WorkspacePathError extends Error {
@@ -46,8 +46,8 @@ export function assertNoSymlinkComponents(root: string, target: string): void {
   let cursor = canonicalRoot
   for (const part of parts) {
     cursor = join(cursor, part)
-    if (!existsSync(cursor)) break
-    const st = lstatSync(cursor)
+    const st = lstatSync(cursor, { throwIfNoEntry: false })
+    if (!st) break
     if (st.isSymbolicLink()) {
       throw new WorkspacePathError(`symbolic link is not allowed in path: ${cursor}`)
     }
@@ -59,8 +59,8 @@ export function resolveWorkspaceDir(root: string, taskId: string): string {
   assertSafeSegment(taskId, 'taskId')
   const dir = join(canonicalRoot, taskId)
   if (!isWithin(canonicalRoot, dir)) throw new WorkspacePathError(`workspace escapes root: ${dir}`)
-  if (existsSync(dir)) {
-    const st = lstatSync(dir)
+  const st = lstatSync(dir, { throwIfNoEntry: false })
+  if (st) {
     if (st.isSymbolicLink() || !st.isDirectory()) {
       throw new WorkspacePathError(`workspace entry must be a real directory: ${dir}`)
     }

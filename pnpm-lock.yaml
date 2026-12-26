@@ -112,6 +112,13 @@ importers:
       '@agentos/workspaces':
         specifier: workspace:*
         version: link:../../packages/workspaces
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+    optionalDependencies:
+      '@agentos/makefun':
+        specifier: workspace:*
+        version: link:../../packages/makefun
 
   packages/codex:
     dependencies:
@@ -130,15 +137,24 @@ importers:
       '@agentos/db':
         specifier: workspace:*
         version: link:../db
-      '@agentos/makefun':
+      '@agentos/roles':
         specifier: workspace:*
-        version: link:../makefun
+        version: link:../roles
       '@agentos/shared':
         specifier: workspace:*
         version: link:../shared
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
 
   packages/makefun:
     dependencies:
+      '@agentos/db':
+        specifier: workspace:*
+        version: link:../db
+      '@agentos/engine':
+        specifier: workspace:*
+        version: link:../engine
       '@agentos/shared':
         specifier: workspace:*
         version: link:../shared
@@ -151,6 +167,9 @@ importers:
       '@agentos/workspaces':
         specifier: workspace:*
         version: link:../workspaces
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
 
   packages/shared: {}
 

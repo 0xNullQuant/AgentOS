@@ -70,10 +70,10 @@ test('T15/T19 worker 识别 p3 payload 并在不支持的任务类型上明确�
     try {
       const current = getTask(check, task.id)!
       assert.equal(current.state, 'failed')
-      assert.equal(current.failureCode, 'pipeline_failed')
+      assert.equal(current.failureCode, 'execution_input_invalid')
       const kinds = listEvents(check, task.id).map((e) => e.kind)
-      assert.ok(kinds.includes('p3.started'))
-      assert.ok(kinds.includes('p3.error'))
+      assert.ok(kinds.includes('executor.rejected'))
+      assert.ok(!kinds.includes('p3.started'))
     } finally {
       check.close()
     }

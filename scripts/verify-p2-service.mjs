@@ -32,7 +32,7 @@ async function waitFor(condition, timeoutMs, intervalMs = 200) {
 const port = await freePort()
 const child = spawn(process.execPath, [resolve(root, 'scripts/dev.mjs')], {
   cwd: root,
-  env: { ...process.env, AGENTOS_API_PORT: String(port) },
+  env: { ...process.env, AGENTOS_API_PORT: String(port), AGENTOS_DB_PATH: ':memory:' },
   stdio: ['ignore', 'pipe', 'pipe'],
 })
 let stdout = ''

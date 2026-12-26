@@ -1,3 +1,4 @@
+import { assertNoCredentials } from '@agentos/shared'
 import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { basename } from 'node:path'
@@ -128,11 +129,12 @@ function buildPrompt(options: InvokeOptions): string {
 export async function invokeRole<R extends Role>(options: InvokeOptions): Promise<InvokeResult<R>> {
   const { roleDef, task } = options
   try {
-    execFileSync('git', ['init', '-q'], { cwd: options.cwd, env: cliEnv(), stdio: 'ignore' })
+    execFileSync('git', ['init', '-q'], { cwd: options.cwd, env: { ...cliEnv(), GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_NOSYSTEM: '1' }, stdio: 'ignore' })
   } catch {}
   const schemaFile = join(options.cwd, 'schema.json')
   writeFileSync(schemaFile, JSON.stringify(roleDef.schema, null, 2))
   const prompt = buildPrompt(options)
+  assertNoCredentials(prompt, roleDef.role)
   const invokeRunner = options.runner ?? run
   const state = await invokeRunner({
     root: options.root,
@@ -154,6 +156,7 @@ export async function invokeRole<R extends Role>(options: InvokeOptions): Promis
       sessionId: state.session,
     })
   }
+  assertNoCredentials(state.output, roleDef.role)
   let output: unknown
   try {
     output = JSON.parse(state.output)
@@ -165,6 +168,7 @@ export async function invokeRole<R extends Role>(options: InvokeOptions): Promis
       validationError: 'model output is not valid JSON',
     })
   }
+  assertNoCredentials(output, roleDef.role)
   const testsPassed = (options.upstream.Tester as { passed?: boolean } | undefined)?.passed
   try {
     const artifact = validate(roleDef.role, output, task, testsPassed)

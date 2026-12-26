@@ -1,5 +1,5 @@
+import { validatePayload } from '@agentos/engine'
 import type { DatabaseSync } from 'node:sqlite'
-import { MAKEFUN_PLATFORM } from '@agentos/shared'
 import {
   appendEvent,
   createTask,
@@ -10,7 +10,9 @@ import {
   verifyCompetitionForTask,
   type GateResult,
   type TaskGateOptions,
-} from '@agentos/makefun'
+} from './task-gate.ts'
+
+export const MAKEFUN_PLATFORM = 'make.fun'
 
 export type CreateTaskForCompetitionOptions = TaskGateOptions & {
   platform?: string
@@ -24,6 +26,7 @@ export async function createTaskForCompetition(
   slug: string,
   options: CreateTaskForCompetitionOptions = {},
 ): Promise<{ task: TaskRecord; created: boolean; gate: GateResult }> {
+  const payload = validatePayload(options.payload)
   const gate = await verifyCompetitionForTask(slug, options)
   const platform = options.platform ?? MAKEFUN_PLATFORM
   upsertCompetition(db, {
@@ -43,12 +46,13 @@ export async function createTaskForCompetition(
     requirementsDigest: gate.decision.requirementsDigest ?? null,
   })
   const { task, created } = createTask(db, {
-    platform,
-    competitionSlug: gate.slug,
+    source: 'competition',
+    scope: platform,
+    taskKey: gate.slug,
     title: gate.title,
     priority: options.priority,
     maxAttempts: options.maxAttempts,
-    payload: options.payload,
+    payload,
   })
   if (created) {
     appendEvent(db, {
@@ -64,4 +68,9 @@ export async function createTaskForCompetition(
     })
   }
   return { task, created, gate }
+}
+
+export function competitionDeadline(db: DatabaseSync, task: TaskRecord) {
+  return db.prepare('SELECT deadline FROM competitions WHERE platform=? AND slug=?')
+    .get(task.scope, task.taskKey)?.deadline
 }

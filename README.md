@@ -1,10 +1,27 @@
-# AgentOS · P0
+# AgentOS V3.0
 
-目标是通过可复用的七角色工作流，完成 make.fun 免费编程比赛的自动发现、开发、测试、评审、提交和结果跟踪。P0 仅验证执行器，不接入平台，不发布仓库，不交易。
+个人 Agent 系统开发计划。主 Agent 接收目标，按需组织团队。自动参赛作为普通任务模板。当前代码仍是本机执行底座，尚未发布 V3.0。
+
+[需求](docs/v3/REQUIREMENTS.md) / [技术架构](docs/v3/ARCHITECTURE.md) / [开发计划](AgentOS_V3.0.xlsx) / [重估](docs/v3/BASELINE.md) / [GitHub 选型](docs/v3/GITHUB.md) / [V2.0 快照](docs/TASKS-V2.0.md)
+
+## 运行第一个本地任务
+
+使用 .nvmrc 指定的 Node.js 22.21.1 和 pnpm 9.15.5。在仓库根目录运行以下命令。
+
+    pnpm install --frozen-lockfile
+    pnpm demo:task
+
+示例关闭参赛模块，在独立临时数据库中创建文档标题统计任务。真实 Worker 执行本地程序，检查结果为 3 并核对产物摘要，打印事件后清理临时目录。无需模型、赛事凭据或外部请求。
+
+程序入口为 `@agentos/engine` 的 `createTask(db, { title, scope?, taskKey?, payload })`。新建任务必须使用[版本 1 执行协议](docs/v2/EXECUTION.md)。现有执行器为 markdown.headings、node.version 和 web.pipeline。升级前检查旧队列，未获授权的原始命令会失败。普通任务默认使用 local 来源。Worker 仅领取已注册来源。设置 `AGENTOS_MAKEFUN_ENABLED=0` 后启动的 Worker 将跳过参赛队列，默认保留历史本机兼容。参赛建单请从 `@agentos/makefun` 导入 `createTaskForCompetition`。并发上限由 `AGENTOS_MAX_ACTIVE_PER_SCOPE` 指定，兼容旧变量 `AGENTOS_MAX_ACTIVE_PER_PLATFORM`。
+
+工具授权按来源、范围和角色收窄。可通过 `AGENTOS_TOOL_POLICY` 配置 Worker。旧命令的脚本读取、子进程和输出规则已有变化，升级前请查阅 [V16 工具权限与运行边界](docs/v2/PERMISSIONS.md)。
+
+**升级提示**  启动持久服务将自动迁移 SQLite 到版本 3。先停止旧进程并备份数据库及工作区，按[迁移说明](docs/v2/ARCHITECTURE.md)验证副本。不要用旧版 Worker 打开新库。演示和服务自检不使用默认业务库。
 
 开发、运行、测试和验收统一使用本机账户 `huangjunjun`。接手项目先读 [AGENTS.md](AGENTS.md)，每次开发结束必须同步[进度](docs/PROGRESS.md)、[任务状态](docs/TASKS.md)、[变更记录](docs/CHANGELOG.md)和[验收结果](docs/ACCEPTANCE.md)。更新后运行 `python3 scripts/handoff.py --write` 并用 `python3 scripts/handoff.py` 复核。
 
-[当前工作簿](AgentOS_V1.1_P0.xlsx)记录需求、任务依赖、技术架构和验收标准。AgentOS_V1.xlsx 为旧版计划。详见 [P0 实测](docs/P0.md)。交接时保留 docs、src、tests 和 examples，排除 .runs、node_modules 及本地凭据。
+以下 P0–P3 和 T 编号为 V1.1 历史实现说明。旧版工作簿及[历史清单](docs/TASKS-V1.1.md)仅供追溯。详见 [P0 实测](docs/P0.md)。交接时保留 docs、src、tests 和 examples，排除 .runs、node_modules 及本地凭据。
 
 ## 选择运行环境与定位任务
 
@@ -61,7 +78,7 @@ P0 已通过[本机验收](docs/ACCEPTANCE.md)。直接使用系统默认 Node �
 - weather-review 校验原文件、重跑浏览器检查，全部通过后才向只读 Reviewer 提供四张截图、源码与测试结果。评审结论需要单独查看，命令成功表示流程执行完成。
 - 每次执行创建独立的 .runs/p0-* 目录。查看 tests.json、各城市截图、review.md 及 summary.json。测试失败时保留已有证据，修改后的页面需作为新版本单独记录。
 
-## P1 只读发现与选题
+## 可选应用 make.fun（原 P1）
 
 P1 已通过真实平台验收，用 make.fun 的公开接口只读发现免费编程比赛并完成选题排队。全程只读 GET，不需要 API Key，也不会注册、报名、提交或支付。
 
@@ -78,7 +95,7 @@ P1 已通过真实平台验收，用 make.fun 的公开接口只读发现免费�
 
 ## P2 任务引擎与隔离
 
-P2（T09–T13）已完成并通过验收：pnpm 工作区包含 `apps/api`、`apps/worker`、`apps/web` 与 `packages/shared`、`packages/db`、`packages/makefun`、`packages/engine`、`packages/workspaces`、`packages/codex`。任务状态与合法转换、SQLite 持久化、事务领取/租约接管、P1 任务门禁、独立 Git 工作空间、Docker 容器隔离与 CLI 执行器均已落地，详见 [P2 说明](docs/P2.md)。
+原 P2 中 T11 的参赛资格复验转入 A03。pnpm 工作区包含 `apps/api`、`apps/worker`、`apps/web` 与 `packages/shared`、`packages/db`、`packages/makefun`、`packages/engine`、`packages/workspaces`、`packages/codex`。任务状态与合法转换、SQLite 持久化、事务领取/租约接管、P1 任务门禁、独立 Git 工作空间、Docker 容器隔离与 CLI 执行器均已落地，详见 [P2 说明](docs/P2.md)。
 
     pnpm install
     pnpm dev                 # 启动本地 API 与 worker

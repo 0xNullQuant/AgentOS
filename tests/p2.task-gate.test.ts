@@ -5,8 +5,8 @@ import { mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { openDatabase, listEvents, listTasks } from '@agentos/db'
-import { createTaskForCompetition } from '@agentos/engine'
 import {
+  createTaskForCompetition,
   HEARTBEAT_URL,
   SKILL_URL,
   TaskGateError,
@@ -140,7 +140,7 @@ test('T11 任务门禁通过时创建任务并记录比赛与门禁事件；重�
   const dir = await setup()
   const db = openDatabase(':memory:')
   try {
-    const first = await createTaskForCompetition(db, SLUG, { dataDir: dir, now: NOW })
+    const first = await createTaskForCompetition(db, SLUG, { dataDir: dir, now: NOW, payload: { version: 1, type: 'node.version', input: {} } })
     assert.equal(first.created, true)
     assert.equal(first.task.state, 'queued')
     assert.equal(first.gate.rules.version, '1.5.382')
@@ -151,7 +151,7 @@ test('T11 任务门禁通过时创建任务并记录比赛与门禁事件；重�
     const comp = db.prepare('SELECT * FROM competitions WHERE slug = ?').get(SLUG) as { eligibility_verdict: string }
     assert.equal(comp.eligibility_verdict, 'eligible')
 
-    const second = await createTaskForCompetition(db, SLUG, { dataDir: dir, now: NOW })
+    const second = await createTaskForCompetition(db, SLUG, { dataDir: dir, now: NOW, payload: { version: 1, type: 'node.version', input: {} } })
     assert.equal(second.created, false)
     assert.equal(second.task.id, first.task.id)
     assert.equal(listTasks(db).length, 1)
@@ -188,6 +188,7 @@ test('T11 陈旧数据重试有上限，仍未经确认时拒绝创建任务', a
     await assert.rejects(
       () =>
         createTaskForCompetition(db, SLUG, {
+          payload: { version: 1, type: 'node.version', input: {} },
           dataDir: dir,
           now: NOW,
           maxRefreshAttempts: 3,

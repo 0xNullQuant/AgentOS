@@ -1,3 +1,4 @@
+import { runtimeEnv } from '@agentos/shared'
 import { spawn } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 import { appendFileSync, mkdirSync, writeFileSync, renameSync, realpathSync, readFileSync } from 'node:fs'
@@ -21,10 +22,10 @@ export function save(file:string,value:unknown){
   writeFileSync(tmp,JSON.stringify(value,null,2)+'\n',{mode:0o600})
   renameSync(tmp,file)
 }
-export function cliEnv(){
-  const env={...process.env}
-  for(const key of Object.keys(env)){
-    if(/(_TOKEN|_PASSWORD|_SECRET|_API_KEY|_PRIVATE_KEY)$|^CODEX_(SESSION_ID|THREAD_ID|TOOL_CALL_ID)$/.test(key))delete env[key]
+export function cliEnv():NodeJS.ProcessEnv {
+  const env=runtimeEnv()
+  for(const name of ['CODEX_HOME','TERM','FAKE_ARGV_LOG','FAKE_CODEX_MODE']){
+    if(process.env[name])env[name]=process.env[name]!
   }
   return env
 }
@@ -174,17 +175,18 @@ export function run(j:Job):Promise<State>{
       try{e=JSON.parse(line)}catch{bad=true;return}
       if(typeof e?.type!=='string'){bad=true;return}
       // Keep event metadata only. Tool outputs and stderr may contain credentials.
-      const type=e.type
+      const type=['thread.started','item.started','item.completed','turn.started','turn.completed','turn.failed','error']
+        .includes(e.type)?e.type:'other'
       appendFileSync(join(dir,'events.jsonl'),JSON.stringify({at:Date.now(),type})+'\n',{mode:0o600})
       if(type==='thread.started'){
         if(!uuid.test(e.thread_id)||state.session&&e.thread_id!==state.session)bad=true
-        else {state.session=e.thread_id;save(file,state)}
+        else {state.session=e.thread_id;save(file,j.outputSchema?{...state,output:''}:state)}
       }
       if(type==='item.completed'&&e.item?.type==='agent_message'&&typeof e.item.text==='string')state.output=e.item.text
       if(type==='turn.completed'){
         done=true
         if(e.usage&&typeof e.usage==='object'){
-          const entries=Object.entries(e.usage).filter(([k,v])=>k.endsWith('_tokens')&&typeof v==='number'&&v>=0)
+          const entries=Object.entries(e.usage).filter(([k,v])=>['input_tokens','cached_input_tokens','cache_write_input_tokens','output_tokens','reasoning_output_tokens'].includes(k)&&typeof v==='number'&&v>=0)
           if(entries.length)state.usage=Object.fromEntries(entries) as Usage
         }
       }
@@ -217,7 +219,8 @@ export function run(j:Job):Promise<State>{
         state.reason=pickFailure(failure, stderr.failure, bad, code)
         state.status=state.reason==='limit'?'paused':'failed'
       }
-      save(file,state);resolve(state)
+      // Structured responses stay in memory until role and credential checks pass.
+      save(file,j.outputSchema?{...state,output:''}:state);resolve(state)
     })
   })
 }

@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { globSync, existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { setTimeout as pause } from 'node:timers/promises'
@@ -9,6 +9,20 @@ import { createTask, getTask, listArtifacts, listEvents, listRuns, openDatabase 
 
 const WORKER = join(process.cwd(), 'apps/worker/src/worker.ts')
 const FIXTURE = join(process.cwd(), 'tests/fixtures/p2-exec-fixture.mjs')
+
+// Grant only the exact fixture invocation in this worker's temporary queue.
+function fixtureRule(scope: string, mode: string, pidFile?: string, input?: string) {
+  return JSON.stringify([{
+    source: 'competition', scope, command: process.execPath, readScript: FIXTURE, allowFork: !!pidFile,
+    args: pidFile ? [FIXTURE, mode, pidFile] : [FIXTURE, mode], input,
+  }])
+}
+
+function pidPath(root: string, name: string) {
+  if (!existsSync(root)) return ''
+  const found = globSync('*/attempts/*/repo/' + name, { cwd: root })[0]
+  return found ? join(root, found) : ''
+}
 
 function setup() {
   const base = mkdtempSync(join(tmpdir(), 'agentos-worker-'))
@@ -78,6 +92,7 @@ test('T13 worker 领取任务后在独立工作空间执行 CLI 并记录事件�
       AGENTOS_DB_PATH: dbPath,
       AGENTOS_WORKSPACES_DIR: workspaces,
       AGENTOS_WORKER_ID: 'worker-e2e',
+      AGENTOS_LEGACY_CLI_ALLOWLIST: fixtureRule('make.fun', 'echo-input', undefined, 'worker-input'),
     })
     assert.equal(result.code, 0, result.stderr)
 
@@ -119,7 +134,7 @@ test('T13 worker 领取任务后在独立工作空间执行 CLI 并记录事件�
 test('T13 worker 将执行超时记为明确失败，不进入无限重试', async () => {
   const { base, dbPath, workspaces } = setup()
   try {
-    const pidFile = join(base, 'pids.json')
+    const pidFile = 'pids.json'
     const db = openDatabase(dbPath)
     const { task } = createTask(db, {
       platform: 'make.fun',
@@ -139,6 +154,7 @@ test('T13 worker 将执行超时记为明确失败，不进入无限重试', asy
       AGENTOS_DB_PATH: dbPath,
       AGENTOS_WORKSPACES_DIR: workspaces,
       AGENTOS_WORKER_ID: 'worker-timeout',
+      AGENTOS_LEGACY_CLI_ALLOWLIST: fixtureRule('make.fun', 'hang-tree', pidFile),
     })
     assert.equal(result.code, 0, result.stderr)
     const check = openDatabase(dbPath)
@@ -151,7 +167,7 @@ test('T13 worker 将执行超时记为明确失败，不进入无限重试', asy
     } finally {
       check.close()
     }
-    const pids = JSON.parse(readFileSync(pidFile, 'utf8')) as { parent: number; child: number }
+    const pids = JSON.parse(readFileSync(pidPath(workspaces, pidFile), 'utf8')) as { parent: number; child: number }
     await waitDead([pids.parent, pids.child])
   } finally {
     rmSync(base, { recursive: true, force: true })
@@ -161,7 +177,7 @@ test('T13 worker 将执行超时记为明确失败，不进入无限重试', asy
 test('T13 worker 优雅停止会中止执行、清理进程树并将任务释放回队列', async () => {
   const { base, dbPath, workspaces } = setup()
   try {
-    const pidFile = join(base, 'pids.json')
+    const pidFile = 'pids.json'
     const db = openDatabase(dbPath)
     const { task } = createTask(db, {
       platform: 'make.fun',
@@ -184,6 +200,7 @@ test('T13 worker 优雅停止会中止执行、清理进程树并将任务释放
         AGENTOS_DB_PATH: dbPath,
         AGENTOS_WORKSPACES_DIR: workspaces,
         AGENTOS_WORKER_ID: 'worker-shutdown',
+        AGENTOS_LEGACY_CLI_ALLOWLIST: fixtureRule('make.fun', 'hang-tree', pidFile),
         AGENTOS_WORKER_POLL_MS: '100',
         AGENTOS_WORKER_LEASE_MS: '5000',
       },
@@ -194,7 +211,7 @@ test('T13 worker 优雅停止会中止执行、清理进程树并将任务释放
 
     const deadline = Date.now() + 5000
     while (Date.now() < deadline) {
-      if (existsSync(pidFile)) {
+      if (existsSync(pidPath(workspaces, pidFile))) {
         const check = openDatabase(dbPath)
         const current = getTask(check, task.id)
         check.close()
@@ -202,7 +219,7 @@ test('T13 worker 优雅停止会中止执行、清理进程树并将任务释放
       }
       await pause(50)
     }
-    assert.equal(existsSync(pidFile), true, `worker did not start fixture: ${stderr}`)
+    assert.equal(existsSync(pidPath(workspaces, pidFile)), true, `worker did not start fixture: ${stderr}`)
     child.kill('SIGTERM')
     const exit = await new Promise<number | null>((resolve) => child.once('exit', resolve))
     assert.equal(exit, 0, stderr)
@@ -219,7 +236,7 @@ test('T13 worker 优雅停止会中止执行、清理进程树并将任务释放
     } finally {
       check.close()
     }
-    const pids = JSON.parse(readFileSync(pidFile, 'utf8')) as { parent: number; child: number }
+    const pids = JSON.parse(readFileSync(pidPath(workspaces, pidFile), 'utf8')) as { parent: number; child: number }
     await waitDead([pids.parent, pids.child])
   } finally {
     rmSync(base, { recursive: true, force: true })
@@ -263,7 +280,7 @@ for (const mode of ['cancel', 'takeover'] as const) {
     const db = openDatabase(dbPath)
     const { TaskScheduler } = await import('@agentos/engine')
     const s = new TaskScheduler(db, { workerId: 'reuse', leaseMs: 30000 })
-    const pidFile = join(base, 'tree.json')
+    const pidFile = 'tree.json'
     const { task } = createTask(db, {
       platform: 'test',
       competitionSlug: mode,
@@ -281,6 +298,7 @@ for (const mode of ['cancel', 'takeover'] as const) {
         ...process.env,
         AGENTOS_DB_PATH: dbPath,
         AGENTOS_WORKER_ID: 'reuse',
+        AGENTOS_LEGACY_CLI_ALLOWLIST: fixtureRule('test', 'hang-tree', pidFile),
         AGENTOS_WORKSPACES_DIR: workspaces,
         AGENTOS_WORKER_LEASE_MS: '2500',
       },
@@ -288,8 +306,8 @@ for (const mode of ['cancel', 'takeover'] as const) {
     })
     const done = new Promise((resolve) => child.once('exit', resolve))
     try {
-      for (let i = 0; i < 120 && !existsSync(pidFile); i++) await pause(50)
-      const pids = JSON.parse(readFileSync(pidFile, 'utf8'))
+      for (let i = 0; i < 120 && !existsSync(pidPath(workspaces, pidFile)); i++) await pause(50)
+      const pids = JSON.parse(readFileSync(pidPath(workspaces, pidFile), 'utf8'))
       if (mode === 'cancel') s.transition(task.id, 'cancelled')
       else {
         child.kill('SIGSTOP')

@@ -1,3 +1,4 @@
+import { runtimeEnv } from '@agentos/shared'
 import { execFileSync } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 import {
@@ -42,19 +43,11 @@ type Marker = {
 
 function gitEnv(homeDir: string): NodeJS.ProcessEnv {
   const env: NodeJS.ProcessEnv = {
-    ...process.env,
+    ...runtimeEnv(),
     HOME: homeDir,
     GIT_CONFIG_GLOBAL: '/dev/null',
     GIT_CONFIG_NOSYSTEM: '1',
     GIT_TERMINAL_PROMPT: '0',
-  }
-  for (const key of Object.keys(env)) {
-    if (
-      key.startsWith('GIT_') &&
-      !['GIT_CONFIG_GLOBAL', 'GIT_CONFIG_NOSYSTEM', 'GIT_TERMINAL_PROMPT'].includes(key)
-    ) {
-      delete env[key]
-    }
   }
   return env
 }
@@ -123,10 +116,7 @@ export function createWorkspace(root: string, taskId: string, now: Date = new Da
   const canonicalRoot = ensureWorkspaceRoot(root)
   const dir = resolveWorkspaceDir(canonicalRoot, taskId)
   if (existsSync(dir)) {
-    const marker = readMarker(dir, taskId)
-    const info = toInfo(taskId, canonicalRoot, dir, marker)
-    if (!existsSync(join(info.repoDir, '.git'))) throw new WorkspacePathError('existing workspace has no git repo')
-    return info
+    return openWorkspace(canonicalRoot, taskId)
   }
   mkdirSync(dir, { mode: 0o700 })
   const repoDir = join(dir, 'repo')
@@ -163,6 +153,7 @@ export function openWorkspace(root: string, taskId: string): WorkspaceInfo {
   const canonicalRoot = ensureWorkspaceRoot(root)
   const dir = resolveWorkspaceDir(canonicalRoot, taskId)
   if (!existsSync(dir)) throw new WorkspacePathError('workspace does not exist')
+  assertNoSymlinksInTree(dir)
   const marker = readMarker(dir, taskId)
   const info = toInfo(taskId, canonicalRoot, dir, marker)
   assertNoSymlinkComponents(canonicalRoot, info.repoDir)

@@ -41,7 +41,7 @@ test('T10 SQLite 使用 WAL 与外键，迁移可重复执行', () => {
     }[]
     assert.deepEqual(
       rows.map((r) => Number(r.version)),
-      [1, 2],
+      [1, 2, 3],
     )
   } finally {
     db.close()

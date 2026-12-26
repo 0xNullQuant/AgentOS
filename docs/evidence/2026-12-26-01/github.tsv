@@ -1,0 +1,16 @@
+repository	path	blob_sha
+earendil-works/pi	packages/agent/package.json	1497c2e450112232569a3babde70f46549b66616
+earendil-works/pi	packages/agent/README.md	a81a4f68fac21b32b1a473b45749bd0bc7b6c9fb
+earendil-works/pi	LICENSE	84a048b9045e3c033b64f816af23a8cfde001e06
+openai/openai-agents-js	packages/agents/package.json	27b1e0c68411f55c772c9df3dd0c99ae51296ef6
+openai/openai-agents-js	packages/agents-core/src/agent.ts	40ff9f5c3a9c87a2eaa7be881a5ffc1da66e94e9
+openai/openai-agents-js	LICENSE	0b9aa14f1d62dc4f93fd48437369ceff7ff27cd8
+openai/codex	sdk/typescript/src/thread.ts	61ce0f086074bc64ae9326331a12a555cf9c7ecb
+openai/codex	sdk/typescript/README.md	316dc9e0c08bbbaeda3391f5fc7343da226dfd52
+openai/codex	LICENSE	4606e72e042564097e8780d66c1d4dcb611869bd
+openclaw/openclaw	src/cron/service.ts	91b2e524fa2119a1392108f07683b61275b639c0
+openclaw/openclaw	README.md	263de0e0c59d978dfaaaa038ce39649c8ec71ac2
+openclaw/openclaw	LICENSE	ed064819ab537575d0cad902f7e5af4a3488b1d0
+NousResearch/hermes-agent	cron/scheduler.py	711026cc98971f62df185420c1fea97347520797
+NousResearch/hermes-agent	README.md	31c3b57eaa05bc2944e0351dce9326e62451579d
+NousResearch/hermes-agent	LICENSE	6dd14de3f2831fa3022aaa0ac8012d103cf18fd4

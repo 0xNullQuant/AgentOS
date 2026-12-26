@@ -11,19 +11,13 @@ import {
   updateWorkerHeartbeat,
   type ClaimedTask,
 } from '@agentos/db'
-import { TaskScheduler } from '@agentos/engine'
-import { loadCheckpoint, runPipeline, summarizeCost, type TaskSpec } from '@agentos/roles'
-import { PACKAGE_VERSION, SERVICE_NAME, nowIso } from '@agentos/shared'
-import { createWorkspace, type WorkspaceInfo } from '@agentos/workspaces'
-
-type ExecutionSpec = {
-  command: string
-  args?: string[]
-  input?: string
-  timeoutMs?: number
-  killGraceMs?: number
-  env?: Record<string, string>
-}
+import { sandboxCommand } from './sandbox.ts'
+import { applications } from './applications.ts'
+import { planExecution, cliOutput, type CliPlan } from './execution.ts'
+import { toolPolicy, type Authorize, ContractError, TaskScheduler, validateOutput, type TaskPayload } from '@agentos/engine'
+import { loadCheckpoint, runPipeline, summarizeCost } from '@agentos/roles'
+import { PermissionDenied, assertNoCredentials, containsCredential, PACKAGE_VERSION, SERVICE_NAME, nowIso } from '@agentos/shared'
+import { assertNoSymlinkComponents, WorkspacePathError, createWorkspace, type WorkspaceInfo } from '@agentos/workspaces'
 
 const root = process.env.AGENTOS_ROOT || resolve(import.meta.dirname, '../../..')
 const dbPath = process.env.AGENTOS_DB_PATH || resolve(root, 'data/agentos.db')
@@ -31,7 +25,9 @@ const workspacesRoot = process.env.AGENTOS_WORKSPACES_DIR || resolve(root, 'work
 const workerId = process.env.AGENTOS_WORKER_ID || `${hostname()}-${process.pid}`
 const pollMs = Number.parseInt(process.env.AGENTOS_WORKER_POLL_MS || '1000', 10)
 const leaseMs = Number.parseInt(process.env.AGENTOS_WORKER_LEASE_MS || '30000', 10)
-const maxActivePerPlatform = Number.parseInt(process.env.AGENTOS_MAX_ACTIVE_PER_PLATFORM || '1', 10)
+const maxActivePerScope = Number.parseInt(
+  process.env.AGENTOS_MAX_ACTIVE_PER_SCOPE || process.env.AGENTOS_MAX_ACTIVE_PER_PLATFORM || '1', 10,
+)
 const startedAt = nowIso()
 const instanceId = randomUUID()
 const once = process.argv.includes('--once')
@@ -40,7 +36,8 @@ const db = openDatabase(dbPath)
 const scheduler = new TaskScheduler(db, {
   workerId,
   leaseMs,
-  maxActivePerPlatform,
+  maxActivePerScope,
+  allowedSources: [...applications.keys()],
 })
 
 let stopRequested = false
@@ -82,45 +79,10 @@ function log(event: string, extra: Record<string, unknown> = {}) {
   )
 }
 
-function parseExecutionSpec(payloadJson: string | null): ExecutionSpec | null {
-  if (!payloadJson) return null
-  let raw: unknown
-  try {
-    raw = JSON.parse(payloadJson)
-  } catch {
-    return null
-  }
-  if (!raw || typeof raw !== 'object') return null
-  const value = raw as Record<string, unknown>
-  if (typeof value.command !== 'string' || !value.command) return null
-  const args =
-    Array.isArray(value.args) && value.args.every((item) => typeof item === 'string')
-      ? (value.args as string[])
-      : undefined
-  if (value.args !== undefined && args === undefined) return null
-  const env =
-    value.env && typeof value.env === 'object' && !Array.isArray(value.env)
-      ? Object.fromEntries(
-          Object.entries(value.env as Record<string, unknown>).filter(
-            (entry): entry is [string, string] => typeof entry[1] === 'string',
-          ),
-        )
-      : undefined
-  return {
-    command: value.command,
-    args,
-    input: typeof value.input === 'string' ? value.input : undefined,
-    timeoutMs: typeof value.timeoutMs === 'number' ? value.timeoutMs : undefined,
-    killGraceMs: typeof value.killGraceMs === 'number' ? value.killGraceMs : undefined,
-    env,
-  }
-}
-
 function effectiveDeadline(c: ClaimedTask, payload: Record<string, unknown>) {
-  const row = db
-    .prepare('SELECT deadline FROM competitions WHERE platform=? AND slug=?')
-    .get(c.task.platform, c.task.competitionSlug)
-  const dates = [row?.deadline, payload.deadline].filter((x) => x != null)
+  const app = applications.get(c.task.source)
+  if (!app) throw new Error('task source disabled')
+  const dates = [app.deadline?.(db, c.task), payload.deadline].filter((x) => x != null)
   if (dates.some((x) => typeof x !== 'string' || !Number.isFinite(Date.parse(x)))) return 'invalid'
   return dates.length
     ? new Date(Math.min(...dates.map((x) => Date.parse(String(x))))).toISOString()
@@ -135,6 +97,8 @@ function publication(
   summary: unknown,
   event: Publication['event'],
 ) {
+  assertNoCredentials(summary)
+  assertNoSymlinkComponents(workspace.root, workspace.outputsDir)
   const content = JSON.stringify(summary, null, 2) + '\n'
   const sha256 = createHash('sha256').update(content).digest('hex')
   // Only the transaction closing this run publishes the pointer. A crash may leave
@@ -148,8 +112,7 @@ function publication(
 async function executeClaimed(claimed: ClaimedTask) {
   const taskId = claimed.task.id
   const runId = claimed.run.id
-  const payload = parsePayload(claimed.task.payloadJson)
-  const p3 = payload?.type === 'p3'
+  let p3 = false
   const controller = new AbortController()
   current = { claimed, controller }
   const renewTimer = setInterval(
@@ -168,17 +131,17 @@ async function executeClaimed(claimed: ClaimedTask) {
   renewTimer.unref()
   let workspace: WorkspaceInfo | undefined
   try {
-    const spec = parseExecutionSpec(claimed.task.payloadJson)
-    if (p3 ? !payload.task || typeof payload.task !== 'object' : !spec) {
-      const error = 'task payload missing execution specification'
-      scheduler.fail(claimed, { failureCode: 'execution_spec_missing', error }, undefined, {
-        event: { kind: 'executor.spec_missing', payload: { message: error } },
-      })
-      return
-    }
+    const plan = planExecution(claimed.task)
+    const authorize = toolPolicy(claimed.task, plan.type)
+    authorize('workspace.read')
+    authorize('workspace.write')
+    authorize('process.run')
+    if (plan.type === 'legacy.cli' && plan.allowFork) authorize('process.fork')
+    if (plan.type === 'legacy.cli') assertNoCredentials(plan.job)
+    p3 = plan.type === 'web.pipeline'
     workspace = scheduler.guarded(claimed, () => createWorkspace(workspacesRoot, taskId))
-    if (p3) await executeP3(claimed, payload, workspace, controller)
-    else if (spec) await executeCli(claimed, spec, workspace, controller)
+    if (plan.type === 'web.pipeline') await executeP3(claimed, plan.input, workspace, controller, authorize)
+    else await executeCli(claimed, plan, workspace, controller)
   } catch (error) {
     if (stopRequested) {
       scheduler.release(claimed)
@@ -186,7 +149,21 @@ async function executeClaimed(claimed: ClaimedTask) {
     }
     // Lease loss or operator cancellation: no more writes from this process.
     if (controller.signal.aborted) return
-    const message = error instanceof Error ? error.message : String(error)
+    if (error instanceof PermissionDenied || error instanceof WorkspacePathError) {
+      const denial = error instanceof PermissionDenied ? error : new PermissionDenied('workspace.path')
+      scheduler.fail(claimed, { failureCode: 'permission_denied', error: 'permission_denied' }, undefined, {
+        event: { kind: 'permission.denied', payload: { version: 1, actor: denial.actor, action: denial.action } },
+      })
+      return
+    }
+    if (error instanceof ContractError) {
+      const kind = error.code === 'execution_spec_missing' ? 'executor.spec_missing' : 'executor.rejected'
+      scheduler.fail(claimed, { failureCode: error.code, error: error.code }, undefined, {
+        event: { kind, payload: { version: 1, code: error.code } },
+      })
+      return
+    }
+    const message = p3 ? 'pipeline failed' : 'executor failed'
     const manifest = p3 && workspace ? loadCheckpoint(workspace) : null
     const cost = manifest ? summarizeCost(manifest) : null
     scheduler.fail(
@@ -203,22 +180,21 @@ async function executeClaimed(claimed: ClaimedTask) {
 
 async function executeCli(
   claimed: ClaimedTask,
-  spec: ExecutionSpec,
+  plan: CliPlan,
   workspace: WorkspaceInfo,
   controller: AbortController,
 ) {
   const taskId = claimed.task.id
   const runId = claimed.run.id
+  const spec = plan.job
   const attempt = scheduler.guarded(claimed, () => createWorkspace(join(workspace.dir, 'attempts'), runId))
   if (!scheduler.renew(claimed)) throw new Error('lease lost before launch')
   const result = await runCli({
     cwd: attempt.repoDir,
-    command: spec.command,
-    args: spec.args,
+    ...sandboxCommand(plan, attempt.repoDir),
     input: spec.input,
     timeoutMs: spec.timeoutMs ?? 60_000,
     killGraceMs: spec.killGraceMs ?? 1000,
-    env: spec.env,
     signal: controller.signal,
     onEvent: (event) => {
       try {
@@ -228,7 +204,6 @@ async function executeCli(
           kind: `executor.${event.kind}`,
           payload: {
             seq: event.seq,
-            type: event.type,
             code: event.code ?? null,
             signal: event.signal ?? null,
           },
@@ -238,15 +213,19 @@ async function executeCli(
       }
     },
   })
+  if (result.status === 'failed' && /\b(?:EPERM|EACCES)\b|operation not permitted|permission denied/i.test(result.stderr)) {
+    throw new PermissionDenied('process.sandbox')
+  }
   const artifactRel = `outputs/execution-${claimed.attempt}.json`
+  const output = result.status === 'completed' ? cliOutput(plan.type, result.stdout) : null
+  const envelope = { version: 1, type: plan.type, output }
   const summary = {
+    ...envelope,
     status: result.status,
     exitCode: result.exitCode,
     signal: result.signal,
     durationMs: result.durationMs,
     eventCount: result.eventCount,
-    stdoutTail: result.stdout.slice(-2000),
-    stderrTail: result.stderr.slice(-2000),
   }
   controller.signal.throwIfAborted()
   const pub = publication(
@@ -258,6 +237,7 @@ async function executeCli(
     {
       kind: 'executor.result',
       payload: {
+        version: 1, type: plan.type,
         status: result.status,
         exitCode: result.exitCode,
         durationMs: result.durationMs,
@@ -269,6 +249,7 @@ async function executeCli(
     scheduler.complete(
       claimed,
       {
+        ...envelope,
         status: result.status,
         exitCode: result.exitCode,
         artifact: artifactRel,
@@ -294,27 +275,16 @@ async function executeCli(
   }
 }
 
-function parsePayload(payloadJson: string | null): Record<string, unknown> | null {
-  if (!payloadJson) return null
-  try {
-    const value = JSON.parse(payloadJson)
-    return value && typeof value === 'object' && !Array.isArray(value)
-      ? (value as Record<string, unknown>)
-      : null
-  } catch {
-    return null
-  }
-}
-
 async function executeP3(
   claimed: ClaimedTask,
-  payload: Record<string, unknown>,
+  payload: Extract<TaskPayload, { type: 'web.pipeline' }>['input'],
   workspace: WorkspaceInfo,
   controller: AbortController,
+  authorize: Authorize,
 ) {
   const taskId = claimed.task.id
   const runId = claimed.run.id
-  const task = payload.task as TaskSpec
+  const task = payload.task
   appendEvent(db, {
     taskId,
     runId,
@@ -322,29 +292,31 @@ async function executeP3(
     payload: { title: task.title, kind: task.kind ?? 'game' },
   })
   const result = await runPipeline({
+    authorize,
     workspace,
     task,
-    maxRounds: typeof payload.maxRounds === 'number' ? payload.maxRounds : undefined,
-    models: asRoleMap(payload.models),
-    fallbackModels: asRoleMap(payload.fallbackModels),
-    efforts: asRoleMap(payload.efforts),
-    maxAttemptsPerRole:
-      typeof payload.maxAttemptsPerRole === 'number' ? payload.maxAttemptsPerRole : undefined,
-    timeoutMs: typeof payload.timeoutMs === 'number' ? payload.timeoutMs : undefined,
+    models: payload.models,
+    fallbackModels: payload.fallbackModels,
+    efforts: payload.efforts,
+    maxRounds: payload.maxRounds,
+    maxAttemptsPerRole: payload.maxAttemptsPerRole,
+    timeoutMs: payload.timeoutMs,
     deadline: effectiveDeadline(claimed, payload),
     runId,
     guard: (write) => scheduler.guarded(claimed, write),
-    minRemainingMs: typeof payload.minRemainingMs === 'number' ? payload.minRemainingMs : undefined,
+    minRemainingMs: payload.minRemainingMs,
     signal: controller.signal,
     onEvent: (kind, eventPayload) => {
       try {
-        appendEvent(db, { taskId, runId, kind, payload: eventPayload })
+        const safe = containsCredential(JSON.stringify(eventPayload) ?? '') ? { redacted: true } : eventPayload
+        appendEvent(db, { taskId, runId, kind, payload: safe })
       } catch (error) {
         log('event_rejected', { runId, error: String(error) })
       }
     },
   })
-  const summary = {
+  if (result.ok !== (result.verdict === 'pass')) throw new ContractError('execution_output_invalid')
+  const output = validateOutput('web.pipeline', {
     verdict: result.verdict,
     rounds: result.rounds,
     rolesCompleted: result.rolesCompleted,
@@ -355,7 +327,8 @@ async function executeP3(
     artifactCommit: result.artifactCommit,
     reason: result.reason,
     workspace: taskId,
-  }
+  })
+  const summary = { version: 1, type: 'web.pipeline', ...output }
   controller.signal.throwIfAborted()
   const pub = publication(claimed, workspace, `p3-result-${runId}.json`, 'p3_result', summary, {
     kind: 'p3.result',
@@ -378,15 +351,6 @@ async function executeP3(
       pub,
     )
   }
-}
-
-function asRoleMap(value: unknown): Record<string, string> | undefined {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) return undefined
-  return Object.fromEntries(
-    Object.entries(value as Record<string, unknown>).filter(
-      (entry): entry is [string, string] => typeof entry[1] === 'string',
-    ),
-  )
 }
 
 async function cycle() {

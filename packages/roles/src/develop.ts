@@ -1,3 +1,4 @@
+import { runtimeEnv } from '@agentos/shared'
 import { execFileSync } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 import { copyFileSync, mkdirSync, writeFileSync } from 'node:fs'
@@ -31,7 +32,10 @@ function git(cwd: string, ...args: string[]) {
       'user.email=agentos@localhost',
       ...args,
     ],
-    { cwd, encoding: 'utf8', timeout: 15000, stdio: ['ignore', 'pipe', 'pipe'] },
+    {
+      cwd, encoding: 'utf8', timeout: 15000, stdio: ['ignore', 'pipe', 'pipe'],
+      env: { ...runtimeEnv(), GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_NOSYSTEM: '1' },
+    },
   ).trim()
 }
 

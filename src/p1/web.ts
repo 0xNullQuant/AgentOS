@@ -1,3 +1,4 @@
+import {PermissionDenied} from '@agentos/shared'
 import assert from 'node:assert/strict'
 import {execFileSync} from 'node:child_process'
 import {readFileSync,writeFileSync,mkdtempSync} from 'node:fs'
@@ -52,10 +53,17 @@ export async function testBuild(root:string,task:Task,build:Build,plan:Output<'T
         hasTouch:width<600,offline:true,acceptDownloads:false,serviceWorkers:'block',locale:'zh-CN'})
       try{
         const url='https://local.test/'
-        await context.route('**/*',r=>r.request().url()===url?r.fulfill({
+        let networkDenied=false
+        await context.route('**/*',r=>{
+          if(r.request().url()!==url||r.request().method()!=='GET'){
+            networkDenied=true
+            return r.abort()
+          }
+          return r.fulfill({
           contentType:'text/html; charset=utf-8',body:html,
           headers:{'Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; sandbox"}
-        }):r.abort())
+          })
+        })
         const page=await context.newPage()
         page.setDefaultTimeout(2500)
         for(const r of task.requirements){
@@ -81,6 +89,7 @@ export async function testBuild(root:string,task:Task,build:Build,plan:Output<'T
             actual=JSON.stringify({visible,value:value.slice(0,240),overflow})
             passed=offline&&visible===r.visible&&value.includes(r.expect)&&!overflow
           }catch(e){actual=String(e).split('\n')[0].slice(0,240)}
+          if(networkDenied)throw new PermissionDenied('network.request','Tester')
           await page.screenshot({path:file,timeout:6000})
           results.push({variant,width,id:r.id,steps,expected:{visible:r.visible,text:r.expect},
             actual,passed,offline,shot:file.slice(root.length+1),sha256:digest(readFileSync(file))})

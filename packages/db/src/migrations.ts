@@ -1,6 +1,6 @@
 import type { DatabaseSync } from 'node:sqlite'
 
-type Migration = { version: number; name: string; sql: string }
+type Migration = { version: number; name: string; sql: string; rebuild?: boolean }
 
 export const MIGRATIONS: Migration[] = [
   {
@@ -162,6 +162,55 @@ END;
 ALTER TABLE worker_heartbeats ADD COLUMN instance_id TEXT NOT NULL DEFAULT '';
 `,
   },
+  {
+    version: 3,
+    name: 'generic_tasks',
+    rebuild: true,
+    sql: `
+CREATE TABLE tasks_v3 (
+  id TEXT PRIMARY KEY,
+  source TEXT NOT NULL CHECK (length(trim(source)) > 0),
+  scope TEXT NOT NULL CHECK (length(trim(scope)) > 0),
+  task_key TEXT CHECK (task_key IS NULL OR length(trim(task_key)) > 0),
+  title TEXT NOT NULL,
+  state TEXT NOT NULL CHECK (state IN ('queued', 'running', 'paused', 'completed', 'failed', 'cancelled')),
+  priority INTEGER NOT NULL DEFAULT 0,
+  max_attempts INTEGER NOT NULL CHECK (max_attempts >= 1),
+  attempt_count INTEGER NOT NULL DEFAULT 0 CHECK (attempt_count >= 0),
+  lease_owner TEXT,
+  lease_until TEXT,
+  payload_json TEXT,
+  result_json TEXT,
+  result_sha256 TEXT,
+  failure_code TEXT,
+  last_error TEXT,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL,
+  started_at TEXT,
+  finished_at TEXT,
+  CHECK (source <> 'competition' OR task_key IS NOT NULL),
+  UNIQUE (source, scope, task_key)
+);
+
+INSERT INTO tasks_v3 (id, source, scope, task_key,
+  title, state, priority, max_attempts, attempt_count, lease_owner, lease_until,
+  payload_json, result_json, result_sha256, failure_code, last_error, created_at, updated_at, started_at, finished_at)
+SELECT id, 'competition', platform, competition_slug,
+  title, state, priority, max_attempts, attempt_count, lease_owner, lease_until,
+  payload_json, result_json, result_sha256, failure_code, last_error, created_at, updated_at, started_at, finished_at
+FROM tasks;
+DROP TABLE tasks;
+ALTER TABLE tasks_v3 RENAME TO tasks;
+CREATE INDEX idx_tasks_claim ON tasks (state, priority DESC, created_at ASC);
+CREATE INDEX idx_tasks_running ON tasks (source, scope) WHERE state = 'running';
+CREATE TRIGGER tasks_terminal_immutable
+BEFORE UPDATE ON tasks
+WHEN OLD.state IN ('completed', 'failed', 'cancelled')
+BEGIN
+  SELECT RAISE(ABORT, 'terminal task is immutable');
+END;
+`,
+  },
 ]
 
 export function migrate(db: DatabaseSync, now: () => string = () => new Date().toISOString()): number {
@@ -178,9 +227,21 @@ export function migrate(db: DatabaseSync, now: () => string = () => new Date().t
   let count = 0
   for (const migration of MIGRATIONS) {
     if (applied.has(migration.version)) continue
-    db.exec('BEGIN IMMEDIATE')
+    // Rebuilding a parent with cascading children requires disabling FK actions
+    // on this connection only, outside the transaction. Validate before commit.
+    const restore = migration.rebuild && db.prepare('PRAGMA foreign_keys').get()?.foreign_keys === 1
+    if (restore) db.exec('PRAGMA foreign_keys = OFF')
     try {
+      db.exec('BEGIN IMMEDIATE')
+      // A second process may have finished the upgrade while we waited.
+      if (db.prepare('SELECT 1 FROM schema_migrations WHERE version=?').get(migration.version)) {
+        db.exec('COMMIT')
+        continue
+      }
       db.exec(migration.sql)
+      if (migration.rebuild && db.prepare('PRAGMA foreign_key_check').get()) {
+        throw new Error('task migration failed foreign key check')
+      }
       db.prepare('INSERT INTO schema_migrations(version, name, applied_at) VALUES (?, ?, ?)').run(
         migration.version,
         migration.name,
@@ -189,8 +250,10 @@ export function migrate(db: DatabaseSync, now: () => string = () => new Date().t
       db.exec('COMMIT')
       count += 1
     } catch (err) {
-      db.exec('ROLLBACK')
+      if (db.isTransaction) db.exec('ROLLBACK')
       throw err
+    } finally {
+      if (restore) db.exec('PRAGMA foreign_keys = ON')
     }
   }
   return count

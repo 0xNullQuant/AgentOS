@@ -1,5 +1,30 @@
 # AgentOS 变更记录
 
+## 2026-12-26-01 切换 V3.0 计划
+
+根据长期个人助手定位新增 docs/v3 和 AgentOS_V3.0.xlsx。保留 V2 工作簿、需求及 docs/TASKS-V2.0.md 快照。更新 README、AGENTS.md 和 scripts/handoff.py，改按 G 编号检查任务、依赖、批次和剩余人日。运行时、数据库和旧队列未修改。
+
+## 2026-12-16-05 V16 工具权限与凭据保护
+
+- 新增 packages/engine/src/permissions.ts、packages/shared/src/permissions.ts 和 apps/worker/src/sandbox.ts。Worker 按来源与范围加载权限，角色只可在内置能力和部署规则共同允许的范围内操作。配置错误拒绝执行。运行级权限拒绝事件受租约保护。
+- 修复旧命令可访问任务外目录、执行报告记录原始输出、重开工作区未校验产物目录链接的问题。macOS CLI 使用受限进程，外部联网与写入默认拒绝。非 macOS 上自定义旧命令停用。旧脚本和子进程需额外授权。测试夹具改在本次运行目录写入进程号。
+- 网页流水线在每次模型尝试、开发提交与浏览器测试前校验权限。限制截图引用路径、校验敏感输入和模型返回值、缩小子进程环境。结构化角色原始输出不再保存到 state.json，旧 CLI 不再保存 stdoutTail 和 stderrTail。面向本机受信任服务，不提供生产级第三方代码托管。
+- 更新 README、架构和执行说明，新增[权限配置与边界](v2/PERMISSIONS.md)。工作簿仅调整 V16 的状态、证据和批次说明，任务数量与依赖保持不变。
+
+## 2026-12-16-04 V10 任务输入与执行策略
+
+- packages/engine/src/contracts.ts 新增版本 1 执行器清单与对外建单校验。packages/roles/src/contracts.ts 复用现有网页任务规范并补充模型、轮次、用量和结果校验。packages/makefun 建单同样检查 payload。更新工作区依赖及锁文件。
+- apps/worker/src/execution.ts 将接收的任务转换为固定执行计划。worker.ts 在创建工作区前验明任务规格，取消未知类型回退到原始命令的逻辑。未通过的输出不能发布为成功结果。标题计数改用固定脚本，正文只经标准输入传入。
+- 兼容性变化见 [V10 说明](v2/EXECUTION.md)。外部新建任务须提供 version、type、input。Worker 保留已入队的合规 p3 任务并兼容原哈希顺序。除受限的 Node 版本查询外，旧命令需要启动环境显式授权，禁止任务覆盖 env。旧算法执行请求改为启动前拒绝，原路由计划不变。
+- 更新 README、P3 说明、架构、示例及测试。旧进程树测试由对应的测试 Worker 授权固定测试程序，生产策略未添加测试例外。未修改数据库结构。V10 状态与证据更新到 V2.0 计划和四份交接记录。
+
+## 2026-12-16-03 V2.0 平台定位与通用任务首轮改造
+
+- 根据用户确认，AgentOS 定位为通用多 Agent 协作平台。新增 docs/v2 的需求、架构、基线和 AgentOS_V2.0.xlsx。保留 V1.1 及 T 系列快照。更新 README、AGENTS、docs/P2 和 scripts/handoff.py，校验编号、证据、依赖环、完成前置和平台与应用间的依赖方向。
+- V07 在 packages/db 增加第 3 版迁移和通用标识，保留旧调用字段及终态保护。重建 tasks 前应停旧进程并备份。旧程序不可直接打开新库。
+- V08 在 packages/engine 和 apps/worker 按来源与范围限制并发，增加来源注册和停用开关。对外导入方式变化，createTaskForCompetition 由 @agentos/engine 迁至 @agentos/makefun，MAKEFUN_PLATFORM 也迁入该包。原平台并发配置仍可用。A02 仅部分完成。
+- V09 增加 scripts/demo-task.mjs 和 tests/v2.tasks.test.ts。服务自检使用独立内存库，避免意外领取本地业务任务。同步工作区依赖、锁文件、迁移版本及参赛入口测试。
+
 ## 2026-12-16-02 F01 修正额度判断与自定义 CLI 参数
 
 T03、T04 涉及 src/runner.ts、tests/fixture.mjs、tests/fixtures/codex-fake.mjs 和 tests/f01-stream.test.ts。标准错误分行处理，长行按 8192 字符窗口检查，保留 256 字符重叠区。识别后只保留分类，不写原始日志。成功响应允许普通提示，明确的额度错误会暂停。AGENTOS_CODEX_BIN 指定的程序现接收完整 CLI 参数，现有自定义包装程序需兼容这些参数。未改 F02–F04、数据库或任务状态。

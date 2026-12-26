@@ -12,6 +12,10 @@
     "@agentos/engine": "workspace:*",
     "@agentos/roles": "workspace:*",
     "@agentos/shared": "workspace:*",
-    "@agentos/workspaces": "workspace:*"
+    "@agentos/workspaces": "workspace:*",
+    "zod": "4.6.7"
+  },
+  "optionalDependencies": {
+    "@agentos/makefun": "workspace:*"
   }
 }

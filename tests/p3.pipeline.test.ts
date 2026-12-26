@@ -13,6 +13,7 @@ import {
   type InvokeResult,
   type Role,
 } from '@agentos/roles'
+import { validateOutput } from '@agentos/engine'
 import { createWorkspace } from '@agentos/workspaces'
 import {
   designerArtifact,
@@ -132,6 +133,10 @@ test('T19 完整七角色流水线、Reviewer 驳回与定向返工', async () =
     assert.equal(result.verdict, 'pass')
     assert.equal(result.rounds, 2)
     assert.equal(result.rolesCompleted, 7)
+    const { ok, entries, historyEntries, ...report } = result
+    const output = { ...report, workspace: 'full-pipeline' }
+    assert.equal(validateOutput('web.pipeline', output).verdict, 'pass')
+    assert.throws(() => validateOutput('web.pipeline', { ...output, artifactCommit: null }), /execution_output_invalid/)
     assert.ok(result.artifactCommit)
     assert.ok(events.includes('pipeline.rework'))
     assert.equal(calls.Manager, 1)
